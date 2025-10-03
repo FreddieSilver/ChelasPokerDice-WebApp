@@ -1,3 +1,0 @@
-class UserServices {
-    //TODO
-}

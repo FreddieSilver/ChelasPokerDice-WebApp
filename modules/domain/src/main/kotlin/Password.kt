@@ -1,4 +1,4 @@
-package com.example.myapplication.chepd.domain
+package chepd.domain
 
 @JvmInline
 value class Password(

@@ -1,4 +1,4 @@
-package PokerDice.chepd
+package chepd.http
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
