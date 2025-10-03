@@ -1,9 +1,11 @@
 package chepd.domain
 
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 @Serializable
 data class Lobby (
+    val id: UUID,
     val expectedUsers: Int,
     val owner: User,
     val rounds: Int,
