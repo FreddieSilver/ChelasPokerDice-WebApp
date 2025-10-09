@@ -8,3 +8,8 @@ data class DiceRoll (
     val rollNumber: Int,
     val faces: List<DiceFaces>
 )
+{
+    init{
+        require(faces.isNotEmpty()) { "faces must not be empty" }
+    }
+}
