@@ -9,6 +9,6 @@ class TransactionInMem(
     override val repoLobbies: LobbyRepository,
     override val repoUsers: UserRepository,
     override val repoMatches: MatchRepository,
-): Transaction {
-    override fun rollback():Unit = throw UnsupportedOperationException()
+) : Transaction {
+    override fun rollback(): Unit = throw UnsupportedOperationException()
 }

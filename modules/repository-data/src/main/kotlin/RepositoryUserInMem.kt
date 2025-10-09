@@ -2,10 +2,10 @@ package chepd.repositoryMem
 
 import chepd.domain.Email
 import chepd.domain.Name
-import chepd.domain.Password
-import chepd.domain.User
+import chepd.domain.PasswordValidationInfo
 import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
+import chepd.domain.User
 import chepd.repository.UserRepository
 import java.time.Instant
 
@@ -13,7 +13,17 @@ class RepositoryUserInMem : UserRepository {
     private val users = mutableListOf<User>()
     private val tokens = mutableListOf<Token>()
 
-    override fun createUser(name: Name, email: Email, passwordValidation: Password): User = User(users.size, name, email, passwordValidation).also { users.add(it) }
+    override fun createUser(
+        name: Name,
+        email: Email,
+        password: PasswordValidationInfo,
+    ): User =
+        User(
+            id = users.size,
+            name = name,
+            email = email,
+            password = password,
+        ).also { users.add(it) }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.toString() == email }
 

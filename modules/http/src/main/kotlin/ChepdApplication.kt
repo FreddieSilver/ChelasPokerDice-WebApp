@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class ChepdApplication
 
 fun main(args: Array<String>) {
-	runApplication<ChepdApplication>(*args)
+    runApplication<ChepdApplication>(*args)
 }

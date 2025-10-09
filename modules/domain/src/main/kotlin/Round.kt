@@ -5,5 +5,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Round(
     val match: Match,
-    val roundNumber: Int
+    val roundNumber: Int,
 )

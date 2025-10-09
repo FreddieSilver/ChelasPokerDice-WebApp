@@ -2,7 +2,7 @@ package chepd.domain
 
 import java.time.Instant
 
-data class TokenExternalInfo (
+data class TokenExternalInfo(
     val tokenValue: String,
-    val tokenExpiration: Instant
+    val tokenExpiration: Instant,
 )

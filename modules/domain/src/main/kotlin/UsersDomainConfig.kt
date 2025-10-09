@@ -7,7 +7,7 @@ data class UsersDomainConfig(
     val tokenTtl: Duration,
     val tokenRollingTtl: Duration,
     val maxTokensPerUser: Int,
-    ) {
+) {
     init {
         require(tokenSizeInBytes > 0)
         require(tokenTtl.isPositive)

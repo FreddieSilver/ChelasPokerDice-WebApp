@@ -1,18 +1,21 @@
 package chepd.repository
 
 import chepd.domain.Description
-import chepd.domain.Either
-import chepd.domain.Failure
 import chepd.domain.Lobby
 import chepd.domain.Name
-import chepd.domain.Success
+import chepd.domain.User
 
-interface LobbyRepository :Repository<Lobby> {
-    fun createLobby(name: Name, description: Description): Lobby
+interface LobbyRepository : Repository<Lobby> {
+    fun createLobby(
+        name: Name,
+        description: Description,
+        owner: User,
+        nOfUsers: Int,
+        rounds: Int,
+        timePerRound: Int,
+    ): Lobby
 
     fun updateLobby(lobby: Lobby): Lobby
 
-    fun getLobbyById(id: Int): Lobby
-
-    fun deletebyID(id: Int): Either<Failure, Success>
+    fun deletebyID(id: Int): Lobby?
 }

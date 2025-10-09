@@ -1,8 +1,6 @@
 package chepd.domain
 
 data class AuthenticatedUser(
-    val user:User,
-    val token: String
+    val user: User,
+    val token: String,
 )
-
-

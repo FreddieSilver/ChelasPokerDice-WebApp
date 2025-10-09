@@ -2,10 +2,10 @@ package chepd.repositoryJdbi
 
 import chepd.domain.Email
 import chepd.domain.Name
-import chepd.domain.Password
-import chepd.domain.User
+import chepd.domain.PasswordValidationInfo
 import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
+import chepd.domain.User
 import chepd.repository.UserRepository
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
@@ -61,7 +61,7 @@ class RepositoryUserJdbi(
     override fun createUser(
         name: Name,
         email: Email,
-        password: Password,
+        password: PasswordValidationInfo,
     ): User {
         val id =
             handle
@@ -73,14 +73,13 @@ class RepositoryUserJdbi(
             """,
                 ).bind("name", name)
                 .bind("email", email)
-                .bind("password_validation", password.password)
+                .bind("password_validation", password.validationInfo)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
 
         return User(id, name, email, password)
     }
-
 
     override fun findByEmail(email: String): User? =
         handle
@@ -180,7 +179,7 @@ class RepositoryUserJdbi(
                 id = rs.getInt("id"),
                 name = Name(rs.getString("name")),
                 email = Email(rs.getString("email")),
-                password = Password(rs.getString("password")),
+                password = PasswordValidationInfo(rs.getString("password")),
             )
     }
 
@@ -188,7 +187,7 @@ class RepositoryUserJdbi(
         val id: Int,
         val name: Name,
         val email: Email,
-        val password: Password,
+        val password: PasswordValidationInfo,
         val tokenValidation: TokenValidationInfo,
         val createdAt: Long,
         val lastUsedAt: Long,
