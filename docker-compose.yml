@@ -1,0 +1,11 @@
+services:
+  db-tests:
+    container_name: db
+    build:
+      dockerfile: docker/Dockerfile-db
+    environment:
+      - POSTGRES_USER=dbuser
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=db
+    ports:
+      - 5432:5432

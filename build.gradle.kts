@@ -4,7 +4,6 @@ plugins {
 	kotlin("jvm") version "2.0.10"
 	kotlin("plugin.spring") version "1.9.25"
 }
-
 subprojects {
 	apply(plugin = "org.jlleitschuh.gradle.ktlint")
 	repositories {
