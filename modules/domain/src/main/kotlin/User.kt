@@ -5,7 +5,8 @@ import java.util.UUID
 
 @Serializable
 data class User (
-    val id: UUID,
+    val id: Int,
     val name: Name,
+    val email: Email,
     val password: Password
 )

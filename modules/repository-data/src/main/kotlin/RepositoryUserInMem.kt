@@ -1,0 +1,79 @@
+package chepd.repositoryMem
+
+import chepd.domain.Email
+import chepd.domain.Name
+import chepd.domain.Password
+import chepd.domain.User
+import chepd.repository.PasswordValidationInfo
+import chepd.repository.Token
+import chepd.repository.TokenValidationInfo
+import chepd.repository.UserRepository
+import java.time.Instant
+
+class RepositoryUserInMem : UserRepository {
+    private val users = mutableListOf<User>()
+    private val tokens = mutableListOf<Token>()
+
+    override fun createUser(name: Name, email: Email, passwordValidation: Password): User = User(users.size, name, email, passwordValidation).also { users.add(it) }
+
+    override fun findByEmail(email: String): User? = users.firstOrNull { it.email.toString() == email }
+
+    override fun updateUser(user: User): User {
+        TODO("Not yet implemented")
+    }
+
+    override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? =
+        tokens.firstOrNull { it.tokenValidationInfo == tokenValidationInfo }?.let {
+            val user = findById(it.userId)
+            requireNotNull(user)
+            user to it
+        }
+
+    override fun createToken(
+        token: Token,
+        maxTokens: Int,
+    ) {
+        val nrOfTokens = tokens.count { it.userId == token.userId }
+
+        // Remove the oldest token if we have achieved the maximum number of tokens
+        if (nrOfTokens >= maxTokens) {
+            tokens
+                .filter { it.userId == token.userId }
+                .minByOrNull { it.lastUsedAt }!!
+                .also { tk -> tokens.removeIf { it.tokenValidationInfo == tk.tokenValidationInfo } }
+        }
+        tokens.add(token)
+    }
+
+    override fun updateTokenLastUsed(
+        token: Token,
+        now: Instant,
+    ) {
+        tokens.removeIf { it.tokenValidationInfo == token.tokenValidationInfo }
+        tokens.add(token)
+    }
+
+    override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int {
+        val count = tokens.count { it.tokenValidationInfo == tokenValidationInfo }
+        tokens.removeAll { it.tokenValidationInfo == tokenValidationInfo }
+        return count
+    }
+
+    override fun findById(id: Int): User? = users.firstOrNull { it.id == id }
+
+    override fun findAll(): List<User> = users.toList()
+
+    override fun save(entity: User) {
+        users.removeIf { it.id == entity.id }
+        users.add(entity)
+    }
+
+    override fun deleteById(id: Int) {
+        users.removeIf { it.id == id }
+    }
+
+    override fun clear() {
+        tokens.clear()
+        users.clear()
+    }
+}
