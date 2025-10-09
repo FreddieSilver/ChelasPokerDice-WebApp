@@ -7,7 +7,7 @@ import chepd.domain.User
 import java.time.Instant
 
 interface UserRepository : Repository<User> {
-    fun createUser(name: Name, email: Email, password: Password): User
+    fun createUser(name: Name, email: Email, password: PasswordValidationInfo): User
     fun findByEmail(email: String): User?
 
     fun updateUser(user: User): User
