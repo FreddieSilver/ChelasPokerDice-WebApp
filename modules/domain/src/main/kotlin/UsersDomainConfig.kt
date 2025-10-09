@@ -1,3 +1,5 @@
+package chepd.domain
+
 import java.time.Duration
 
 data class UsersDomainConfig(

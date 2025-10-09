@@ -2,8 +2,7 @@ package chepd.domain
 
 @JvmInline
 value class Password(
-    val password: String,
-
+    val password: String
 ) {
     init {
         require(password.isNotBlank()) { "Password cannot be empty" }
