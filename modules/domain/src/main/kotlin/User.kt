@@ -1,12 +1,14 @@
 package chepd.domain
 
 import kotlinx.serialization.Serializable
-import java.util.UUID
+import java.time.LocalDateTime
 
 @Serializable
 data class User (
     val id: Int,
     val name: Name,
     val email: Email,
-    val password: Password
+    val password: Password,
+    val balance: Int = 100,
+    val createdAt: LocalDateTime
 )

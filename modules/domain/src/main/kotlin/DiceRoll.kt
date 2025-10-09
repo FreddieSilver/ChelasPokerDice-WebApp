@@ -1,3 +1,5 @@
+package chepd.domain
+
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -6,7 +8,7 @@ data class DiceRoll (
     val id: UUID,
     val turn: Turn,
     val rollNumber: Int,
-    val faces: List<DiceFaces>
+    val faces: List<DiceFace>
 )
 {
     init{

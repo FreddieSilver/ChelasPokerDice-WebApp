@@ -1,5 +1,5 @@
-import chepd.domain.Match
-import chepd.domain.User
+package chepd.domain
+
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -8,5 +8,4 @@ data class MatchPlayer (
     val player: User,
     val finalBalance: Int,
     val isActive: Boolean = false,
-){
-}
+)

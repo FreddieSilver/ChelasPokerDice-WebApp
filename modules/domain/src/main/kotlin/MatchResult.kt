@@ -1,7 +1,7 @@
-import chepd.domain.Match
-import chepd.domain.User
+package chepd.domain
+
 import kotlinx.serialization.Serializable
-import java.util.UUID
+import java.util.*
 
 @Serializable
 data class MatchResult (

@@ -1,8 +1,8 @@
-import chepd.domain.User
+package chepd.domain
 
 data class AuthenticatedUser(
     val user:User,
     val token: String
-) {
-}
+)
+
 
