@@ -1,4 +1,5 @@
-import chepd.domain.User
+package chepd.domain
+
 import kotlinx.serialization.Serializable
 
 @Serializable

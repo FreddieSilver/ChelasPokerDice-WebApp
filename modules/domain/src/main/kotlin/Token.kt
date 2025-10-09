@@ -1,8 +1,10 @@
-import chepd.domain.User
-import java.time.LocalDateTime
+package chepd.domain
 
-class Token (
-    val token: String,
-    val user: User,
-    val expiresAt: LocalDateTime
+import java.time.Instant
+
+class Token(
+    val tokenValidationInfo: TokenValidationInfo,
+    val userId: Int,
+    val createdAt: Instant,
+    val lastUsedAt: Instant,
 )

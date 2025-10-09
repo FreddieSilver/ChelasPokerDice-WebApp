@@ -5,8 +5,8 @@ value class Email(
     val email: String,
 ) {
     init {
-        require(checkFormat(email)) { "E-mail inválido" }
-        require(email.isNotBlank()) { "E-mail não pode ser vazio" }
+        require(checkFormat(email)) { "E-mail is invalid" }
+        require(email.isNotBlank()) { "E-mail can't be empty" }
     }
 
     companion object {

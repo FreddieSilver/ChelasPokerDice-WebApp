@@ -3,6 +3,8 @@ package chepd.repository
 import chepd.domain.Email
 import chepd.domain.Name
 import chepd.domain.Password
+import chepd.domain.Token
+import chepd.domain.TokenValidationInfo
 import chepd.domain.User
 import java.time.Instant
 

@@ -4,9 +4,9 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 data class Match(
-    val id: UUID,
+    val id: Int,
     val lobby: Lobby,
-    val status: String, //What's the status options?
+    val status: Status,
     val currentRound: Int,
     val createdAt: LocalDateTime,
 )

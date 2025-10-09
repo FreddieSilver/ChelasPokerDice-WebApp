@@ -1,5 +1,5 @@
-import chepd.domain.Lobby
-import chepd.domain.User
+package chepd.domain
+
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 
@@ -9,5 +9,4 @@ data class LobbyPlayer (
     val user: User,
     val joinedAt: LocalDateTime,
     val isOwner: Boolean = false
-){
-}
+)
