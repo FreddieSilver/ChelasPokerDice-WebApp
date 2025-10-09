@@ -4,9 +4,8 @@ import chepd.domain.Email
 import chepd.domain.Name
 import chepd.domain.Password
 import chepd.domain.User
-import chepd.repository.PasswordValidationInfo
-import chepd.repository.Token
-import chepd.repository.TokenValidationInfo
+import chepd.domain.Token
+import chepd.domain.TokenValidationInfo
 import chepd.repository.UserRepository
 import java.time.Instant
 
