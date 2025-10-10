@@ -179,7 +179,7 @@ class RepositoryUserJdbi(
                 id = rs.getInt("id"),
                 name = Name(rs.getString("name")),
                 email = Email(rs.getString("email")),
-                password = PasswordValidationInfo(rs.getString("password")),
+                passwordValidationInfo = PasswordValidationInfo(rs.getString("password")),
             )
     }
 

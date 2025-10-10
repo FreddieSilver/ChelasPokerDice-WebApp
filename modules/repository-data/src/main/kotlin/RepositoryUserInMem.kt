@@ -22,7 +22,7 @@ class RepositoryUserInMem : UserRepository {
             id = users.size,
             name = name,
             email = email,
-            password = password,
+            passwordValidationInfo = password,
         ).also { users.add(it) }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.toString() == email }

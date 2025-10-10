@@ -7,6 +7,6 @@ data class User(
     val id: Int,
     val name: Name,
     val email: Email,
-    val password: PasswordValidationInfo,
+    val passwordValidationInfo: PasswordValidationInfo,
     val balance: Int = 100,
 )
