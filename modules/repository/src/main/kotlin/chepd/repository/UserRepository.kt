@@ -15,6 +15,8 @@ interface UserRepository : Repository<User> {
         password: PasswordValidationInfo,
     ): User
 
+    override fun findById(id: Int): User?
+
     fun findByEmail(email: String): User?
 
     fun updateUser(user: User): User

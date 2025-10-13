@@ -25,7 +25,10 @@ class RepositoryUserInMem : UserRepository {
             passwordValidationInfo = password,
         ).also { users.add(it) }
 
+
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.toString() == email }
+
+
 
     override fun updateUser(user: User): User {
         TODO("Not yet implemented")

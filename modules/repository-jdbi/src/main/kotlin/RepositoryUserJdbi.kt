@@ -169,7 +169,6 @@ class RepositoryUserJdbi(
             ).bind("validation_information", tokenValidationInfo.validationInfo)
             .execute()
 
-    // Mapper for User
     private class UserMapper : RowMapper<User> {
         override fun map(
             rs: ResultSet,

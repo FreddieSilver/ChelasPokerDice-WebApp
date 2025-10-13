@@ -1,6 +1,5 @@
-package chepd.services
+package user
 
-import UserError
 import chepd.domain.*
 import chepd.repository.UserRepository
 import jakarta.inject.Named
@@ -20,7 +19,7 @@ class UserServices(
     private val clock : Clock
 ) {
 
-    fun createPasswordValidationInfo(password: String) =
+    private fun createPasswordValidationInfo(password: String) =
         PasswordValidationInfo(
             validationInfo = passwordEncoder.encode(password)
         )
@@ -29,7 +28,7 @@ class UserServices(
         passwordEncoder.matches(password, validationInfo.validationInfo)
 
 
-    fun verifyPassword(password: String) =
+    private fun verifyPassword(password: String) =
         password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() }
                 && password.any { it.isUpperCase() } && password.any { it.isLowerCase() }
 

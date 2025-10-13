@@ -1,3 +1,5 @@
+package user
+
 sealed class UserError {
     data object EmailInUse : UserError()
 
