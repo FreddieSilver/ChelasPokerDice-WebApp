@@ -1,13 +1,21 @@
-package user
+package chepd.services.user
 
 import chepd.domain.*
+import chepd.repository.TransactionManager
 import chepd.repository.UserRepository
+import chepd.services.Either
+import chepd.services.failure
+import chepd.services.success
 import jakarta.inject.Named
 import org.springframework.security.crypto.password.PasswordEncoder
 import java.security.SecureRandom
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.util.Base64.getUrlDecoder
 import java.util.Base64.getUrlEncoder
+import kotlin.compareTo
+import kotlin.run
 
 
 @Named
@@ -15,7 +23,7 @@ class UserServices(
     private val passwordEncoder: PasswordEncoder,
     private val tokenEncoder: TokenEncoder,
     private val config : UsersDomainConfig,
-    private val userRepository: UserRepository,
+    private val trxManager: TransactionManager,
     private val clock : Clock
 ) {
 
@@ -28,31 +36,67 @@ class UserServices(
         passwordEncoder.matches(password, validationInfo.validationInfo)
 
 
+    fun isSafePassword(password: String) = password.length > 8
+            && password.any { it.isDigit() }
+            && password.any { it.isUpperCase() }
+            && password.any { it.isLowerCase() }
+            && password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" }
+
     private fun verifyPassword(password: String) =
         password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() }
                 && password.any { it.isUpperCase() } && password.any { it.isLowerCase() }
 
-    fun createUser(name:String, email:String, password:String):Either<UserError, User>{
-        if (!verifyPassword(password)) return failure(UserError.BadPassword)
-        if (userRepository.findByEmail(email) != null) return failure(UserError.EmailInUse)
-        val passValidationInfo = createPasswordValidationInfo(password)
-        return success(userRepository.createUser(Name(name), Email(email), passValidationInfo))
+    fun createUser(
+        name: String,
+        email: String,
+        password: String,
+    ): Either<UserError, User> {
+        if (!isSafePassword(password)) {
+            return failure(UserError.BadPassword)
+        }
+
+        val passwordValidationInfo = createPasswordValidationInfo(password)
+
+        return trxManager.run {
+            if (repoUsers.findByEmail(email) != null) {
+                return@run failure(UserError.EmailInUse)
+            }
+            val participant = repoUsers.createUser(Name(name), Email(email), passwordValidationInfo)
+            success(participant)
+        }
     }
 
-    fun createToken(email:String, password: String ):Either<UserError, TokenExternalInfo>{
-        if (email.isBlank() || password.isBlank()) return failure(UserError.BadCredentials)
-        val user = userRepository.findByEmail(email) ?: return failure(UserError.UserNotFound)
-        if (!validatePassword(password, user.passwordValidationInfo)) return failure(UserError.BadCredentials)
-        val tokenValue = generateToken()
-        val now = clock.instant()
-        val token = Token(
-            tokenValidationInfo = tokenEncoder.createValidationInformation(tokenValue),
-            userId = user.id,
-            createdAt = now,
-            lastUsedAt = now
-        )
-        userRepository.createToken(token,config.maxTokensPerUser)
-        return success(TokenExternalInfo(tokenValue, getTokenExpiration(token) ))
+    fun createToken(
+        email: String,
+        password: String,
+    ): Either<TokenCreationError, TokenExternalInfo> {
+        if (email.isBlank() || password.isBlank()) {
+            return failure(TokenCreationError.UserOrPasswordAreInvalid)
+        }
+        return trxManager.run {
+            val user: User =
+                repoUsers.findByEmail(email)
+                    ?: return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+            if (!validatePassword(password, user.passwordValidationInfo)) {
+                return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+            }
+            val tokenValue = generateToken()
+            val now = clock.instant()
+            val newToken =
+                Token(
+                    tokenEncoder.createValidationInformation(tokenValue),
+                    user.id,
+                    createdAt = now,
+                    lastUsedAt = now,
+                )
+            repoUsers.createToken(newToken, config.maxTokensPerUser)
+            Either.Right(
+                TokenExternalInfo(
+                    tokenValue,
+                    getTokenExpiration(newToken),
+                ),
+            )
+        }
     }
 
     private fun generateToken():String =
@@ -67,4 +111,44 @@ class UserServices(
         return if (absoluteExpiration < rollingExpiration) absoluteExpiration else rollingExpiration
     }
 
+    fun getUserByToken(token: String): User? {
+        if (!canBeToken(token)) {
+            return null
+        }
+        return trxManager.run {
+            val tokenValidationInfo = tokenEncoder.createValidationInformation(token)
+            val userAndToken: Pair<User, Token>? = repoUsers.getTokenByTokenValidationInfo(tokenValidationInfo)
+            if (userAndToken != null && isTokenTimeValid(clock, userAndToken.second)) {
+                repoUsers.updateTokenLastUsed(userAndToken.second, clock.instant())
+                userAndToken.first
+            } else {
+                null
+            }
+        }
+    }
+
+    private fun canBeToken(token: String): Boolean =
+        try {
+            getUrlDecoder().decode(token).size == config.tokenSizeInBytes
+        } catch (ex: IllegalArgumentException) {
+            false
+        }
+
+    private fun isTokenTimeValid(
+        clock: Clock,
+        token: Token,
+    ): Boolean {
+        val now = clock.instant()
+        return token.createdAt <= now &&
+                Duration.between(now, token.createdAt) <= config.tokenTtl &&
+                Duration.between(now, token.lastUsedAt) <= config.tokenRollingTtl
+    }
+
+    fun revokeToken(token: String): Boolean {
+        val tokenValidationInfo = tokenEncoder.createValidationInformation(token)
+        return trxManager.run {
+            repoUsers.removeTokenByValidationInfo(tokenValidationInfo)
+            true
+        }
+    }
 }

@@ -1,4 +1,4 @@
-package chepd.domain
+package chepd.services
 
 /**
  * Represents a value of one of two possible types (a disjoint union).

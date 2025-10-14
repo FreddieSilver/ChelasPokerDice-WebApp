@@ -1,4 +1,4 @@
-package user
+package chepd.services.user
 
 sealed class UserError {
     data object EmailInUse : UserError()

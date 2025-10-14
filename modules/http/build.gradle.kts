@@ -9,10 +9,25 @@ group = "PokerDice"
 version = "0.0.1-SNAPSHOT"
 
 dependencies {
+    api(project(":services"))
+
     implementation("org.springframework.boot:spring-boot-starter")
     implementation(kotlin("stdlib-jdk8"))
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // To use Spring MVC
+    implementation("org.springframework:spring-webmvc:6.2.11")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.0")
+
+    // To use Servlet API
+    implementation("jakarta.servlet:jakarta.servlet-api:6.1.0")
+
+    // To get password encode
+    api("org.springframework.security:spring-security-core:6.5.5")
+
+    testImplementation(platform("org.junit:junit-bom:5.12.0"))
+    testImplementation("org.springframework:spring-test:6.2.11")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {

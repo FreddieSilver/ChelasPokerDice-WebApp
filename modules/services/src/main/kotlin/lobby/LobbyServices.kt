@@ -1,9 +1,14 @@
-package lobby
+package chepd.services.lobby
 
-import chepd.domain.*
-import chepd.domain.lobby.LobbyError
+import chepd.domain.Description
+import chepd.domain.Lobby
+import chepd.domain.LobbyPlayer
+import chepd.domain.Name
 import chepd.repository.LobbyRepository
 import chepd.repository.UserRepository
+import chepd.services.Either
+import chepd.services.failure
+import chepd.services.success
 import jakarta.inject.Named
 import java.time.Clock
 
