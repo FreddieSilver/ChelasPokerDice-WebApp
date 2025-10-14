@@ -15,8 +15,6 @@ interface UserRepository : Repository<User> {
         password: PasswordValidationInfo,
     ): User
 
-    override fun findById(id: Int): User?
-
     fun findByEmail(email: String): User?
 
     fun updateUser(user: User): User
@@ -26,7 +24,7 @@ interface UserRepository : Repository<User> {
     fun createToken(
         token: Token,
         maxTokens: Int,
-    )
+    ): Token
 
     fun updateTokenLastUsed(
         token: Token,

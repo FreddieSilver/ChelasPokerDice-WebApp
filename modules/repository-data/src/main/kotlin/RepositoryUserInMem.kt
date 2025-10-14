@@ -11,6 +11,7 @@ import java.time.Instant
 
 class RepositoryUserInMem : UserRepository {
     private val users = mutableListOf<User>()
+    private var nextId = 1
     private val tokens = mutableListOf<Token>()
 
     override fun createUser(
@@ -19,16 +20,13 @@ class RepositoryUserInMem : UserRepository {
         password: PasswordValidationInfo,
     ): User =
         User(
-            id = users.size,
+            id = nextId++,
             name = name,
             email = email,
             passwordValidationInfo = password,
         ).also { users.add(it) }
 
-
-    override fun findByEmail(email: String): User? = users.firstOrNull { it.email.toString() == email }
-
-
+    override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }
 
     override fun updateUser(user: User): User {
         TODO("Not yet implemented")
@@ -44,7 +42,7 @@ class RepositoryUserInMem : UserRepository {
     override fun createToken(
         token: Token,
         maxTokens: Int,
-    ) {
+    ): Token {
         val nrOfTokens = tokens.count { it.userId == token.userId }
 
         // Remove the oldest token if we have achieved the maximum number of tokens
@@ -55,6 +53,7 @@ class RepositoryUserInMem : UserRepository {
                 .also { tk -> tokens.removeIf { it.tokenValidationInfo == tk.tokenValidationInfo } }
         }
         tokens.add(token)
+        return token
     }
 
     override fun updateTokenLastUsed(
@@ -62,6 +61,7 @@ class RepositoryUserInMem : UserRepository {
         now: Instant,
     ) {
         tokens.removeIf { it.tokenValidationInfo == token.tokenValidationInfo }
+        token.lastUsedAt = now
         tokens.add(token)
     }
 

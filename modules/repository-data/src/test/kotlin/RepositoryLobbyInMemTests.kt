@@ -1,0 +1,84 @@
+package chepd.repositoryMem
+
+import chepd.domain.Description
+import chepd.domain.Email
+import chepd.domain.Name
+import chepd.domain.PasswordValidationInfo
+import chepd.domain.User
+import org.junit.jupiter.api.Assertions.assertTrue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.text.clear
+
+class RepositoryLobbyInMemTests {
+    @Test
+    fun testcreateLobbyAndSeeId() {
+        val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        val id = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
+        val id2 = repo.createLobby(Name("myLobby2"), Description("Very cool lobby2"), user, 4, 2, 90)
+        assertEquals(1, id.id)
+        assertEquals(2, id2.id)
+    }
+
+    @Test
+    fun testFindById() {
+        val user = User(1, Name("name"), Email("email@email.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        val lobby = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
+        val foundLobby = repo.findById(lobby.id)
+        assertTrue { foundLobby != null }
+        assertEquals(lobby.id, foundLobby?.id)
+    }
+
+    @Test
+    fun testFindAll() {
+        val user = User(1, Name("name"), Email("email@email.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        val lobby = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
+        val lobby2 = repo.createLobby(Name("myLobby2"), Description("Very cool lobby2"), user, 4, 2, 90)
+        val allLobbies = repo.findAll()
+        assertEquals(2, allLobbies.size)
+        assertEquals(lobby, allLobbies[0])
+        assertEquals(lobby2, allLobbies[1])
+    }
+
+    @Test
+    fun findByIdShouldReturnNullForNonExistentId() {
+        val repo = RepositoryLobbyInMem()
+        val foundLobby = repo.findById(999)
+        assertTrue { foundLobby == null }
+    }
+
+    @Test
+    fun saveShouldUpdateExistingLobby() {
+        val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        val lobby = repo.createLobby(Name("Lobby"), Description("Description"), user, 4, 2, 90)
+        val updatedLobby = lobby.copy(name = Name("UpdatedLobby"))
+        repo.save(updatedLobby)
+        val foundLobby = repo.findById(lobby.id)
+        assertEquals("UpdatedLobby", foundLobby?.name?.name)
+    }
+
+    @Test
+    fun deleteByIdShouldRemoveLobby() {
+        val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        val lobby = repo.createLobby(Name("Lobby"), Description("Description"), user, 4, 2, 90)
+        repo.deleteById(lobby.id)
+        val foundLobby = repo.findById(lobby.id)
+        assertTrue { foundLobby == null }
+    }
+
+    @Test
+    fun clearShouldRemoveAllLobbies() {
+        val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
+        val repo = RepositoryLobbyInMem()
+        repo.createLobby(Name("Lobby1"), Description("Description1"), user, 4, 2, 90)
+        repo.createLobby(Name("Lobby2"), Description("Description2"), user, 4, 2, 90)
+        repo.clear()
+        val allLobbies = repo.findAll()
+        assertTrue(allLobbies.isEmpty())
+    }
+}

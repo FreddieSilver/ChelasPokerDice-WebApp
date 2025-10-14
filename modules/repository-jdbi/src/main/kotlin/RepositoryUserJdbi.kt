@@ -111,7 +111,7 @@ class RepositoryUserJdbi(
     override fun createToken(
         token: Token,
         maxTokens: Int,
-    ) {
+    ): Token {
         // Delete the oldest token when achieved the maximum number of tokens
         val deletions =
             handle
@@ -141,6 +141,8 @@ class RepositoryUserJdbi(
             .bind("created_at", token.createdAt.epochSecond)
             .bind("last_used_at", token.lastUsedAt.epochSecond)
             .execute()
+
+        return token
     }
 
     override fun updateTokenLastUsed(

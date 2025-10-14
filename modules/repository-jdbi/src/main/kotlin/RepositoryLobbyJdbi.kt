@@ -1,11 +1,145 @@
 package chepd.repositoryJdbi
 
+import chepd.domain.Description
+import chepd.domain.Email
+import chepd.domain.Lobby
+import chepd.domain.Name
+import chepd.domain.PasswordValidationInfo
+import chepd.domain.User
 import chepd.repository.LobbyRepository
 import org.jdbi.v3.core.Handle
 
-abstract class RepositoryLobbyJdbi(
-    private val handle: Handle
-):LobbyRepository {
+class RepositoryLobbyJdbi(
+    private val handle: Handle,
+) : LobbyRepository {
+    override fun createLobby(
+        name: Name,
+        description: Description,
+        owner: User,
+        nOfUsers: Int,
+        rounds: Int,
+        timePerRound: Int,
+    ): Lobby {
+        val id =
+            handle
+                .createUpdate(
+                    """
+                    INSERT INTO dbo.lobbies (name, description, owner_id, n_of_users, rounds, time_per_round) 
+                    VALUES (:name, :description, :owner_id, :n_of_users, :rounds, :time_per_round)
+                    """.trimIndent(),
+                )
+                .bind("name", name)
+                .bind("description", description)
+                .bind("owner_id", owner.id)
+                .bind("n_of_users", nOfUsers)
+                .bind("rounds", rounds)
+                .bind("time_per_round", timePerRound)
+                .executeAndReturnGeneratedKeys()
+                .mapTo(Int::class.java)
+                .one()
+        return Lobby(
+            id = id,
+            name = name,
+            description = description,
+            owner = owner,
+            expectedUsers = nOfUsers,
+            rounds = rounds,
+            timePerRound = timePerRound,
+        )
+    }
 
-    //TODO
+    override fun updateLobby(lobby: Lobby): Lobby {
+        TODO("Not yet implemented")
+    }
+
+    override fun deleteById(id: Int) {
+        handle
+            .createUpdate("DELETE FROM dbo.users WHERE id = :id")
+            .bind("id", id)
+            .execute()
+    }
+
+    override fun findById(id: Int): Lobby? {
+        val lobby =
+            handle
+                .createQuery(
+                    """
+                    SELECT l.*, u.* FROM dbo.lobbies l
+                    JOIN dbo.users u ON l.owner_id = u.id
+                    WHERE l.id = :id
+                    """.trimIndent(),
+                )
+                .bind("id", id)
+                .map { rs, _ ->
+                    Lobby(
+                        id = rs.getInt("id"),
+                        name = Name(rs.getString("name")),
+                        description = Description(rs.getString("description")),
+                        owner =
+                            User(
+                                id = rs.getInt("owner_id"),
+                                name = Name(rs.getString("u.name")),
+                                email = Email(rs.getString("u.email")),
+                                passwordValidationInfo = PasswordValidationInfo(rs.getString("u.password_validation")),
+                            ),
+                        expectedUsers = rs.getInt("n_of_users"),
+                        rounds = rs.getInt("rounds"),
+                        timePerRound = rs.getInt("time_per_round"),
+                    )
+                }
+                .findOne()
+                .orElse(null)
+        return lobby
+    }
+
+    override fun findAll(): List<Lobby> {
+        return handle
+            .createQuery(
+                """
+                SELECT l.*, u.* FROM dbo.lobbies l
+                JOIN dbo.users u ON l.owner_id = u.id
+                """.trimIndent(),
+            )
+            .map { rs, _ ->
+                Lobby(
+                    id = rs.getInt("id"),
+                    name = Name(rs.getString("name")),
+                    description = Description(rs.getString("description")),
+                    owner =
+                        User(
+                            id = rs.getInt("owner_id"),
+                            name = Name(rs.getString("u.name")),
+                            email = Email(rs.getString("u.email")),
+                            passwordValidationInfo = PasswordValidationInfo(rs.getString("u.password_validation")),
+                        ),
+                    expectedUsers = rs.getInt("n_of_users"),
+                    rounds = rs.getInt("rounds"),
+                    timePerRound = rs.getInt("time_per_round"),
+                )
+            }
+            .list()
+    }
+
+    override fun save(entity: Lobby) {
+        handle
+            .createUpdate(
+                """
+                UPDATE dbo.lobbies 
+                SET name = :name, description = :description, owner_id = :owner_id, n_of_users = :n_of_users, rounds = :rounds, time_per_round = :time_per_round
+                WHERE id = :id
+                """.trimIndent(),
+            )
+            .bind("id", entity.id)
+            .bind("name", entity.name)
+            .bind("description", entity.description)
+            .bind("owner_id", entity.owner.id)
+            .bind("n_of_users", entity.expectedUsers)
+            .bind("rounds", entity.rounds)
+            .bind("time_per_round", entity.timePerRound)
+            .execute()
+    }
+
+    override fun clear() {
+        handle.createUpdate("DELETE FROM dbo.lobbies").execute()
+    }
 }

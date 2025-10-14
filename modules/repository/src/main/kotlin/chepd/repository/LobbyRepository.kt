@@ -16,6 +16,4 @@ interface LobbyRepository : Repository<Lobby> {
     ): Lobby
 
     fun updateLobby(lobby: Lobby): Lobby
-
-    fun deletebyID(id: Int): Lobby?
 }

@@ -33,16 +33,7 @@ class RepositoryLobbyInMem : LobbyRepository {
     }
 
     override fun updateLobby(lobby: Lobby): Lobby {
-        val idx = lobbies.indexOfFirst { it.id == lobby.id }
-        require(idx != -1) { "Lobby with id ${lobby.id} not found" }
-        lobbies[idx] = lobby
-        return lobby
-    }
-
-    override fun deletebyID(id: Int): Lobby? {
-        val lobby = findById(id)
-        lobbies.remove(lobby)
-        return lobby
+        TODO("Not yet implemented")
     }
 
     override fun findById(id: Int): Lobby? {

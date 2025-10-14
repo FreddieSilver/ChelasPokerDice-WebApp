@@ -6,7 +6,7 @@ import org.jdbi.v3.core.Handle
 class TransactionJdbi(
     private val handle: Handle,
 ) : Transaction {
-    override val repoLobbies = TODO() //RepositoryLobbyJdbi(handle)
+    override val repoLobbies = TODO() // RepositoryLobbyJdbi(handle)
     override val repoMatches = TODO()
     override val repoUsers = RepositoryUserJdbi(handle)
 
