@@ -9,4 +9,5 @@ sealed class MatchError {
     data object MatchAlreadyEnded : MatchError()
     data object UnauthorizedAction : MatchError()
     data object InvalidDiceRoll : MatchError()
+    data object PlayerNotInMatch : MatchError()
 }
