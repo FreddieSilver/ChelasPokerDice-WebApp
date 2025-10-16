@@ -38,6 +38,7 @@ class UserServices(
             && password.any { it.isUpperCase() }
             && password.any { it.isLowerCase() }
             && password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" }
+            && password.isNotBlank()
 
     private fun verifyPassword(password: String) =
         password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() }
@@ -47,7 +48,7 @@ class UserServices(
         name: String,
         email: String,
         password: String,
-    ): Either<UserError, User> {
+    ): Either<UserError, AuthenticatedUser> {
         if (!isSafePassword(password)) {
             return failure(UserError.BadPassword)
         }
@@ -59,14 +60,34 @@ class UserServices(
                 return@run failure(UserError.EmailInUse)
             }
             val participant = repoUsers.createUser(Name(name), Email(email), passwordValidationInfo)
-            success(participant)
+
+            val tokenValue = generateToken()
+            val now = clock.instant()
+            val newToken = Token(
+                tokenEncoder.createValidationInformation(tokenValue),
+                participant.id,
+                createdAt = now,
+                lastUsedAt = now,
+            )
+            val tokenExternalInfo = TokenExternalInfo(
+                tokenValue = tokenValue,
+                tokenExpiration = getTokenExpiration(newToken),
+            )
+            repoUsers.createToken(newToken, config.maxTokensPerUser)
+            success(
+                AuthenticatedUser(
+                    user = participant,
+                    token = newToken.tokenValidationInfo.validationInfo,
+                    expiresAt = tokenExternalInfo.tokenExpiration
+                )
+            )
         }
     }
 
     fun createToken(
         email: String,
         password: String,
-    ): Either<TokenError, TokenExternalInfo> {
+    ): Either<TokenError, AuthenticatedUser> {
         if (email.isBlank() || password.isBlank()) {
             return failure(TokenError.UserOrPasswordAreInvalid)
         }
@@ -88,10 +109,11 @@ class UserServices(
                 )
             repoUsers.createToken(newToken, config.maxTokensPerUser)
             Either.Right(
-                TokenExternalInfo(
-                    tokenValue,
-                    getTokenExpiration(newToken),
-                ),
+                AuthenticatedUser(
+                    user = user,
+                    token = newToken.tokenValidationInfo.validationInfo,
+                    expiresAt = getTokenExpiration(newToken)
+                )
             )
         }
     }
@@ -100,7 +122,7 @@ class UserServices(
         ByteArray(config.tokenSizeInBytes).let { byteArray ->
             SecureRandom.getInstanceStrong().nextBytes(byteArray)
             getUrlEncoder().encodeToString(byteArray)
-    }
+        }
 
     private fun getTokenExpiration(token: Token):Instant{
         val absoluteExpiration = token.createdAt + config.tokenTtl

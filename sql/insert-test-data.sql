@@ -25,12 +25,6 @@ INSERT INTO dbo.match (lobby_id, status, current_round, created_at) VALUES
 (1, 'ongoing', 1, NOW()),
 (2, 'waiting', 0, NOW());
 
--- MATCH PLAYERS
-INSERT INTO dbo.match_player (match_id, player_id, final_balance, is_active) VALUES
-(1, 1, 0, TRUE),
-(1, 2, 0, TRUE),
-(1, 3, 0, TRUE);
-
 -- ROUNDS
 INSERT INTO dbo.round (match_id, round_number) VALUES
 (1, 1),
