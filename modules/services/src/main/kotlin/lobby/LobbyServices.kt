@@ -2,7 +2,6 @@ package chepd.services.lobby
 
 import chepd.domain.Description
 import chepd.domain.Lobby
-import chepd.domain.LobbyPlayer
 import chepd.domain.Name
 import chepd.repository.LobbyRepository
 import chepd.repository.UserRepository
@@ -42,7 +41,7 @@ class LobbyServices(
         )
     }
 
-    fun joinLobby(lobbyId: Int, userId: Int): Either<LobbyError, LobbyPlayer> {
+    fun joinLobby(lobbyId: Int, userId: Int): Either<LobbyError, Lobby> {
         val lobby = lobbyRepository.findById(lobbyId) ?: return failure(LobbyError.LobbyNotFound)
         val user = userRepository.findById(userId) ?: return failure(LobbyError.UserNotFound)
         return success(LobbyPlayer(
