@@ -10,6 +10,7 @@ interface LobbyRepository : Repository<Lobby> {
         name: Name,
         description: Description,
         owner: User,
+        players: List<User>,
         nOfUsers: Int,
         rounds: Int,
         timePerRound: Int,
