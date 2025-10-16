@@ -32,7 +32,15 @@ CREATE TABLE dbo.lobbies
     expected_users INT          NOT NULL CHECK (expected_users > 2 AND expected_users <= 6),
     rounds         INT          NOT NULL CHECK (rounds >= 1 AND rounds < 60),
     time_per_round INT          NOT NULL CHECK (time_per_round BETWEEN 30 AND 180),
+    created_at     TIMESTAMP    NOT NULL,
     FOREIGN KEY (owner_id) REFERENCES dbo.users (id)
+);
+
+CREATE TABLE dbo.lobby_players
+(
+    lobby_id INT NOT NULL REFERENCES dbo.lobbies(id) ON DELETE CASCADE,
+    player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+    PRIMARY KEY (lobby_id, player_id)
 );
 
 -- Create table for time slots in the dbo schema
@@ -44,18 +52,26 @@ CREATE TABLE dbo.match
     current_round       INT NOT NULL,
     created_at          TIMESTAMP NOT NULL
 );
-CREATE TABLE dbo.match_player (
-    id SERIAL PRIMARY KEY,
-    match_id INT NOT NULL REFERENCES dbo.match(id),
-    player_id INT NOT NULL REFERENCES dbo.users(id),
-    final_balance INT NOT NULL,
-    is_active BOOLEAN DEFAULT FALSE
+
+CREATE TABLE dbo.match_players
+(
+    match_id INT NOT NULL REFERENCES dbo.match(id) ON DELETE CASCADE,
+    player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+    PRIMARY KEY (match_id, player_id)
 );
 
 CREATE TABLE dbo.round (
     id SERIAL PRIMARY KEY,
     match_id INT NOT NULL REFERENCES dbo.match(id),
-    round_number INT NOT NULL
+    round_number INT NOT NULL,
+    total_Ante INT NOT NULL
+);
+
+CREATE TABLE dbo.winner(
+    round_id INT NOT NULL REFERENCES dbo.round(id) ,
+    player_id INT NOT NULL REFERENCES dbo.users(id),
+    amount_won INT NOT NULL,
+    PRIMARY KEY (round_id, player_id)
 );
 
 CREATE TABLE dbo.turn (
@@ -67,8 +83,12 @@ CREATE TABLE dbo.turn (
 
 CREATE TABLE dice_roll (
     turn_id INT NOT NULL REFERENCES dbo.turn(id),
-    roll_number INT NOT NULL
-    -- Adicionar a face do dado que calha?
+    roll_number INT NOT NULL,
+    dice_value1 INT NOT NULL,
+    dice_value2 INT NOT NULL,
+    dice_value3 INT NOT NULL,
+    dice_value4 INT NOT NULL,
+    dice_value5 INT NOT NULL
 );
 
 CREATE TABLE dbo.invitation (
