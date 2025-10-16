@@ -73,6 +73,11 @@ class RepositoryLobbyJdbi(
     }
 
     override fun findById(id: Int): Lobby? {
+        val lobbyPlayers =
+            handle.createQuery("SELECT * FROM dbo.lobby_players WHERE lobby_id = :lobby_id")
+                .bind("lobby_id", id)
+                .map { rs, _ -> rs.getInt("player_id") }
+                .list()
         val lobby =
             handle
                 .createQuery(
@@ -98,6 +103,23 @@ class RepositoryLobbyJdbi(
                         expectedUsers = rs.getInt("n_of_users"),
                         rounds = rs.getInt("rounds"),
                         timePerRound = rs.getInt("time_per_round"),
+                        createdAt = rs.getTimestamp("created_at").toInstant(),
+                        players = lobbyPlayers.map { playerId ->
+                            handle
+                                .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                                .bind("id", playerId)
+                                .map { userRs, _ ->
+                                    User(
+                                        id = userRs.getInt("id"),
+                                        name = Name(userRs.getString("name")),
+                                        email = Email(userRs.getString("email")),
+                                        passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                    )
+                                }
+                                .findOne()
+                                .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                        },
+
 
                     )
                 }
@@ -107,6 +129,11 @@ class RepositoryLobbyJdbi(
     }
 
     override fun findAll(): List<Lobby> {
+        val lobbyPlayers =
+            handle.createQuery("SELECT * FROM dbo.lobby_players")
+                .map { rs, _ -> Pair(rs.getInt("lobby_id"), rs.getInt("player_id")) }
+                .list()
+                .groupBy({ it.first }, { it.second })
         return handle
             .createQuery(
                 """
@@ -129,6 +156,22 @@ class RepositoryLobbyJdbi(
                     expectedUsers = rs.getInt("n_of_users"),
                     rounds = rs.getInt("rounds"),
                     timePerRound = rs.getInt("time_per_round"),
+                    createdAt = rs.getTimestamp("created_at").toInstant(),
+                    players = lobbyPlayers.map { playerId ->
+                        handle
+                            .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                            .bind("id", playerId)
+                            .map { userRs, _ ->
+                                User(
+                                    id = userRs.getInt("id"),
+                                    name = Name(userRs.getString("name")),
+                                    email = Email(userRs.getString("email")),
+                                    passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                )
+                            }
+                            .findOne()
+                            .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                    },
                 )
             }
             .list()

@@ -65,6 +65,10 @@ class LobbyServices(
 
     }
 
+    fun getLobbies(): List<Lobby> {
+        return lobbyRepository.findAll()
+    }
+
     fun deleteLobby(lobbyId: Int, owner:Int): Either<LobbyError, Unit> {
         val lobby = lobbyRepository.findById(lobbyId) ?: return failure(LobbyError.LobbyNotFound)
         if (lobby.owner.id != owner) {
