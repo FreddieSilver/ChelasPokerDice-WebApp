@@ -8,8 +8,10 @@ import chepd.repository.LobbyRepository
 import chepd.repository.MatchRepository
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
+import org.jdbi.v3.core.mapper.reflect.ColumnName
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
+import java.time.LocalDateTime
 
 class RepositoryMatchJdbi(
     private val handle: Handle,
@@ -35,26 +37,70 @@ class RepositoryMatchJdbi(
             .executeAndReturnGeneratedKeys()
             .mapTo(Int::class.java)
             .one()
-        return Match(id = id, lobby = lobby, status = status, currentRound = currentRound, createdAt = createdAt, List<User>())
+        return Match(
+            id = id,
+            lobby = lobby,
+            status = status,
+            currentRound = currentRound,
+            createdAt = createdAt,
+            roundPlayers = emptyList()
+        )
     }
 
     override fun updateMatch(match: Match): Match {
-        TODO("Not yet implemented")
+        handle.createUpdate(
+            """
+        UPDATE dbo.match
+        SET status = :status,
+            current_round = :currentRound
+        WHERE id = :id
+        """
+        )
+            .bind("id", match.id)
+            .bind("status", match.status.name)
+            .bind("currentRound", match.currentRound)
+            .execute()
+
+        // Update round_players: remove old, insert new
+        handle.createUpdate("DELETE FROM dbo.round_players WHERE match_id = :matchId")
+            .bind("matchId", match.id)
+            .execute()
+
+        match.roundPlayers.forEach { user ->
+            handle.createUpdate(
+                "INSERT INTO dbo.round_players (match_id, user_id) VALUES (:matchId, :userId)"
+            )
+                .bind("matchId", match.id)
+                .bind("userId", user.id)
+                .execute()
+        }
+
+        return match
     }
 
     override fun findById(id: Int): Match? {
         return handle
-            .createQuery("SELECT * FROM dbo.match WHERE id = :id")
+            .createQuery(
+                """
+            SELECT m.*, l.*, u.*, 
+                   rp.user_id AS player_user_id
+            FROM dbo.match m
+            JOIN dbo.lobbies l ON m.lobby_id = l.id
+            JOIN dbo.users u ON l.owner_id = u.id
+            LEFT JOIN dbo.round_players rp ON m.id = rp.match_id
+            WHERE m.id = :id
+            """
+            )
             .bind("id", id)
-            .map(MatchMapper(lobbyRepository))
+            .map(MatchMapper(handle))
             .findOne()
             .orElse(null)
     }
 
     override fun findAll(): List<Match> {
         return handle
-            .createQuery("SELECT * FROM dbo.match")
-            .map(MatchMapper(lobbyRepository))
+            .createQuery("SELECT * FROM match")
+            .map(MatchMapper(handle))
             .list()
     }
 
@@ -91,24 +137,37 @@ class RepositoryMatchJdbi(
             .execute()
     }
 
-    private class MatchMapper(
-        private val lobbyRepository: LobbyRepository
-    ) : RowMapper<Match> {
+    override fun findByLobbyId(lobbyId: Int): Match? {
+        TODO("Not yet implemented")
+    }
+
+    private class MatchMapper(private val handle: Handle) : RowMapper<Match> {
         override fun map(
             rs: ResultSet,
             ctx: StatementContext,
         ): Match {
             val lobbyId = rs.getInt("lobby_id")
-            val lobby = lobbyRepository.findById(lobbyId)
-                ?: throw IllegalArgumentException("Lobby with id $lobbyId not found")
+            val lobby = RepositoryLobbyJdbi(handle).findById(lobbyId)!!
+
+            // Fetch round players
+            val roundPlayers = mutableListOf<User>()
+            val playerUserId = rs.getObject("player_user_id") as Int?
+            if (playerUserId != null) {
+                val user = RepositoryUserJdbi(handle).findById(playerUserId)
+                if (user != null) {
+                    roundPlayers.add(user)
+                }
+            }
 
             return Match(
                 id = rs.getInt("id"),
                 lobby = lobby,
                 status = Status.valueOf(rs.getString("status")),
                 currentRound = rs.getInt("current_round"),
-                createdAt = rs.getObject("created_at", java.time.LocalDateTime::class.java)
+                createdAt = rs.getObject("created_at", LocalDateTime::class.java),
+                roundPlayers = roundPlayers
             )
         }
+
     }
 }

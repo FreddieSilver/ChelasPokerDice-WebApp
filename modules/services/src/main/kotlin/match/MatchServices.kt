@@ -1,5 +1,6 @@
 package chepd.services.match
 
+import RoundRepository
 import chepd.domain.*
 import chepd.repository.LobbyRepository
 import chepd.repository.MatchRepository
@@ -11,29 +12,33 @@ import jakarta.inject.Named
 @Named
 class MatchServices(
     private val lobbyRepository: LobbyRepository,
-    private val matchRepository: MatchRepository
+    private val matchRepository: MatchRepository,
+    private val roundRepository: RoundRepository
 ) {
+    var WAIT_TIME_FOR_LOBBY_START = 5L
+    var MINIMUM_ANTE_AMOUNT = 10L
 
         fun startMatch(lobbyId: Int): Either<MatchError, Match> {
             val lobby = lobbyRepository.findById(lobbyId) ?: return failure(MatchError.MatchNotFound)
-            val lobbyPlayers = LobbyPlayerRepository.findAllByLobbyId(lobbyId)
-            val isFull = lobbyPlayers.size == lobby.expectedUsers
 
-            val timerElapsed = java.time.LocalDateTime.now().isAfter(createdAt.plusSeconds(lobby.timePerRound.toLong()))
-            val enoughPlayers = lobbyPlayers.size >= 2
+            val isFull = lobby.players.size == lobby.expectedUsers
+            val timerElapsed = java.time.LocalDateTime.now().isAfter(lobby.createdAt.plusMinutes(WAIT_TIME_FOR_LOBBY_START))
+            val enoughPlayers = lobby.players.size >= 2
 
             if (!(isFull || (enoughPlayers && timerElapsed))) {
                 return failure(MatchError.NotEnoughPlayers)
             }
 
-            val match = matchRepository.createMatch(lobby, Status.PARTICIPATION, 0, java.time.LocalDateTime.now())
-            //val matchPLayer
+            val match = matchRepository.createMatch(lobby = lobby, Status.PARTICIPATION, currentRound = 0, createdAt = java.time.LocalDateTime.now())
+            roundRepository.createRound(match = match, roundNumber = 0, totalAnte = 0)
             return success(match)
         }
 
 
     fun payAnte(matchId: Int, matchPlayerId: Int): Either<MatchError, Match> {
         val match = matchRepository.findById(matchId) ?: return failure(MatchError.MatchNotFound)
+        val player = match.lobby.players.find { it.id == matchPlayerId } ?: return failure(MatchError.PlayerNotInMatch)
+        player.balance >= MINIMUM_ANTE_AMOUNT || return failure(MatchError.PlayerCannotPayAnte)
         //check if player is in match, has enough balance, deduct ante from balance, set matchplayer acitve > true
 
         return success(match)

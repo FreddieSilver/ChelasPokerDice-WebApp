@@ -13,4 +13,5 @@ interface MatchRepository {
     fun save(entity: Match)
     fun deleteById(id: Int)
     fun clear()
+    fun findByLobbyId(lobbyId: Int): Match?
 }

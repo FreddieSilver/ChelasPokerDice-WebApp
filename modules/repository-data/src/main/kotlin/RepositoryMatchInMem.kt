@@ -15,6 +15,7 @@ class RepositoryMatchInMem : MatchRepository {
             status = status,
             currentRound = currentRound,
             createdAt = createdAt,
+            roundPlayers = emptyList()
         )
         matches.add(match)
         return match
@@ -46,6 +47,10 @@ class RepositoryMatchInMem : MatchRepository {
     override fun clear() {
         matches.clear()
         nextId = 1
+    }
+
+    override fun findByLobbyId(lobbyId: Int): Match? {
+        TODO("Not yet implemented")
     }
 
 }
