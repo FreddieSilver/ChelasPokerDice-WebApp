@@ -1,9 +1,7 @@
-package chepd.services.lobby
+package lobby
 
-import chepd.domain.Description
-import chepd.domain.Lobby
-import chepd.domain.LobbyPlayer
-import chepd.domain.Name
+import chepd.domain.*
+import chepd.domain.lobby.LobbyError
 import chepd.repository.LobbyRepository
 import chepd.repository.UserRepository
 import chepd.services.Either
@@ -19,7 +17,7 @@ class LobbyServices(
     private val clock : Clock
 ){
 
-    fun createLobby(name:String, description:String, ownerId:Int, nOfUsers:Int, rounds:Int, timePerRound:Int):Either<LobbyError,Lobby> {
+    fun createLobby(name:String, description:String, ownerId:Int, nOfUsers:Int, rounds:Int, timePerRound:Int): Either<LobbyError, Lobby> {
         if (nOfUsers !in 2..5) {
             return failure(LobbyError.InvalidNumberOfUsers)
         }
