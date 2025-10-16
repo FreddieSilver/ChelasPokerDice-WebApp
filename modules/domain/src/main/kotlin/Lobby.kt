@@ -1,6 +1,7 @@
 package chepd.domain
 
 import kotlinx.serialization.Serializable
+import java.time.Instant
 import java.time.LocalDateTime
 
 @Serializable
@@ -13,5 +14,5 @@ data class Lobby(
     val timePerRound: Int,
     val name: Name,
     val description: Description,
-    var createdAt: LocalDateTime
+    var createdAt: Instant
 )

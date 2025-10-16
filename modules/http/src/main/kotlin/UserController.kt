@@ -10,7 +10,7 @@ import chepd.http.model.UserHomeOutputModel
 import chepd.services.Either
 import chepd.services.Failure
 import chepd.services.Success
-import chepd.services.user.TokenCreationError
+import chepd.services.user.TokenError
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -78,7 +78,7 @@ class UserController(
 
             is Failure ->
                 when (res.value) {
-                    TokenCreationError.UserOrPasswordAreInvalid ->
+                    TokenError.UserOrPasswordAreInvalid ->
                         Problem.UserOrPasswordAreInvalid.response(HttpStatus.BAD_REQUEST)
                 }
         }

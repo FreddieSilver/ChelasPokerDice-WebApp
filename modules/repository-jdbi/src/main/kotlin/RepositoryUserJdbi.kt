@@ -32,7 +32,7 @@ class RepositoryUserJdbi(
             .map(UserMapper())
             .list()
 
-    override fun save(entity: User) {
+    override fun update(entity: User) {
         handle
             .createUpdate(
                 """

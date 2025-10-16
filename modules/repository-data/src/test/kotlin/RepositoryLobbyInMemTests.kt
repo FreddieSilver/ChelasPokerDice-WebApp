@@ -8,7 +8,6 @@ import chepd.domain.User
 import org.junit.jupiter.api.Assertions.assertTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.text.clear
 
 class RepositoryLobbyInMemTests {
     @Test
@@ -56,7 +55,7 @@ class RepositoryLobbyInMemTests {
         val repo = RepositoryLobbyInMem()
         val lobby = repo.createLobby(Name("Lobby"), Description("Description"), user, 4, 2, 90)
         val updatedLobby = lobby.copy(name = Name("UpdatedLobby"))
-        repo.save(updatedLobby)
+        repo.update(updatedLobby)
         val foundLobby = repo.findById(lobby.id)
         assertEquals("UpdatedLobby", foundLobby?.name?.name)
     }

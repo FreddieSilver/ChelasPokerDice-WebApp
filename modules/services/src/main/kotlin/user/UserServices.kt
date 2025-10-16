@@ -2,7 +2,6 @@ package chepd.services.user
 
 import chepd.domain.*
 import chepd.repository.TransactionManager
-import chepd.repository.UserRepository
 import chepd.services.Either
 import chepd.services.failure
 import chepd.services.success
@@ -14,8 +13,6 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Base64.getUrlDecoder
 import java.util.Base64.getUrlEncoder
-import kotlin.compareTo
-import kotlin.run
 
 
 @Named
@@ -69,16 +66,16 @@ class UserServices(
     fun createToken(
         email: String,
         password: String,
-    ): Either<TokenCreationError, TokenExternalInfo> {
+    ): Either<TokenError, TokenExternalInfo> {
         if (email.isBlank() || password.isBlank()) {
-            return failure(TokenCreationError.UserOrPasswordAreInvalid)
+            return failure(TokenError.UserOrPasswordAreInvalid)
         }
         return trxManager.run {
             val user: User =
                 repoUsers.findByEmail(email)
-                    ?: return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+                    ?: return@run failure(TokenError.UserOrPasswordAreInvalid)
             if (!validatePassword(password, user.passwordValidationInfo)) {
-                return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+                return@run failure(TokenError.UserOrPasswordAreInvalid)
             }
             val tokenValue = generateToken()
             val now = clock.instant()
