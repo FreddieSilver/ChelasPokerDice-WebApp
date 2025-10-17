@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class Round(
     val match: Match,
     val roundNumber: Int,
+    val currentTurn: Int,
     val totalAnte: Int,
     val winner: List<User>,
 )
