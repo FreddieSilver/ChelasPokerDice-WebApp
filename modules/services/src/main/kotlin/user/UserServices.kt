@@ -2,7 +2,6 @@ package chepd.services.user
 
 import chepd.domain.*
 import chepd.repository.TransactionManager
-import chepd.repository.UserRepository
 import chepd.services.Either
 import chepd.services.failure
 import chepd.services.success
@@ -14,8 +13,6 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Base64.getUrlDecoder
 import java.util.Base64.getUrlEncoder
-import kotlin.compareTo
-import kotlin.run
 
 
 @Named
@@ -41,6 +38,7 @@ class UserServices(
             && password.any { it.isUpperCase() }
             && password.any { it.isLowerCase() }
             && password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" }
+            && password.isNotBlank()
 
     private fun verifyPassword(password: String) =
         password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() }
@@ -50,7 +48,7 @@ class UserServices(
         name: String,
         email: String,
         password: String,
-    ): Either<UserError, User> {
+    ): Either<UserError, AuthenticatedUser> {
         if (!isSafePassword(password)) {
             return failure(UserError.BadPassword)
         }
@@ -62,23 +60,43 @@ class UserServices(
                 return@run failure(UserError.EmailInUse)
             }
             val participant = repoUsers.createUser(Name(name), Email(email), passwordValidationInfo)
-            success(participant)
+
+            val tokenValue = generateToken()
+            val now = clock.instant()
+            val newToken = Token(
+                tokenEncoder.createValidationInformation(tokenValue),
+                participant.id,
+                createdAt = now,
+                lastUsedAt = now,
+            )
+            val tokenExternalInfo = TokenExternalInfo(
+                tokenValue = tokenValue,
+                tokenExpiration = getTokenExpiration(newToken),
+            )
+            repoUsers.createToken(newToken, config.maxTokensPerUser)
+            success(
+                AuthenticatedUser(
+                    user = participant,
+                    token = newToken.tokenValidationInfo.validationInfo,
+                    expiresAt = tokenExternalInfo.tokenExpiration
+                )
+            )
         }
     }
 
     fun createToken(
         email: String,
         password: String,
-    ): Either<TokenCreationError, TokenExternalInfo> {
+    ): Either<TokenError, AuthenticatedUser> {
         if (email.isBlank() || password.isBlank()) {
-            return failure(TokenCreationError.UserOrPasswordAreInvalid)
+            return failure(TokenError.UserOrPasswordAreInvalid)
         }
         return trxManager.run {
             val user: User =
                 repoUsers.findByEmail(email)
-                    ?: return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+                    ?: return@run failure(TokenError.UserOrPasswordAreInvalid)
             if (!validatePassword(password, user.passwordValidationInfo)) {
-                return@run failure(TokenCreationError.UserOrPasswordAreInvalid)
+                return@run failure(TokenError.UserOrPasswordAreInvalid)
             }
             val tokenValue = generateToken()
             val now = clock.instant()
@@ -91,10 +109,11 @@ class UserServices(
                 )
             repoUsers.createToken(newToken, config.maxTokensPerUser)
             Either.Right(
-                TokenExternalInfo(
-                    tokenValue,
-                    getTokenExpiration(newToken),
-                ),
+                AuthenticatedUser(
+                    user = user,
+                    token = newToken.tokenValidationInfo.validationInfo,
+                    expiresAt = getTokenExpiration(newToken)
+                )
             )
         }
     }
@@ -103,7 +122,7 @@ class UserServices(
         ByteArray(config.tokenSizeInBytes).let { byteArray ->
             SecureRandom.getInstanceStrong().nextBytes(byteArray)
             getUrlEncoder().encodeToString(byteArray)
-    }
+        }
 
     private fun getTokenExpiration(token: Token):Instant{
         val absoluteExpiration = token.createdAt + config.tokenTtl

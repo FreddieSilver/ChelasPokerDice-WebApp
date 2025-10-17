@@ -23,13 +23,13 @@ sealed class Problem(
 
     data object EmailAlreadyInUse : Problem(URI("$PROBLEM_URI_PATH/email-already-in-use"))
 
-    data object ParticipantNotFound : Problem(URI("$PROBLEM_URI_PATH/participant-not-found"))
+    data object InvalidNumberOfUsers : Problem(URI("$PROBLEM_URI_PATH/invalid-number-of-users"))
 
-    data object EventNotFound : Problem(URI("$PROBLEM_URI_PATH/event-not-found"))
+    data object InvalidNumberOfRounds : Problem(URI("$PROBLEM_URI_PATH/invalid-number-of-rounds"))
 
-    data object TimeSlotNotFound : Problem(URI("$PROBLEM_URI_PATH/event-not-found"))
+    data object InvalidTimePerRound : Problem(URI("$PROBLEM_URI_PATH/invalid-time-per-round"))
 
-    data object TimeSlotAlreadyAllocated : Problem(URI("$PROBLEM_URI_PATH/timeslot-already-allocated"))
+    data object LobbyNotFound : Problem(URI("$PROBLEM_URI_PATH/lobby-not-found"))
 
     data object UserIsAlreadyParticipantInTimeSlot :
         Problem(URI("$PROBLEM_URI_PATH/user-is-already-participant-in-time-slot"))
@@ -38,5 +38,13 @@ sealed class Problem(
 
     data object UserOrPasswordAreInvalid : Problem(URI("$PROBLEM_URI_PATH/user-or-password-are-invalid"))
 
-    data object InvalidRequestContent : Problem(URI("$PROBLEM_URI_PATH/invalid-request-content"))
+    data object UserNotFound : Problem(URI("$PROBLEM_URI_PATH/user-not-found"))
+
+    data object LobbyFull : Problem(URI("$PROBLEM_URI_PATH/lobby-full"))
+
+    data object MatchAlreadyStarted : Problem(URI("$PROBLEM_URI_PATH/match-already-started"))
+
+    data object UnauthorizedAction : Problem(URI("$PROBLEM_URI_PATH/unauthorized-action"))
+
+    data object UserAlreadyInLobby : Problem(URI("$PROBLEM_URI_PATH/user-already-in-lobby"))
 }

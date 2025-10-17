@@ -75,7 +75,7 @@ class RepositoryUserInMem : UserRepository {
 
     override fun findAll(): List<User> = users.toList()
 
-    override fun save(entity: User) {
+    override fun update(entity: User) {
         users.removeIf { it.id == entity.id }
         users.add(entity)
     }

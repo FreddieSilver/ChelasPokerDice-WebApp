@@ -8,6 +8,7 @@ import chepd.domain.PasswordValidationInfo
 import chepd.domain.User
 import chepd.repository.LobbyRepository
 import org.jdbi.v3.core.Handle
+import java.time.Instant
 
 class RepositoryLobbyJdbi(
     private val handle: Handle,
@@ -16,40 +17,52 @@ class RepositoryLobbyJdbi(
         name: Name,
         description: Description,
         owner: User,
-        nOfUsers: Int,
+        expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
+        createdAt: Instant
+
     ): Lobby {
         val id =
             handle
                 .createUpdate(
                     """
-                    INSERT INTO dbo.lobbies (name, description, owner_id, n_of_users, rounds, time_per_round) 
-                    VALUES (:name, :description, :owner_id, :n_of_users, :rounds, :time_per_round)
+                    INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, time_per_round, created_at)
+                    VALUES (:name, :description, :owner_id, :expected_users, :rounds, :time_per_round, :created_at)
                     """.trimIndent(),
                 )
                 .bind("name", name)
                 .bind("description", description)
                 .bind("owner_id", owner.id)
-                .bind("n_of_users", nOfUsers)
+                .bind("n_of_users", expectedUsers)
                 .bind("rounds", rounds)
                 .bind("time_per_round", timePerRound)
+                .bind("created_at", createdAt)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
+        handle
+            .createUpdate(
+                """
+            INSERT INTO dbo.lobby_players (lobby_id, player_id)
+            VALUES (:lobby_id, :player_id)
+            """.trimIndent()
+            )
+            .bind("lobby_id", id)
+            .bind("player_id", owner.id)
+            .execute()
+
         return Lobby(
             id = id,
             name = name,
             description = description,
+            players = listOf(owner),
             owner = owner,
-            expectedUsers = nOfUsers,
+            expectedUsers = expectedUsers,
             rounds = rounds,
             timePerRound = timePerRound,
+            createdAt = createdAt,
         )
-    }
-
-    override fun updateLobby(lobby: Lobby): Lobby {
-        TODO("Not yet implemented")
     }
 
     override fun deleteById(id: Int) {
@@ -60,6 +73,11 @@ class RepositoryLobbyJdbi(
     }
 
     override fun findById(id: Int): Lobby? {
+        val lobbyPlayers =
+            handle.createQuery("SELECT * FROM dbo.lobby_players WHERE lobby_id = :lobby_id")
+                .bind("lobby_id", id)
+                .map { rs, _ -> rs.getInt("player_id") }
+                .list()
         val lobby =
             handle
                 .createQuery(
@@ -85,6 +103,24 @@ class RepositoryLobbyJdbi(
                         expectedUsers = rs.getInt("n_of_users"),
                         rounds = rs.getInt("rounds"),
                         timePerRound = rs.getInt("time_per_round"),
+                        createdAt = rs.getTimestamp("created_at").toInstant(),
+                        players = lobbyPlayers.map { playerId ->
+                            handle
+                                .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                                .bind("id", playerId)
+                                .map { userRs, _ ->
+                                    User(
+                                        id = userRs.getInt("id"),
+                                        name = Name(userRs.getString("name")),
+                                        email = Email(userRs.getString("email")),
+                                        passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                    )
+                                }
+                                .findOne()
+                                .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                        },
+
+
                     )
                 }
                 .findOne()
@@ -93,6 +129,11 @@ class RepositoryLobbyJdbi(
     }
 
     override fun findAll(): List<Lobby> {
+        val lobbyPlayers =
+            handle.createQuery("SELECT * FROM dbo.lobby_players")
+                .map { rs, _ -> Pair(rs.getInt("lobby_id"), rs.getInt("player_id")) }
+                .list()
+                .groupBy({ it.first }, { it.second })
         return handle
             .createQuery(
                 """
@@ -115,12 +156,28 @@ class RepositoryLobbyJdbi(
                     expectedUsers = rs.getInt("n_of_users"),
                     rounds = rs.getInt("rounds"),
                     timePerRound = rs.getInt("time_per_round"),
+                    createdAt = rs.getTimestamp("created_at").toInstant(),
+                    players = lobbyPlayers.map { playerId ->
+                        handle
+                            .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                            .bind("id", playerId)
+                            .map { userRs, _ ->
+                                User(
+                                    id = userRs.getInt("id"),
+                                    name = Name(userRs.getString("name")),
+                                    email = Email(userRs.getString("email")),
+                                    passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                )
+                            }
+                            .findOne()
+                            .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                    },
                 )
             }
             .list()
     }
 
-    override fun save(entity: Lobby) {
+    override fun update(entity: Lobby) {
         handle
             .createUpdate(
                 """

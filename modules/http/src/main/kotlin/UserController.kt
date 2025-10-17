@@ -1,8 +1,6 @@
 package chepd.http
 
 import chepd.domain.AuthenticatedUser
-import chepd.domain.User
-import chepd.http.model.Problem
 import chepd.http.model.UserCreateTokenInputModel
 import chepd.http.model.UserCreateTokenOutputModel
 import chepd.http.model.UserInput
@@ -10,7 +8,7 @@ import chepd.http.model.UserHomeOutputModel
 import chepd.services.Either
 import chepd.services.Failure
 import chepd.services.Success
-import chepd.services.user.TokenCreationError
+import chepd.services.user.TokenError
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -28,7 +26,7 @@ class UserController(
     fun createUser(
         @RequestBody userInput: UserInput,
     ): ResponseEntity<*> {
-        val result: Either<UserError, User> =
+        val result: Either<UserError, AuthenticatedUser> =
             userService
                 .createUser(userInput.name, userInput.email, userInput.password)
 
@@ -38,35 +36,36 @@ class UserController(
                     .status(HttpStatus.CREATED)
                     .header(
                         "Location",
-                        "/api/users/${result.value.id}",
-                    ).build<Unit>()
+                        "/api/users/${result.value.user.id}",
+                    )
+                    .body(result)
 
             is Failure ->
                 when (result.value) {
                     is UserError.EmailInUse ->
-                        Problem.EmailAlreadyInUse.response(
-                            HttpStatus.BAD_REQUEST,
-                        )
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Email already in use")
 
                     UserError.BadPassword ->
-                        Problem.InsecurePassword.response(
-                            HttpStatus.BAD_REQUEST,
-                        )
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Password should have at least 8 characters, one uppercase letter, one lowercase letter and one number")
 
                     UserError.BadCredentials ->
-                        Problem.UserOrPasswordAreInvalid.response(
-                            HttpStatus.BAD_REQUEST,
-                        )
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("User or password are invalid")
                     UserError.UserNotFound ->
-                        Problem.UserOrPasswordAreInvalid.response(
-                            HttpStatus.BAD_REQUEST,
-                        )
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("There's no user with the given e-mail or password")
                 }
         }
     }
 
-    @PostMapping("/api/users/token")
-    fun token(
+    @PostMapping("/api/users/login")
+    fun login(
         @RequestBody input: UserCreateTokenInputModel,
     ): ResponseEntity<*> {
         val res = userService.createToken(input.email, input.password)
@@ -74,12 +73,14 @@ class UserController(
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.OK)
-                    .body(UserCreateTokenOutputModel(res.value.tokenValue))
+                    .body(UserCreateTokenOutputModel(res.value.token))
 
             is Failure ->
                 when (res.value) {
-                    TokenCreationError.UserOrPasswordAreInvalid ->
-                        Problem.UserOrPasswordAreInvalid.response(HttpStatus.BAD_REQUEST)
+                    TokenError.UserOrPasswordAreInvalid ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("User or password are invalid")
                 }
         }
     }

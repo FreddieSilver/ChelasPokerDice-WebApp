@@ -109,7 +109,8 @@ CREATE TABLE dbo.token (
     token_validation_info_id INT NOT NULL REFERENCES dbo.token_validation_info(id),
     user_id INT NOT NULL REFERENCES dbo.users(id),
     created_at TIMESTAMP NOT NULL,
-    last_used_at TIMESTAMP NOT NULL
+    last_used_at TIMESTAMP NOT NULL,
+    expires_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE dbo.player_stats (

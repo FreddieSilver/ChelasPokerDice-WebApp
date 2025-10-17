@@ -9,8 +9,6 @@ sealed class LobbyError {
 
     data object UnauthorizedAction : LobbyError()
 
-    data object MatchAlreadyStarted : LobbyError()
-
     data object UserNotFound : LobbyError()
 
     data object InvalidNumberOfUsers : LobbyError()

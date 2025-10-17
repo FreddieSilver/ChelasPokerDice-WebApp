@@ -68,7 +68,7 @@ class RepositoryUserInMemTests {
                 email = Email("User1@gmail.com"),
                 passwordValidationInfo = PasswordValidationInfo("NewPassword 1"),
             )
-        repo.save(updatedUser)
+        repo.update(updatedUser)
         val foundUser = repo.findById(user.id)
         assertEquals(updatedUser, foundUser)
     }

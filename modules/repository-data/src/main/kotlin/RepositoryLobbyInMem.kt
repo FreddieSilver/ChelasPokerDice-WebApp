@@ -5,6 +5,7 @@ import chepd.domain.Lobby
 import chepd.domain.Name
 import chepd.domain.User
 import chepd.repository.LobbyRepository
+import java.time.Instant
 
 class RepositoryLobbyInMem : LobbyRepository {
     private val lobbies = mutableListOf<Lobby>()
@@ -14,26 +15,25 @@ class RepositoryLobbyInMem : LobbyRepository {
         name: Name,
         description: Description,
         owner: User,
-        nOfUsers: Int,
+        expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
+        createdAt: Instant,
     ): Lobby {
         val lobby =
             Lobby(
                 id = nextId++,
-                expectedUsers = nOfUsers,
+                expectedUsers = expectedUsers,
                 owner = owner,
+                players = listOf(owner),
                 rounds = rounds,
                 timePerRound = timePerRound,
                 description = description,
                 name = name,
+                createdAt = createdAt,
             )
         lobbies.add(lobby)
         return lobby
-    }
-
-    override fun updateLobby(lobby: Lobby): Lobby {
-        TODO("Not yet implemented")
     }
 
     override fun findById(id: Int): Lobby? {
@@ -44,7 +44,7 @@ class RepositoryLobbyInMem : LobbyRepository {
         return lobbies.toList()
     }
 
-    override fun save(entity: Lobby) {
+    override fun update(entity: Lobby) {
         lobbies.removeIf { it.id == entity.id }
         lobbies.add(entity)
     }
