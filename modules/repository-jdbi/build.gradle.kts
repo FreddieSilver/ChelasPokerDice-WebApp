@@ -2,8 +2,6 @@ plugins {
     kotlin("jvm")
 }
 
-group = "PokerDice"
-version = "0.0.1-SNAPSHOT"
 
 dependencies {
     implementation(project(":repository"))
@@ -19,4 +17,32 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    if (System.getenv("DB_URL") == null) {
+        environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=mydb&password=mysecret")
+    }
+    dependsOn(":repository-jdbi:dbTestsWait")
+    finalizedBy(":repository-jdbi:dbTestsDown")
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+val dockerComposePath = rootProject.layout.projectDirectory
+    .file("docker-compose.yml")
+    .asFile
+    .absolutePath
+println("dockerComposePath = $dockerComposePath")
+
+tasks.register<Exec>("dbTestsUp") {
+    commandLine("docker", "compose", "-f", dockerComposePath, "up", "-d", "--build", "--force-recreate", "db-tests")
+}
+
+tasks.register<Exec>("dbTestsWait") {
+    commandLine("docker", "exec", "db-tests", "/app/bin/wait-for-postgres.sh", "localhost")
+    dependsOn("dbTestsUp")
+}
+
+tasks.register<Exec>("dbTestsDown") {
+    commandLine("docker", "compose", "-f", dockerComposePath, "down", "db-tests")
 }
