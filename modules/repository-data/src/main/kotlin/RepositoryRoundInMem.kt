@@ -41,41 +41,6 @@ class RepositoryRoundInMem : RoundRepository {
         rounds.clear()
     }
 
-    override fun startNewRound(matchId: Int): Round {
-        val match = matchRepo.findById(matchId) ?: throw IllegalArgumentException("Match with id $matchId not found")
-        val roundNumber = match.currentRound + 1
-        val round = Round(
-            match = match,
-            roundNumber = roundNumber,
-            totalAnte = 0,
-            winner = emptyList(),
-            currentTurn = 0,
-        )
-        rounds.add(round)
-        return round
-    }
-
-
-    override fun endRound(roundNumber: Int): Round {
-        val round = rounds.firstOrNull { it.roundNumber == roundNumber }
-            ?: throw IllegalArgumentException("Round with number $roundNumber not found")
-        val winningPlayers = mutableListOf<User>()
-        // How can this be correctly implemented?
-        // User with highest score wins the round
-        //val highestScore = round.match.lobby.players.maxOfOrNull { it.calculateScore() } ?: 0
-        // Go for everyuser
-        for (player in round.match.lobby.players) {
-            //if (player.calculateScore() == highestScore) {
-            winningPlayers.add(player)
-            //}
-            val endedRound = round.copy(winner = winningPlayers)
-            rounds.removeIf { it.roundNumber == roundNumber }
-            rounds.add(endedRound)
-            return endedRound
-        }
-        throw IllegalStateException("No players found in the round")
-    }
-
 
     override fun findByMatch(matchId: Int, roundNumber: Int): Round? {
         return rounds.firstOrNull { it.match.id == matchId }
