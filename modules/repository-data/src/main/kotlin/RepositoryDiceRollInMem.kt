@@ -4,7 +4,6 @@ import chepd.domain.DiceFace
 import chepd.domain.DiceRoll
 import chepd.domain.Turn
 import chepd.repository.DiceRollRepository
-import java.util.UUID
 
 class RepositoryDiceRollInMem: DiceRollRepository {
     private val diceRolls = mutableListOf<DiceRoll>()
@@ -15,7 +14,6 @@ class RepositoryDiceRollInMem: DiceRollRepository {
         faces: List<DiceFace>
     ): DiceRoll {
         val diceRoll = DiceRoll(
-            id = UUID.randomUUID(),
             turn = turn,
             rollNumber = rollNumber,
             faces = faces
