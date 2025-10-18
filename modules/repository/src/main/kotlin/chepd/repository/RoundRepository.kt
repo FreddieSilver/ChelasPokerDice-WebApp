@@ -11,8 +11,4 @@ interface RoundRepository {
     fun findAllByMatch(matchId: Int): List<Round>?
 
     fun clear()
-
-    fun startNewRound(matchId: Int): Round
-
-    fun endRound(roundNumber: Int) : Round
 }

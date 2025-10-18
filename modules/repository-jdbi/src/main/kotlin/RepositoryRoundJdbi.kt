@@ -85,14 +85,6 @@ class RepositoryRoundJdbi (
             .execute()
     }
 
-    override fun startNewRound(matchId: Int): Round {
-        TODO("Not yet implemented")
-    }
-
-    override fun endRound(roundNumber: Int): Round {
-        TODO("Not yet implemented")
-    }
-
     private class RoundMapper(private val handle: Handle) : RowMapper<Round> {
         override fun map(rs: ResultSet, ctx: StatementContext): Round {
             val matchId = rs.getInt("match_id")
