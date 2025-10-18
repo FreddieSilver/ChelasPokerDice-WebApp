@@ -14,4 +14,5 @@ interface MatchRepository {
     fun deleteById(id: Int)
     fun clear()
     fun findByLobbyId(lobbyId: Int): Match?
+    fun addRoundPlayer(matchId: Int, userId: Int): Match?
 }

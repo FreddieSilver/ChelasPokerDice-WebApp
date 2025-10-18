@@ -1,8 +1,10 @@
 package chepd.services.match
 
 import RoundRepository
-import TurnRepository
-import chepd.domain.*
+import chepd.domain.Match
+import chepd.domain.Round
+import chepd.domain.Status
+import chepd.domain.User
 import chepd.repository.LobbyRepository
 import chepd.repository.MatchRepository
 import chepd.repository.UserRepository
@@ -10,47 +12,57 @@ import chepd.services.Either
 import chepd.services.failure
 import chepd.services.success
 import jakarta.inject.Named
+import java.time.Duration
+import java.time.Instant
 
 @Named
 class MatchServices(
     private val lobbyRepository: LobbyRepository,
     private val matchRepository: MatchRepository,
     private val roundRepository: RoundRepository,
-    private val userRepository: UserRepository,
-    private val turnRepository: TurnRepository,
+    private val userRepository: UserRepository
 ) {
     companion object {
-        const val WAIT_TIME_FOR_LOBBY_START = 5L
-        const val MINIMUM_ANTE_AMOUNT = 10L
+        const val WAIT_TIME_FOR_LOBBY_START_MINUTES = 5L
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
     fun startMatch(lobbyId: Int): Either<MatchError, Match> {
-            val lobby = lobbyRepository.findById(lobbyId) ?: return failure(MatchError.MatchNotFound)
+        val lobby = lobbyRepository.findById(lobbyId) ?: return failure(MatchError.MatchNotFound)
 
-            val isFull = lobby.players.size == lobby.expectedUsers
-            val timerElapsed = java.time.LocalDateTime.now().isAfter(lobby.createdAt.plusMinutes(WAIT_TIME_FOR_LOBBY_START))
-            val enoughPlayers = lobby.players.size >= MINIMUM_PLAYERS_TO_START
+        val isFull = lobby.players.size == lobby.expectedUsers
+        val timerElapsed =
+            Instant.now().isAfter(lobby.createdAt.plus(Duration.ofMinutes(WAIT_TIME_FOR_LOBBY_START_MINUTES)))
+        val enoughPlayers = lobby.players.size >= MINIMUM_PLAYERS_TO_START
 
-            if (!(isFull || (enoughPlayers && timerElapsed))) {
-                return failure(MatchError.NotEnoughPlayers)
-            }
-
-            val match = matchRepository.createMatch(lobby = lobby, Status.PARTICIPATION, currentRound = 0, createdAt = java.time.LocalDateTime.now())
-            roundRepository.createRound(match = match, roundNumber = 1, currentTurn = 1, totalAnte = 0, winner = emptyList<User>())
-            return success(match)
+        if (!(isFull || (enoughPlayers && timerElapsed))) {
+            return failure(MatchError.NotEnoughPlayers)
         }
 
-    fun endMatch(match: Match): Either<MatchError, Match> {
-        val updatedMatch = matchRepository.updateMatchStatus(matchId = match.id, status = Status.FINISHED)  ?: return failure(MatchError.MatchNotFound)
-        val rounds = roundRepository.findByMatch(match.id) ?: emptyList()
-        val winCounts = mutableMapOf<Int, Int>()
-        val earnings = mutableMapOf<Int, Int>()
+        val match = matchRepository.createMatch(
+            lobby = lobby,
+            Status.PARTICIPATION,
+            currentRound = 0,
+            createdAt = java.time.LocalDateTime.now()
+        )
+        roundRepository.createRound(
+            match = match,
+            roundNumber = 1,
+            currentTurn = 1,
+            totalAnte = 0,
+            winner = emptyList()
+        )
+        return success(match)
+    }
 
+    fun endMatch(matchId: Int): Either<MatchError, Match> {
+        val match = matchRepository.findById(matchId) ?: return failure(MatchError.MatchNotFound)
+        val rounds = roundRepository.findAllByMatch(matchId) ?: return failure(MatchError.RoundsNotFound)
+
+        match.status == Status.FINISHED || return failure(MatchError.UnauthorizedAction)
+
+        val earnings = mutableMapOf<Int, Int>()
         rounds.forEach { r: Round ->
-            r.winner.forEach { w ->
-                winCounts[w.id] = winCounts.getOrDefault(w.id, 0) + 1
-            }
             if (r.winner.isNotEmpty()) {
                 val share = if (r.totalAnte > 0) r.totalAnte / r.winner.size else 0
                 r.winner.forEach { w ->
@@ -58,29 +70,19 @@ class MatchServices(
                 }
             }
         }
-        val maxWins = winCounts.values.maxOrNull() ?: 0
-        val winners = winCounts.filter { it.value == maxWins && maxWins > 0 }.keys
-        val roundsPlayedCount = rounds.size
+        val maxEarnings = earnings.values.maxOrNull() ?: 0
+        val winnersByEarnings = earnings.filter { it.value == maxEarnings && maxEarnings > 0 }.keys
 
-        updatedMatch.roundPlayers.forEach { p: User ->
-            userRepository.incrementGamesPlayed(id = p.id, gamePlayed = 1, roundPlayed = roundsPlayedCount)
-        }
-
-        winCounts.forEach { (playerId, wins) ->
-            userRepository.incrementRoundsWon(playerId, wins)
-        }
-
-        winners.forEach { winnerId ->
-            userRepository.incrementGamesWon(winnerId, 1)
-        }
-
-        earnings.forEach { (playerId, total) ->
-            if (total != 0) {
-                userRepository.incrementTotalEarnings(playerId, total)
+        match.roundPlayers.forEach { p: User ->
+            val playerStats = userRepository.findPlayerStats(p.id) ?: return failure(MatchError.PlayerStatsNotFound)
+            if (p.id in winnersByEarnings) {
+                userRepository.updatePlayerStats(playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1, gamesWon = playerStats.gamesWon + 1))
+            } else {
+                userRepository.updatePlayerStats(playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1))
             }
         }
 
-        return success(updatedMatch)
+        return success(match)
     }
 
 

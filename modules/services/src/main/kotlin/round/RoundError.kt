@@ -10,4 +10,5 @@ sealed class RoundError {
     data object NotEnoughPlayers : RoundError()
     data object TurnNotFound : RoundError()
     data object NoValidRolls : RoundError()
+    data object PlayerStatsNotFound : RoundError()
 }

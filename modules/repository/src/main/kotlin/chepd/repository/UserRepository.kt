@@ -3,6 +3,7 @@ package chepd.repository
 import chepd.domain.Email
 import chepd.domain.Name
 import chepd.domain.PasswordValidationInfo
+import chepd.domain.PlayerStats
 import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
 import chepd.domain.User
@@ -32,4 +33,7 @@ interface UserRepository : Repository<User> {
     )
 
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int
+
+    fun findPlayerStats(userId: Int): PlayerStats?
+    fun updatePlayerStats(playerStats: PlayerStats): PlayerStats
 }

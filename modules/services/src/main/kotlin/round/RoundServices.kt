@@ -81,7 +81,7 @@ class RoundServices(
             Triple(ph.player, rank, tie)
         }
 
-        // find best entry and all tied winners
+        // find the best entry and all tied winners
         val best = evaluated.maxWithOrNull { a: Triple<User, Int, List<Int>>, b: Triple<User, Int, List<Int>> -> compareEval(a, b) } ?: return failure(RoundError.NoValidRolls)
         val winners = evaluated.filter { compareEval(it, best) == 0 }.map { it.first }
 
@@ -91,22 +91,28 @@ class RoundServices(
         val pot = round.totalAnte
         val share = pot / winners.size
 
-        winners.forEach { winner: User ->
-            val updatedUser = userRepository.updateBalance(id = winner.id, balance = winner.balance + share)
-        }
-
         // persist winners on the round
-        roundRepository.setWinners(roundId = round.id, winners = winners)
+        roundRepository.updateRound(round.copy(winner = winners))
+
+        match.roundPlayers.forEach { user: User -> // move rounds played to roundend
+            val playerStats = userRepository.findPlayerStats(user.id) ?: return failure(RoundError.PlayerStatsNotFound)
+            if (user in winners) {
+                userRepository.updateUser(user.copy(balance = user.balance + share))
+                userRepository.updatePlayerStats(playerStats.copy(roundsPlayed = playerStats.roundsPlayed + 1, gamesWon = playerStats.gamesWon + 1, totalEarnings = playerStats.totalEarnings + share))
+            } else {
+                userRepository.updatePlayerStats(playerStats.copy(roundsPlayed = playerStats.roundsPlayed + 1))
+            }
+        }
 
         val maxRounds = match.lobby.rounds
         return if (match.currentRound >= maxRounds) {
-            matchRepository.updateMatchStatus(matchId = match.id, status = Status.FINISHED)
-            val finishedRound = roundRepository.findByMatchId(matchId = match.id, roundNumber = roundNumber) ?: return failure(RoundError.RoundNotFound)
+            matchRepository.updateMatch(match.copy(status = Status.FINISHED))
+            val finishedRound = roundRepository.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return failure(RoundError.RoundNotFound)
             success(finishedRound)
         } else {
             val nextRoundNumber = match.currentRound + 1
-            val newMatch = matchRepository.updateMatch(matchId = match.id, status = Status.PARTICIPATION, roundNumber = nextRoundNumber, roundPlayers = emptyList<User>())
-            val newRound = roundRepository.createRound(match = newMatch, roundNumber = nextRoundNumber, currentTurn = 1, totalAnte = 0, winner = emptyList<User>())
+            val newMatch = matchRepository.updateMatch(match.copy(status = Status.PARTICIPATION, currentRound = nextRoundNumber, roundPlayers = emptyList()))
+            val newRound = roundRepository.createRound(match = newMatch, roundNumber = nextRoundNumber, currentTurn = 1, totalAnte = 0, winner = emptyList())
             success(newRound)
         }
     }

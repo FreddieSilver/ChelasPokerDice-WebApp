@@ -1,3 +1,10 @@
+import chepd.domain.Match
+import chepd.domain.Round
+import chepd.domain.User
+
 interface RoundRepository {
-    // TODO()
+    fun createRound(match: Match, roundNumber: Int, currentTurn: Int, totalAnte: Int, winner: List<User>): Round
+    fun updateRound(round: Round): Round
+    fun findByMatch(matchId: Int, roundNumber: Int): Round?
+    fun findAllByMatch(matchId: Int): List<Round>?
 }
