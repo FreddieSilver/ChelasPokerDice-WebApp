@@ -117,7 +117,6 @@ class RoundServices(
         }
     }
 
-    data class PlayerHand(val player: User, val faces: List<DiceFace>)
 
     // helper to compute hand ranking and tie-breaker vector
     // rank values: FiveOfKind=8, Four=7, FullHouse=6, Straight=5, Three=4, TwoPair=3, OnePair=2, Bust=1
