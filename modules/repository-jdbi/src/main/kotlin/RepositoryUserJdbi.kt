@@ -3,6 +3,7 @@ package chepd.repositoryJdbi
 import chepd.domain.Email
 import chepd.domain.Name
 import chepd.domain.PasswordValidationInfo
+import chepd.domain.PlayerStats
 import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
 import chepd.domain.User
@@ -170,6 +171,56 @@ class RepositoryUserJdbi(
             """,
             ).bind("validation_information", tokenValidationInfo.validationInfo)
             .execute()
+
+    override fun findPlayerStats(userId: Int): PlayerStats? {
+        return handle
+            .createQuery(
+                """
+            SELECT ps.player_id, ps.games_played, ps.games_won, ps.total_earnings
+            FROM dbo.PlayerStats ps
+            WHERE ps.player_id = :userId
+            """.trimIndent()
+            )
+            .bind("userId", userId)
+            .map { rs: ResultSet, _: StatementContext ->
+                val player = findById(rs.getInt("player_id"))
+                    ?: throw IllegalArgumentException("User with id $userId not found")
+                PlayerStats(
+                    player = player,
+                    gamesPlayed = rs.getInt("games_played"),
+                    gamesWon = rs.getInt("games_won"),
+                    totalEarnings = rs.getInt("total_earnings"),
+                    roundsWon = rs.getInt("rounds_won"),
+                    roundsPlayed = rs.getInt("rounds_played"),
+                )
+            }
+            .findOne()
+            .orElse(null)
+    }
+
+    override fun updatePlayerStats(playerStats: PlayerStats): PlayerStats {
+        handle
+            .createUpdate(
+                """
+            UPDATE dbo.PlayerStats 
+            SET games_played = :gamesPlayed, 
+                games_won = :gamesWon, 
+                total_earnings = :totalEarnings,
+                rounds_won = :roundsWon,
+                rounds_played = :roundsPlayed
+            WHERE player_id = :playerId
+            """.trimIndent(),
+            )
+            .bind("gamesPlayed", playerStats.gamesPlayed)
+            .bind("gamesWon", playerStats.gamesWon)
+            .bind("totalEarnings", playerStats.totalEarnings)
+            .bind("roundsWon", playerStats.roundsWon)
+            .bind("roundsPlayed", playerStats.roundsPlayed)
+            .bind("playerId", playerStats.player.id)
+            .execute()
+
+        return playerStats
+    }
 
     private class UserMapper : RowMapper<User> {
         override fun map(

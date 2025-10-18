@@ -84,11 +84,7 @@ CREATE TABLE dbo.turn (
 CREATE TABLE dice_roll (
     turn_id INT NOT NULL REFERENCES dbo.turn(id),
     roll_number INT NOT NULL,
-    dice_value1 INT NOT NULL,
-    dice_value2 INT NOT NULL,
-    dice_value3 INT NOT NULL,
-    dice_value4 INT NOT NULL,
-    dice_value5 INT NOT NULL
+    faces VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE dbo.invitation (
