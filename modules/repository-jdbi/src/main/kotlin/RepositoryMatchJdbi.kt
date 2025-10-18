@@ -15,13 +15,12 @@ import java.time.LocalDateTime
 
 class RepositoryMatchJdbi(
     private val handle: Handle,
-    private val lobbyRepository: LobbyRepository
 ) : MatchRepository {
     override fun createMatch(
         lobby: Lobby,
         status: Status,
         currentRound: Int,
-        createdAt: java.time.LocalDateTime
+        createdAt: LocalDateTime
     ): Match {
         val id = handle
             .createUpdate(
@@ -154,6 +153,10 @@ class RepositoryMatchJdbi(
             .map(MatchMapper(handle))
             .findOne()
             .orElse(null)
+    }
+
+    override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
+        TODO("Not yet implemented")
     }
 
     private class MatchMapper(private val handle: Handle) : RowMapper<Match> {

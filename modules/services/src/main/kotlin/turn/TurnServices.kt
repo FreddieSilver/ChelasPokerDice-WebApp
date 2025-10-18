@@ -1,10 +1,10 @@
 package chepd.services.turn
 
-import RoundRepository
 import chepd.domain.DiceFace
 import chepd.domain.Status
 import chepd.domain.Turn
 import chepd.repository.DiceRollRepository
+import chepd.repository.RoundRepository
 import chepd.repository.TurnRepository
 import chepd.services.Either
 import chepd.services.failure

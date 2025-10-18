@@ -25,15 +25,13 @@ class RepositoryMatchInMem : MatchRepository {
         TODO("Not yet implemented")
     }
 
-
     override fun findById(id: Int): Match? {
         return matches.firstOrNull { it.id == id }
     }
 
     override fun findAll(): List<Match> {
-        TODO("Not yet implemented")
+        return matches.toList()
     }
-
 
     override fun save(entity: Match) {
         matches.removeIf { it.id == entity.id }
@@ -50,7 +48,18 @@ class RepositoryMatchInMem : MatchRepository {
     }
 
     override fun findByLobbyId(lobbyId: Int): Match? {
-        TODO("Not yet implemented")
+        return matches.firstOrNull { it.lobby.id == lobbyId }
+    }
+
+    override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
+        val userRepo = RepositoryUserInMem()
+        val user = userRepo.findById(userId) ?: return null
+        val match = findById(matchId) ?: return null
+        val updatedMatch = match.copy(
+            roundPlayers = match.roundPlayers + user
+        )
+        save(updatedMatch)
+        return updatedMatch
     }
 
 }

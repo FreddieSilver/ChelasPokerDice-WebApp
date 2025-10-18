@@ -3,6 +3,7 @@ package chepd.repositoryMem
 import chepd.domain.Email
 import chepd.domain.Name
 import chepd.domain.PasswordValidationInfo
+import chepd.domain.PlayerStats
 import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
 import chepd.domain.User
@@ -13,6 +14,7 @@ class RepositoryUserInMem : UserRepository {
     private val users = mutableListOf<User>()
     private var nextId = 1
     private val tokens = mutableListOf<Token>()
+    private val playerStats = mutableListOf<PlayerStats>()
 
     override fun createUser(
         name: Name,
@@ -69,6 +71,16 @@ class RepositoryUserInMem : UserRepository {
         val count = tokens.count { it.tokenValidationInfo == tokenValidationInfo }
         tokens.removeAll { it.tokenValidationInfo == tokenValidationInfo }
         return count
+    }
+
+    override fun findPlayerStats(userId: Int): PlayerStats? {
+        return playerStats.firstOrNull { it.player.id == userId }
+    }
+
+    override fun updatePlayerStats(playerStats: PlayerStats): PlayerStats {
+        this.playerStats.removeIf { it.player.id == playerStats.player.id }
+        this.playerStats.add(playerStats)
+        return playerStats
     }
 
     override fun findById(id: Int): User? = users.firstOrNull { it.id == id }

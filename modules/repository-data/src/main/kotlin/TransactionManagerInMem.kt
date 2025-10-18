@@ -4,9 +4,12 @@ import chepd.repository.Transaction
 import chepd.repository.TransactionManager
 
 class TransactionManagerInMem : TransactionManager {
-    private val repoLobbies = RepositoryLobbyInMem() // TODO()
+    private val repoLobbies = RepositoryLobbyInMem()
     private val repoUsers = RepositoryUserInMem()
-    // private val repoMatches = RepositoryMatchInMem() // TODO()
+    private val repoMatches = RepositoryMatchInMem()
+    private val repoRounds = RepositoryRoundInMem()
+    private val repoTurns = RepositoryTurnInMem()
+    private val repoDiceRolls = RepositoryDiceRollInMem()
 
-    override fun <R> run(block: Transaction.() -> R): R = block(TransactionInMem(repoLobbies = TODO(), repoUsers, repoMatches = TODO()))
+    override fun <R> run(block: Transaction.() -> R): R = block(TransactionInMem(repoLobbies = repoLobbies, repoUsers, repoMatches = repoMatches, repoRounds = repoRounds, repoTurns,repoDiceRolls))
 }

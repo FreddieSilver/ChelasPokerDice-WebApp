@@ -6,9 +6,12 @@ import org.jdbi.v3.core.Handle
 class TransactionJdbi(
     private val handle: Handle,
 ) : Transaction {
-    override val repoLobbies = TODO() // RepositoryLobbyJdbi(handle)
-    override val repoMatches = TODO()
+    override val repoLobbies = RepositoryLobbyJdbi(handle)
+    override val repoMatches = RepositoryMatchJdbi(handle)
     override val repoUsers = RepositoryUserJdbi(handle)
+    override val repoTurns = RepositoryTurnJdbi(handle)
+    override val repoRounds = RepositoryRoundJdbi(handle)
+    override val repoDiceRolls = RepositoryDiceRollJdbi(handle)
 
     override fun rollback() {
         handle.rollback()
