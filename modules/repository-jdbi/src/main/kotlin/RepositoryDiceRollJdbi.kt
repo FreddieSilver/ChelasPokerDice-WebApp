@@ -14,14 +14,19 @@ class RepositoryDiceRollJdbi (
         rollNumber: Int,
         faces: List<DiceFace>
     ): DiceRoll {
-        return handle.createUpdate("""
+        handle.createUpdate("""
             INSERT INTO dice_roll (turn_id, roll_number, faces)
             VALUES (:turnId, :rollNumber, :faces)
         """.trimIndent())
-            .bind("turnId", turn.id)
+            .bind("turnId", turn.turnNumber)
             .bind("rollNumber", rollNumber)
             .bind("faces", faces.joinToString(",") { it.name })
             .execute()
+        return DiceRoll(
+            turn = turn,
+            rollNumber = rollNumber,
+            faces = faces
+        )
 
     }
 
@@ -30,10 +35,38 @@ class RepositoryDiceRollJdbi (
         rollNumber: Int,
         faces: List<DiceFace>
     ): DiceRoll {
-        TODO("Not yet implemented")
+        handle.createUpdate("""
+            UPDATE dice_roll
+            SET faces = :faces
+            WHERE turn_id = :turnId AND roll_number = :rollNumber
+        """.trimIndent())
+            .bind("faces", faces.joinToString(",") { it.name })
+            .bind("turnId", turn.turnNumber)
+            .bind("rollNumber", rollNumber)
+            .execute()
+        return DiceRoll(
+            turn = turn,
+            rollNumber = rollNumber,
+            faces = faces
+        )
     }
 
     override fun findByTurn(turn: Turn): DiceRoll? {
-        TODO("Not yet implemented")
+        val result = handle.createQuery("""
+            SELECT * FROM dice_roll
+            WHERE turn_id = :turnId
+        """.trimIndent())
+            .bind("turnId", turn.turnNumber)
+            .map { rs, _ ->
+                val facesString = rs.getString("faces")
+                val faces = facesString.split(",").map { DiceFace.valueOf(it) }
+                DiceRoll(
+                    turn = turn,
+                    rollNumber = rs.getInt("roll_number"),
+                    faces = faces
+                )
+            }
+            .firstOrNull()
+        return result
     }
 }
