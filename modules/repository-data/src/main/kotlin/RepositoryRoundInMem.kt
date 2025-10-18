@@ -7,22 +7,22 @@ import chepd.repository.RoundRepository
 
 class RepositoryRoundInMem : RoundRepository {
     private val rounds = mutableListOf<Round>()
-    private val playerRepo = RepositoryUserInMem()
-    private val matchRepo = RepositoryMatchInMem()
+
     override fun createRound(
         match: Match,
         roundNumber: Int,
         currentTurn: Int,
         totalAnte: Int,
-        winner: List<User>
+        winner: List<User>,
     ): Round {
-        val round = Round(
-            match = match,
-            roundNumber = roundNumber,
-            currentTurn = currentTurn,
-            totalAnte = totalAnte,
-            winner = winner
-        )
+        val round =
+            Round(
+                match = match,
+                roundNumber = roundNumber,
+                currentTurn = currentTurn,
+                totalAnte = totalAnte,
+                winner = winner,
+            )
         rounds.add(round)
         return round
     }
@@ -41,8 +41,10 @@ class RepositoryRoundInMem : RoundRepository {
         rounds.clear()
     }
 
-
-    override fun findByMatch(matchId: Int, roundNumber: Int): Round? {
+    override fun findByMatch(
+        matchId: Int,
+        roundNumber: Int,
+    ): Round? {
         return rounds.firstOrNull { it.match.id == matchId }
     }
 }

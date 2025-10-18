@@ -18,29 +18,30 @@ class RepositoryMatchJdbi(
         lobby: Lobby,
         status: Status,
         currentRound: Int,
-        createdAt: LocalDateTime
+        createdAt: LocalDateTime,
     ): Match {
-        val id = handle
-            .createUpdate(
-                """
-                INSERT INTO dbo.match (lobby_id, status, current_round, created_at)
-                VALUES (:lobbyId, :status, :currentRound, :createdAt)
-                """.trimIndent(),
-            )
-            .bind("lobbyId", lobby.id)
-            .bind("status", status.name)
-            .bind("currentRound", currentRound)
-            .bind("createdAt", createdAt)
-            .executeAndReturnGeneratedKeys()
-            .mapTo(Int::class.java)
-            .one()
+        val id =
+            handle
+                .createUpdate(
+                    """
+                    INSERT INTO dbo.match (lobby_id, status, current_round, created_at)
+                    VALUES (:lobbyId, :status, :currentRound, :createdAt)
+                    """.trimIndent(),
+                )
+                .bind("lobbyId", lobby.id)
+                .bind("status", status.name)
+                .bind("currentRound", currentRound)
+                .bind("createdAt", createdAt)
+                .executeAndReturnGeneratedKeys()
+                .mapTo(Int::class.java)
+                .one()
         return Match(
             id = id,
             lobby = lobby,
             status = status,
             currentRound = currentRound,
             createdAt = createdAt,
-            roundPlayers = emptyList()
+            roundPlayers = emptyList(),
         )
     }
 
@@ -51,7 +52,7 @@ class RepositoryMatchJdbi(
         SET status = :status,
             current_round = :currentRound
         WHERE id = :id
-        """
+        """,
         )
             .bind("id", match.id)
             .bind("status", match.status.name)
@@ -77,7 +78,7 @@ class RepositoryMatchJdbi(
             JOIN dbo.users u ON l.owner_id = u.id
             LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.id = :id
-            """
+            """,
             )
             .bind("id", id)
             .map(MatchMapper(handle))
@@ -102,7 +103,7 @@ class RepositoryMatchJdbi(
                     current_round = :currentRound,
                     created_at = :createdAt
                 WHERE id = :id
-                """
+                """,
             )
             .bind("id", entity.id)
             .bind("lobbyId", entity.lobby.id)
@@ -136,7 +137,7 @@ class RepositoryMatchJdbi(
             JOIN dbo.users u ON l.owner_id = u.id
             LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.lobby_id = :lobbyId
-            """
+            """,
             )
             .bind("lobbyId", lobbyId)
             .map(MatchMapper(handle))
@@ -144,9 +145,12 @@ class RepositoryMatchJdbi(
             .orElse(null)
     }
 
-    override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
+    override fun addRoundPlayer(
+        matchId: Int,
+        userId: Int,
+    ): Match? {
         handle.createUpdate(
-            "INSERT INTO dbo.match_players (match_id, player_id) VALUES (:matchId, :userId)"
+            "INSERT INTO dbo.match_players (match_id, player_id) VALUES (:matchId, :userId)",
         )
             .bind("matchId", matchId)
             .bind("userId", userId)
@@ -178,9 +182,8 @@ class RepositoryMatchJdbi(
                 status = Status.valueOf(rs.getString("status")),
                 currentRound = rs.getInt("current_round"),
                 createdAt = rs.getObject("created_at", LocalDateTime::class.java),
-                roundPlayers = roundPlayers
+                roundPlayers = roundPlayers,
             )
         }
-
     }
 }

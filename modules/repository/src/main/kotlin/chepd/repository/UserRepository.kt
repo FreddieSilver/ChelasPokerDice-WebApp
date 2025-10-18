@@ -35,5 +35,6 @@ interface UserRepository : Repository<User> {
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int
 
     fun findPlayerStats(userId: Int): PlayerStats?
+
     fun updatePlayerStats(playerStats: PlayerStats): PlayerStats
 }

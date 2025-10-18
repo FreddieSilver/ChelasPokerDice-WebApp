@@ -5,19 +5,20 @@ import chepd.domain.DiceRoll
 import chepd.domain.Turn
 import chepd.repository.DiceRollRepository
 
-class RepositoryDiceRollInMem: DiceRollRepository {
+class RepositoryDiceRollInMem : DiceRollRepository {
     private val diceRolls = mutableListOf<DiceRoll>()
 
     override fun createDiceRoll(
         turn: Turn,
         rollNumber: Int,
-        faces: List<DiceFace>
+        faces: List<DiceFace>,
     ): DiceRoll {
-        val diceRoll = DiceRoll(
-            turn = turn,
-            rollNumber = rollNumber,
-            faces = faces
-        )
+        val diceRoll =
+            DiceRoll(
+                turn = turn,
+                rollNumber = rollNumber,
+                faces = faces,
+            )
         diceRolls.add(diceRoll)
         return diceRoll
     }
@@ -25,12 +26,13 @@ class RepositoryDiceRollInMem: DiceRollRepository {
     override fun updateDiceRoll(
         turn: Turn,
         rollNumber: Int,
-        faces: List<DiceFace>
+        faces: List<DiceFace>,
     ): DiceRoll {
         val dice = diceRolls.firstOrNull { it.turn == turn && it.rollNumber == rollNumber }
-        val updatedDice = dice?.copy(
-            faces = faces
-        ) ?: throw IllegalArgumentException("DiceRoll for turn ${turn} and roll number $rollNumber not found")
+        val updatedDice =
+            dice?.copy(
+                faces = faces,
+            ) ?: throw IllegalArgumentException("DiceRoll for turn $turn and roll number $rollNumber not found")
         diceRolls.remove(dice)
         diceRolls.add(updatedDice)
         return updatedDice

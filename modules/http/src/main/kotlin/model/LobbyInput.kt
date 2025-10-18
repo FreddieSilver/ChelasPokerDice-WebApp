@@ -1,6 +1,6 @@
 package chepd.http.model
 
-data class LobbyInput (
+data class LobbyInput(
     val expectedUsers: Int,
     val rounds: Int,
     val userId: Int,

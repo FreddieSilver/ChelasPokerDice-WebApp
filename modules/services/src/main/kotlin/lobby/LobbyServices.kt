@@ -15,10 +15,16 @@ import java.time.Clock
 class LobbyServices(
     private val lobbyRepository: LobbyRepository,
     private val userRepository: UserRepository,
-    private val clock : Clock
-){
-
-    fun createLobby(name:String, description:String, ownerId:Int, nOfUsers:Int, rounds:Int, timePerRound:Int):Either<LobbyError,Lobby> {
+    private val clock: Clock,
+) {
+    fun createLobby(
+        name: String,
+        description: String,
+        ownerId: Int,
+        nOfUsers: Int,
+        rounds: Int,
+        timePerRound: Int,
+    ): Either<LobbyError, Lobby> {
         if (nOfUsers !in 2..5) {
             return failure(LobbyError.InvalidNumberOfUsers)
         }
@@ -28,7 +34,7 @@ class LobbyServices(
         if (timePerRound !in 10..300) {
             return failure(LobbyError.InvalidTimePerRound)
         }
-        val user = userRepository.findById(ownerId)?: return failure(LobbyError.UserNotFound)
+        val user = userRepository.findById(ownerId) ?: return failure(LobbyError.UserNotFound)
         return success(
             lobbyRepository.createLobby(
                 name = Name(name),
@@ -37,12 +43,15 @@ class LobbyServices(
                 expectedUsers = nOfUsers,
                 rounds = rounds,
                 timePerRound = timePerRound,
-                createdAt = clock.instant()
-            )
+                createdAt = clock.instant(),
+            ),
         )
     }
 
-    fun joinLobby(lobbyId: Int, userId: Int): Either<LobbyError, Lobby> {
+    fun joinLobby(
+        lobbyId: Int,
+        userId: Int,
+    ): Either<LobbyError, Lobby> {
         val lobby = lobbyRepository.findById(lobbyId) ?: return failure(LobbyError.LobbyNotFound)
         val user = userRepository.findById(userId) ?: return failure(LobbyError.UserNotFound)
         if (lobby.players.any { it.id == userId }) {
@@ -51,25 +60,29 @@ class LobbyServices(
         if (lobby.players.size >= lobby.expectedUsers) {
             return failure(LobbyError.LobbyFull)
         }
-        return success(Lobby(
-            id = lobby.id,
-            expectedUsers = lobby.expectedUsers,
-            owner = lobby.owner,
-            players = lobby.players + user,
-            rounds = lobby.rounds,
-            timePerRound = lobby.timePerRound,
-            name = lobby.name,
-            description = lobby.description,
-            createdAt = lobby.createdAt
-        ))
-
+        return success(
+            Lobby(
+                id = lobby.id,
+                expectedUsers = lobby.expectedUsers,
+                owner = lobby.owner,
+                players = lobby.players + user,
+                rounds = lobby.rounds,
+                timePerRound = lobby.timePerRound,
+                name = lobby.name,
+                description = lobby.description,
+                createdAt = lobby.createdAt,
+            ),
+        )
     }
 
     fun getLobbies(): List<Lobby> {
         return lobbyRepository.findAll()
     }
 
-    fun deleteLobby(lobbyId: Int, owner:Int): Either<LobbyError, Unit> {
+    fun deleteLobby(
+        lobbyId: Int,
+        owner: Int,
+    ): Either<LobbyError, Unit> {
         val lobby = lobbyRepository.findById(lobbyId) ?: return failure(LobbyError.LobbyNotFound)
         if (lobby.owner.id != owner) {
             return failure(LobbyError.UnauthorizedAction)

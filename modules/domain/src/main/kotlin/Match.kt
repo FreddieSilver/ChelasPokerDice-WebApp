@@ -8,5 +8,5 @@ data class Match(
     val status: Status,
     val currentRound: Int,
     val createdAt: LocalDateTime,
-    val roundPlayers: List<User>
+    val roundPlayers: List<User>,
 )

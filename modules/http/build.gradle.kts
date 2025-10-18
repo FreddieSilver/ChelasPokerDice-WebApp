@@ -23,7 +23,6 @@ dependencies {
     // To use Servlet API
     implementation("jakarta.servlet:jakarta.servlet-api:6.1.0")
 
-
     implementation("org.jdbi:jdbi3-core:3.37.1")
     implementation("org.jdbi:jdbi3-kotlin:3.37.1")
     implementation("org.jdbi:jdbi3-postgres:3.37.1")

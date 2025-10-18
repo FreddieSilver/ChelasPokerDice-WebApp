@@ -6,6 +6,7 @@ import chepd.domain.Name
 import chepd.domain.PasswordValidationInfo
 import chepd.domain.User
 import org.junit.jupiter.api.Assertions.assertTrue
+import java.time.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,8 +15,26 @@ class RepositoryLobbyInMemTests {
     fun testcreateLobbyAndSeeId() {
         val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        val id = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
-        val id2 = repo.createLobby(Name("myLobby2"), Description("Very cool lobby2"), user, 4, 2, 90)
+        val id =
+            repo.createLobby(
+                Name("myLobby"),
+                Description("Very cool lobby"),
+                user,
+                4,
+                2,
+                90,
+                createdAt = LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
+        val id2 =
+            repo.createLobby(
+                Name("myLobby2"),
+                Description("Very cool lobby2"),
+                user,
+                4,
+                2,
+                90,
+                createdAt = LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         assertEquals(1, id.id)
         assertEquals(2, id2.id)
     }
@@ -24,7 +43,16 @@ class RepositoryLobbyInMemTests {
     fun testFindById() {
         val user = User(1, Name("name"), Email("email@email.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        val lobby = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
+        val lobby =
+            repo.createLobby(
+                Name("myLobby"),
+                Description("Very cool lobby"),
+                user,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val foundLobby = repo.findById(lobby.id)
         assertTrue { foundLobby != null }
         assertEquals(lobby.id, foundLobby?.id)
@@ -34,8 +62,26 @@ class RepositoryLobbyInMemTests {
     fun testFindAll() {
         val user = User(1, Name("name"), Email("email@email.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        val lobby = repo.createLobby(Name("myLobby"), Description("Very cool lobby"), user, 4, 2, 90)
-        val lobby2 = repo.createLobby(Name("myLobby2"), Description("Very cool lobby2"), user, 4, 2, 90)
+        val lobby =
+            repo.createLobby(
+                Name("myLobby"),
+                Description("Very cool lobby"),
+                user,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
+        val lobby2 =
+            repo.createLobby(
+                Name("myLobby2"),
+                Description("Very cool lobby2"),
+                user,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val allLobbies = repo.findAll()
         assertEquals(2, allLobbies.size)
         assertEquals(lobby, allLobbies[0])
@@ -53,7 +99,16 @@ class RepositoryLobbyInMemTests {
     fun saveShouldUpdateExistingLobby() {
         val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        val lobby = repo.createLobby(Name("Lobby"), Description("Description"), user, 4, 2, 90)
+        val lobby =
+            repo.createLobby(
+                Name("Lobby"),
+                Description("Description"),
+                user,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val updatedLobby = lobby.copy(name = Name("UpdatedLobby"))
         repo.update(updatedLobby)
         val foundLobby = repo.findById(lobby.id)
@@ -64,7 +119,16 @@ class RepositoryLobbyInMemTests {
     fun deleteByIdShouldRemoveLobby() {
         val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        val lobby = repo.createLobby(Name("Lobby"), Description("Description"), user, 4, 2, 90)
+        val lobby =
+            repo.createLobby(
+                Name("Lobby"),
+                Description("Description"),
+                user,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         repo.deleteById(lobby.id)
         val foundLobby = repo.findById(lobby.id)
         assertTrue { foundLobby == null }
@@ -74,8 +138,24 @@ class RepositoryLobbyInMemTests {
     fun clearShouldRemoveAllLobbies() {
         val user = User(1, Name("name"), Email("email@gmail.com"), PasswordValidationInfo("password"))
         val repo = RepositoryLobbyInMem()
-        repo.createLobby(Name("Lobby1"), Description("Description1"), user, 4, 2, 90)
-        repo.createLobby(Name("Lobby2"), Description("Description2"), user, 4, 2, 90)
+        repo.createLobby(
+            Name("Lobby1"),
+            Description("Description1"),
+            user,
+            4,
+            2,
+            90,
+            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+        )
+        repo.createLobby(
+            Name("Lobby2"),
+            Description("Description2"),
+            user,
+            4,
+            2,
+            90,
+            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+        )
         repo.clear()
         val allLobbies = repo.findAll()
         assertTrue(allLobbies.isEmpty())

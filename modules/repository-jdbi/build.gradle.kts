@@ -2,7 +2,6 @@ plugins {
     kotlin("jvm")
 }
 
-
 dependencies {
     implementation(project(":domain"))
     implementation(project(":repository"))
@@ -29,10 +28,11 @@ kotlin {
     jvmToolchain(21)
 }
 
-val dockerComposePath = rootProject.layout.projectDirectory
-    .file("docker-compose.yml")
-    .asFile
-    .absolutePath
+val dockerComposePath =
+    rootProject.layout.projectDirectory
+        .file("docker-compose.yml")
+        .asFile
+        .absolutePath
 println("dockerComposePath = $dockerComposePath")
 
 tasks.register<Exec>("dbTestsUp") {

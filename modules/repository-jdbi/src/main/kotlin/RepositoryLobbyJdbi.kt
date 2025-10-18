@@ -20,7 +20,7 @@ class RepositoryLobbyJdbi(
         expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
-        createdAt: Instant
+        createdAt: Instant,
     ): Lobby {
         val id =
             handle
@@ -43,9 +43,9 @@ class RepositoryLobbyJdbi(
         handle
             .createUpdate(
                 """
-            INSERT INTO dbo.lobby_players (lobby_id, player_id)
-            VALUES (:lobby_id, :player_id)
-            """.trimIndent()
+                INSERT INTO dbo.lobby_players (lobby_id, player_id)
+                VALUES (:lobby_id, :player_id)
+                """.trimIndent(),
             )
             .bind("lobby_id", id)
             .bind("player_id", owner.id)
@@ -103,23 +103,22 @@ class RepositoryLobbyJdbi(
                         rounds = rs.getInt("rounds"),
                         timePerRound = rs.getInt("time_per_round"),
                         createdAt = rs.getTimestamp("created_at").toInstant(),
-                        players = lobbyPlayers.map { playerId ->
-                            handle
-                                .createQuery("SELECT * FROM dbo.users WHERE id = :id")
-                                .bind("id", playerId)
-                                .map { userRs, _ ->
-                                    User(
-                                        id = userRs.getInt("id"),
-                                        name = Name(userRs.getString("name")),
-                                        email = Email(userRs.getString("email")),
-                                        passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
-                                    )
-                                }
-                                .findOne()
-                                .orElseThrow { IllegalStateException("Player with id $playerId not found") }
-                        },
-
-
+                        players =
+                            lobbyPlayers.map { playerId ->
+                                handle
+                                    .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                                    .bind("id", playerId)
+                                    .map { userRs, _ ->
+                                        User(
+                                            id = userRs.getInt("id"),
+                                            name = Name(userRs.getString("name")),
+                                            email = Email(userRs.getString("email")),
+                                            passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                        )
+                                    }
+                                    .findOne()
+                                    .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                            },
                     )
                 }
                 .findOne()
@@ -156,21 +155,22 @@ class RepositoryLobbyJdbi(
                     rounds = rs.getInt("rounds"),
                     timePerRound = rs.getInt("time_per_round"),
                     createdAt = rs.getTimestamp("created_at").toInstant(),
-                    players = lobbyPlayers.map { playerId ->
-                        handle
-                            .createQuery("SELECT * FROM dbo.users WHERE id = :id")
-                            .bind("id", playerId)
-                            .map { userRs, _ ->
-                                User(
-                                    id = userRs.getInt("id"),
-                                    name = Name(userRs.getString("name")),
-                                    email = Email(userRs.getString("email")),
-                                    passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
-                                )
-                            }
-                            .findOne()
-                            .orElseThrow { IllegalStateException("Player with id $playerId not found") }
-                    },
+                    players =
+                        lobbyPlayers.map { playerId ->
+                            handle
+                                .createQuery("SELECT * FROM dbo.users WHERE id = :id")
+                                .bind("id", playerId)
+                                .map { userRs, _ ->
+                                    User(
+                                        id = userRs.getInt("id"),
+                                        name = Name(userRs.getString("name")),
+                                        email = Email(userRs.getString("email")),
+                                        passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
+                                    )
+                                }
+                                .findOne()
+                                .orElseThrow { IllegalStateException("Player with id $playerId not found") }
+                        },
                 )
             }
             .list()

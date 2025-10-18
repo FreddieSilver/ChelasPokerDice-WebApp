@@ -11,5 +11,15 @@ class TransactionManagerInMem : TransactionManager {
     private val repoTurns = RepositoryTurnInMem()
     private val repoDiceRolls = RepositoryDiceRollInMem()
 
-    override fun <R> run(block: Transaction.() -> R): R = block(TransactionInMem(repoLobbies = repoLobbies, repoUsers, repoMatches = repoMatches, repoRounds = repoRounds, repoTurns,repoDiceRolls))
+    override fun <R> run(block: Transaction.() -> R): R =
+        block(
+            TransactionInMem(
+                repoLobbies = repoLobbies,
+                repoUsers,
+                repoMatches = repoMatches,
+                repoRounds = repoRounds,
+                repoTurns,
+                repoDiceRolls,
+            ),
+        )
 }

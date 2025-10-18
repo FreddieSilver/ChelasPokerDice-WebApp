@@ -20,7 +20,7 @@ class MatchServices(
     private val lobbyRepository: LobbyRepository,
     private val matchRepository: MatchRepository,
     private val roundRepository: RoundRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
 ) {
     companion object {
         const val WAIT_TIME_FOR_LOBBY_START_MINUTES = 5L
@@ -39,18 +39,19 @@ class MatchServices(
             return failure(MatchError.NotEnoughPlayers)
         }
 
-        val match = matchRepository.createMatch(
-            lobby = lobby,
-            Status.PARTICIPATION,
-            currentRound = 0,
-            createdAt = java.time.LocalDateTime.now()
-        )
+        val match =
+            matchRepository.createMatch(
+                lobby = lobby,
+                Status.PARTICIPATION,
+                currentRound = 0,
+                createdAt = java.time.LocalDateTime.now(),
+            )
         roundRepository.createRound(
             match = match,
             roundNumber = 1,
             currentTurn = 1,
             totalAnte = 0,
-            winner = emptyList()
+            winner = emptyList(),
         )
         return success(match)
     }
@@ -76,7 +77,9 @@ class MatchServices(
         match.roundPlayers.forEach { p: User ->
             val playerStats = userRepository.findPlayerStats(p.id) ?: return failure(MatchError.PlayerStatsNotFound)
             if (p.id in winnersByEarnings) {
-                userRepository.updatePlayerStats(playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1, gamesWon = playerStats.gamesWon + 1))
+                userRepository.updatePlayerStats(
+                    playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1, gamesWon = playerStats.gamesWon + 1),
+                )
             } else {
                 userRepository.updatePlayerStats(playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1))
             }
@@ -84,6 +87,4 @@ class MatchServices(
 
         return success(match)
     }
-
-
 }

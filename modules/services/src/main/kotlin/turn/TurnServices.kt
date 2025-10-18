@@ -12,13 +12,18 @@ import chepd.services.success
 import jakarta.inject.Named
 
 @Named
-class TurnServices (
+class TurnServices(
     private val turnRepository: TurnRepository,
     private val roundRepository: RoundRepository,
-    private val diceRollRoundRepository: DiceRollRepository
-    ) {
-
-    fun playerTurn(matchId: Int, roundNumber: Int, turnNumber: Int, matchPlayerId: Int, heldDice: List<DiceFace>): Either<TurnError, Turn> {
+    private val diceRollRoundRepository: DiceRollRepository,
+) {
+    fun playerTurn(
+        matchId: Int,
+        roundNumber: Int,
+        turnNumber: Int,
+        matchPlayerId: Int,
+        heldDice: List<DiceFace>,
+    ): Either<TurnError, Turn> {
         val round = roundRepository.findByMatch(matchId, roundNumber) ?: return failure(TurnError.RoundNotFound)
         val turn = turnRepository.findByRound(round, turnNumber) ?: return failure(TurnError.TurnNotFound)
 
@@ -30,8 +35,7 @@ class TurnServices (
         val currentRollNumber = diceRoll.rollNumber
 
         // helper to roll N random dice
-        fun rollN(n: Int): List<DiceFace> =
-            List(n) { DiceFace.entries.toTypedArray().random() }
+        fun rollN(n: Int): List<DiceFace> = List(n) { DiceFace.entries.toTypedArray().random() }
         var updatedRound = round
         when (currentRollNumber) {
             1 -> {

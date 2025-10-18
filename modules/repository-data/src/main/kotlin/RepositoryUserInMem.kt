@@ -34,6 +34,7 @@ class RepositoryUserInMem : UserRepository {
         update(user)
         return user
     }
+
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? =
         tokens.firstOrNull { it.tokenValidationInfo == tokenValidationInfo }?.let {
             val user = findById(it.userId)

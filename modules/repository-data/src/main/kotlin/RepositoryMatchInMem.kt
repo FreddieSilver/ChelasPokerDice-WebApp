@@ -1,6 +1,8 @@
 package chepd.repositoryMem
 
-import chepd.domain.*
+import chepd.domain.Lobby
+import chepd.domain.Match
+import chepd.domain.Status
 import chepd.repository.MatchRepository
 import java.time.LocalDateTime
 
@@ -8,15 +10,21 @@ class RepositoryMatchInMem : MatchRepository {
     private val matches = mutableListOf<Match>()
     private var nextId = 1
 
-    override fun createMatch(lobby: Lobby, status: Status, currentRound: Int, createdAt: LocalDateTime): Match {
-        val match = Match(
-            id = nextId++,
-            lobby = lobby,
-            status = status,
-            currentRound = currentRound,
-            createdAt = createdAt,
-            roundPlayers = emptyList()
-        )
+    override fun createMatch(
+        lobby: Lobby,
+        status: Status,
+        currentRound: Int,
+        createdAt: LocalDateTime,
+    ): Match {
+        val match =
+            Match(
+                id = nextId++,
+                lobby = lobby,
+                status = status,
+                currentRound = currentRound,
+                createdAt = createdAt,
+                roundPlayers = emptyList(),
+            )
         matches.add(match)
         return match
     }
@@ -52,15 +60,18 @@ class RepositoryMatchInMem : MatchRepository {
         return matches.firstOrNull { it.lobby.id == lobbyId }
     }
 
-    override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
+    override fun addRoundPlayer(
+        matchId: Int,
+        userId: Int,
+    ): Match? {
         val userRepo = RepositoryUserInMem()
         val user = userRepo.findById(userId) ?: return null
         val match = findById(matchId) ?: return null
-        val updatedMatch = match.copy(
-            roundPlayers = match.roundPlayers + user
-        )
+        val updatedMatch =
+            match.copy(
+                roundPlayers = match.roundPlayers + user,
+            )
         save(updatedMatch)
         return updatedMatch
     }
-
 }

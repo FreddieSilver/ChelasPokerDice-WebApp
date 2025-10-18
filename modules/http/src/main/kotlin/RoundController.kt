@@ -1,25 +1,27 @@
 package chepd.http
 
 import chepd.domain.AuthenticatedUser
-import chepd.services.round.RoundError
-import chepd.services.round.RoundServices
 import chepd.services.Failure
 import chepd.services.Success
+import chepd.services.round.RoundError
+import chepd.services.round.RoundServices
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/matches/{matchId}/rounds")
 class RoundController(
     private val roundServices: RoundServices,
 ) {
-
     @PostMapping("/{roundNumber}/ante")
     fun payAnte(
         @PathVariable matchId: Int,
         @PathVariable roundNumber: Int,
-        userAuthenticatedUser: AuthenticatedUser
+        userAuthenticatedUser: AuthenticatedUser,
     ): ResponseEntity<*> {
         val actorId = userAuthenticatedUser.user.id
         return when (val res = roundServices.payAnte(matchId, roundNumber, actorId)) {
@@ -33,7 +35,7 @@ class RoundController(
     fun startRound(
         @PathVariable matchId: Int,
         @PathVariable roundNumber: Int,
-        userAuthenticatedUser: AuthenticatedUser
+        userAuthenticatedUser: AuthenticatedUser,
     ): ResponseEntity<*> {
         val actorId = userAuthenticatedUser.user.id
         return when (val res = roundServices.startRound(matchId, roundNumber, actorId)) {
@@ -46,7 +48,7 @@ class RoundController(
     @PostMapping("/{roundNumber}/end")
     fun endRound(
         @PathVariable matchId: Int,
-        @PathVariable roundNumber: Int
+        @PathVariable roundNumber: Int,
     ): ResponseEntity<*> {
         return when (val res = roundServices.endRound(matchId, roundNumber)) {
             is Success -> ResponseEntity.status(HttpStatus.OK).body(res.value)
@@ -56,9 +58,10 @@ class RoundController(
     }
 
     private fun mapError(err: RoundError): ResponseEntity<*> {
-        val base = mapOf(
-            "error" to err::class.simpleName
-        )
+        val base =
+            mapOf(
+                "error" to err::class.simpleName,
+            )
 
         return when (err) {
             is RoundError.RoundNotFound ->
@@ -77,7 +80,9 @@ class RoundController(
                 ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "Round has already started"))
 
             is RoundError.PlayerCannotPayAnte ->
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "Player does not have enough balance to pay the ante"))
+                ResponseEntity.status(
+                    HttpStatus.BAD_REQUEST,
+                ).body(base + ("message" to "Player does not have enough balance to pay the ante"))
 
             is RoundError.NotEnoughPlayers ->
                 ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "Not enough players to start the round"))
@@ -89,8 +94,9 @@ class RoundController(
                 ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "No valid dice rolls to determine a winner"))
 
             is RoundError.PlayerStatsNotFound ->
-                ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(base + ("message" to "Player statistics missing; cannot finalize round"))
+                ResponseEntity.status(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                ).body(base + ("message" to "Player statistics missing; cannot finalize round"))
         }
     }
-
 }

@@ -1,6 +1,14 @@
 package chepd.services.user
 
-import chepd.domain.*
+import chepd.domain.AuthenticatedUser
+import chepd.domain.Email
+import chepd.domain.Name
+import chepd.domain.PasswordValidationInfo
+import chepd.domain.Token
+import chepd.domain.TokenEncoder
+import chepd.domain.TokenExternalInfo
+import chepd.domain.User
+import chepd.domain.UsersDomainConfig
 import chepd.repository.TransactionManager
 import chepd.services.Either
 import chepd.services.failure
@@ -14,35 +22,35 @@ import java.time.Instant
 import java.util.Base64.getUrlDecoder
 import java.util.Base64.getUrlEncoder
 
-
 @Named
 class UserServices(
     private val passwordEncoder: PasswordEncoder,
     private val tokenEncoder: TokenEncoder,
-    private val config : UsersDomainConfig,
+    private val config: UsersDomainConfig,
     private val trxManager: TransactionManager,
-    private val clock : Clock
+    private val clock: Clock,
 ) {
-
     private fun createPasswordValidationInfo(password: String) =
         PasswordValidationInfo(
-            validationInfo = passwordEncoder.encode(password)
+            validationInfo = passwordEncoder.encode(password),
         )
 
-    private fun validatePassword(password: String, validationInfo: PasswordValidationInfo) =
-        passwordEncoder.matches(password, validationInfo.validationInfo)
+    private fun validatePassword(
+        password: String,
+        validationInfo: PasswordValidationInfo,
+    ) = passwordEncoder.matches(password, validationInfo.validationInfo)
 
-
-    fun isSafePassword(password: String) = password.length > 8
-            && password.any { it.isDigit() }
-            && password.any { it.isUpperCase() }
-            && password.any { it.isLowerCase() }
-            && password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" }
-            && password.isNotBlank()
+    fun isSafePassword(password: String) =
+        password.length > 8 &&
+            password.any { it.isDigit() } &&
+            password.any { it.isUpperCase() } &&
+            password.any { it.isLowerCase() } &&
+            password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" } &&
+            password.isNotBlank()
 
     private fun verifyPassword(password: String) =
-        password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() }
-                && password.any { it.isUpperCase() } && password.any { it.isLowerCase() }
+        password.isNotBlank() && password.length >= 8 && password.any { it.isDigit() } &&
+            password.any { it.isUpperCase() } && password.any { it.isLowerCase() }
 
     fun createUser(
         name: String,
@@ -63,23 +71,25 @@ class UserServices(
 
             val tokenValue = generateToken()
             val now = clock.instant()
-            val newToken = Token(
-                tokenEncoder.createValidationInformation(tokenValue),
-                participant.id,
-                createdAt = now,
-                lastUsedAt = now,
-            )
-            val tokenExternalInfo = TokenExternalInfo(
-                tokenValue = tokenValue,
-                tokenExpiration = getTokenExpiration(newToken),
-            )
+            val newToken =
+                Token(
+                    tokenEncoder.createValidationInformation(tokenValue),
+                    participant.id,
+                    createdAt = now,
+                    lastUsedAt = now,
+                )
+            val tokenExternalInfo =
+                TokenExternalInfo(
+                    tokenValue = tokenValue,
+                    tokenExpiration = getTokenExpiration(newToken),
+                )
             repoUsers.createToken(newToken, config.maxTokensPerUser)
             success(
                 AuthenticatedUser(
                     user = participant,
                     token = newToken.tokenValidationInfo.validationInfo,
-                    expiresAt = tokenExternalInfo.tokenExpiration
-                )
+                    expiresAt = tokenExternalInfo.tokenExpiration,
+                ),
             )
         }
     }
@@ -112,19 +122,19 @@ class UserServices(
                 AuthenticatedUser(
                     user = user,
                     token = newToken.tokenValidationInfo.validationInfo,
-                    expiresAt = getTokenExpiration(newToken)
-                )
+                    expiresAt = getTokenExpiration(newToken),
+                ),
             )
         }
     }
 
-    private fun generateToken():String =
+    private fun generateToken(): String =
         ByteArray(config.tokenSizeInBytes).let { byteArray ->
             SecureRandom.getInstanceStrong().nextBytes(byteArray)
             getUrlEncoder().encodeToString(byteArray)
         }
 
-    private fun getTokenExpiration(token: Token):Instant{
+    private fun getTokenExpiration(token: Token): Instant {
         val absoluteExpiration = token.createdAt + config.tokenTtl
         val rollingExpiration = token.lastUsedAt + config.tokenRollingTtl
         return if (absoluteExpiration < rollingExpiration) absoluteExpiration else rollingExpiration
@@ -159,8 +169,8 @@ class UserServices(
     ): Boolean {
         val now = clock.instant()
         return token.createdAt <= now &&
-                Duration.between(now, token.createdAt) <= config.tokenTtl &&
-                Duration.between(now, token.lastUsedAt) <= config.tokenRollingTtl
+            Duration.between(now, token.createdAt) <= config.tokenTtl &&
+            Duration.between(now, token.lastUsedAt) <= config.tokenRollingTtl
     }
 
     fun revokeToken(token: String): Boolean {

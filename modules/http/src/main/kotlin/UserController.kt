@@ -3,20 +3,20 @@ package chepd.http
 import chepd.domain.AuthenticatedUser
 import chepd.http.model.UserCreateTokenInputModel
 import chepd.http.model.UserCreateTokenOutputModel
-import chepd.http.model.UserInput
 import chepd.http.model.UserHomeOutputModel
+import chepd.http.model.UserInput
 import chepd.services.Either
 import chepd.services.Failure
 import chepd.services.Success
 import chepd.services.user.TokenError
+import chepd.services.user.UserError
+import chepd.services.user.UserServices
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
-import chepd.services.user.UserError
-import chepd.services.user.UserServices
 
 @RestController
 class UserController(

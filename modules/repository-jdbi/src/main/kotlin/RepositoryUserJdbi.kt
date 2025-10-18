@@ -176,15 +176,16 @@ class RepositoryUserJdbi(
         return handle
             .createQuery(
                 """
-            SELECT ps.player_id, ps.games_played, ps.games_won, ps.total_earnings
-            FROM dbo.PlayerStats ps
-            WHERE ps.player_id = :userId
-            """.trimIndent()
+                SELECT ps.player_id, ps.games_played, ps.games_won, ps.total_earnings
+                FROM dbo.PlayerStats ps
+                WHERE ps.player_id = :userId
+                """.trimIndent(),
             )
             .bind("userId", userId)
             .map { rs: ResultSet, _: StatementContext ->
-                val player = findById(rs.getInt("player_id"))
-                    ?: throw IllegalArgumentException("User with id $userId not found")
+                val player =
+                    findById(rs.getInt("player_id"))
+                        ?: throw IllegalArgumentException("User with id $userId not found")
                 PlayerStats(
                     player = player,
                     gamesPlayed = rs.getInt("games_played"),
@@ -202,14 +203,14 @@ class RepositoryUserJdbi(
         handle
             .createUpdate(
                 """
-            UPDATE dbo.PlayerStats 
-            SET games_played = :gamesPlayed, 
-                games_won = :gamesWon, 
-                total_earnings = :totalEarnings,
-                rounds_won = :roundsWon,
-                rounds_played = :roundsPlayed
-            WHERE player_id = :playerId
-            """.trimIndent(),
+                UPDATE dbo.PlayerStats 
+                SET games_played = :gamesPlayed, 
+                    games_won = :gamesWon, 
+                    total_earnings = :totalEarnings,
+                    rounds_won = :roundsWon,
+                    rounds_played = :roundsPlayed
+                WHERE player_id = :playerId
+                """.trimIndent(),
             )
             .bind("gamesPlayed", playerStats.gamesPlayed)
             .bind("gamesWon", playerStats.gamesWon)

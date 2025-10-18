@@ -26,7 +26,11 @@ class RoundServices(
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
-    fun payAnte(matchId: Int, roundNumber: Int, matchPlayerId: Int): Either<RoundError, Round> {
+    fun payAnte(
+        matchId: Int,
+        roundNumber: Int,
+        matchPlayerId: Int,
+    ): Either<RoundError, Round> {
         val round = roundRepository.findByMatch(matchId, roundNumber) ?: return failure(RoundError.RoundNotFound)
         val player = userRepository.findById(matchPlayerId) ?: return failure(RoundError.PlayerNotFound)
         val match = round.match
@@ -37,15 +41,18 @@ class RoundServices(
         match.currentRound == roundNumber || return failure(RoundError.UnauthorizedAction)
         player.balance >= MINIMUM_ANTE_AMOUNT || return failure(RoundError.PlayerCannotPayAnte)
 
-
         userRepository.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
         matchRepository.addRoundPlayer(matchId = match.id, userId = player.id)
-        val updatedRound =roundRepository.updateRound(round.copy(totalAnte = round.totalAnte + MINIMUM_ANTE_AMOUNT))
+        val updatedRound = roundRepository.updateRound(round.copy(totalAnte = round.totalAnte + MINIMUM_ANTE_AMOUNT))
 
         return success(updatedRound)
     }
 
-    fun startRound(matchId: Int, roundNumber: Int, lobbyOwnerId: Int): Either<RoundError, Round> {
+    fun startRound(
+        matchId: Int,
+        roundNumber: Int,
+        lobbyOwnerId: Int,
+    ): Either<RoundError, Round> {
         val round = roundRepository.findByMatch(matchId, roundNumber) ?: return failure(RoundError.RoundNotFound)
         val match = round.match
 
@@ -58,31 +65,42 @@ class RoundServices(
             val turn = turnRepository.createTurn(round = round, player = player, turnNumber = index + 1)
             diceRollRepository.createDiceRoll(turn = turn, rollNumber = 1, faces = emptyList())
         }
-        matchRepository.updateMatch(match.copy(status= Status.ACTIVE))
+        matchRepository.updateMatch(match.copy(status = Status.ACTIVE))
         val updatedRound = roundRepository.findByMatch(matchId = matchId, roundNumber = roundNumber) ?: return failure(RoundError.RoundNotFound)
         return success(updatedRound)
     }
 
-    fun endRound(matchId: Int, roundNumber: Int): Either<RoundError, Round> {
+    fun endRound(
+        matchId: Int,
+        roundNumber: Int,
+    ): Either<RoundError, Round> {
         val round = roundRepository.findByMatch(matchId, roundNumber) ?: return failure(RoundError.RoundNotFound)
         val match = round.match
         val turns = turnRepository.findAllByRound(round) ?: return failure(RoundError.TurnNotFound)
 
         if (turns.isEmpty()) return failure(RoundError.TurnNotFound)
 
-        val hands = turns.map { turn: Turn ->
-            val diceRoll = diceRollRepository.findByTurn(turn) ?: return failure(RoundError.NoValidRolls)
-            PlayerHand(turn.player, diceRoll.faces)
-        }
+        val hands =
+            turns.map { turn: Turn ->
+                val diceRoll = diceRollRepository.findByTurn(turn) ?: return failure(RoundError.NoValidRolls)
+                PlayerHand(turn.player, diceRoll.faces)
+            }
 
         // evaluate all hands
-        val evaluated = hands.map { ph: PlayerHand ->
-            val (rank, tie) = evaluateHand(ph.faces)
-            Triple(ph.player, rank, tie)
-        }
+        val evaluated =
+            hands.map { ph: PlayerHand ->
+                val (rank, tie) = evaluateHand(ph.faces)
+                Triple(ph.player, rank, tie)
+            }
 
         // find the best entry and all tied winners
-        val best = evaluated.maxWithOrNull { a: Triple<User, Int, List<Int>>, b: Triple<User, Int, List<Int>> -> compareEval(a, b) } ?: return failure(RoundError.NoValidRolls)
+        val best =
+            evaluated.maxWithOrNull {
+                    a: Triple<User, Int, List<Int>>,
+                    b: Triple<User, Int, List<Int>>,
+                ->
+                compareEval(a, b)
+            } ?: return failure(RoundError.NoValidRolls)
         val winners = evaluated.filter { compareEval(it, best) == 0 }.map { it.first }
 
         if (winners.isEmpty()) return failure(RoundError.NoValidRolls)
@@ -98,7 +116,13 @@ class RoundServices(
             val playerStats = userRepository.findPlayerStats(user.id) ?: return failure(RoundError.PlayerStatsNotFound)
             if (user in winners) {
                 userRepository.updateUser(user.copy(balance = user.balance + share))
-                userRepository.updatePlayerStats(playerStats.copy(roundsPlayed = playerStats.roundsPlayed + 1, gamesWon = playerStats.gamesWon + 1, totalEarnings = playerStats.totalEarnings + share))
+                userRepository.updatePlayerStats(
+                    playerStats.copy(
+                        roundsPlayed = playerStats.roundsPlayed + 1,
+                        gamesWon = playerStats.gamesWon + 1,
+                        totalEarnings = playerStats.totalEarnings + share,
+                    ),
+                )
             } else {
                 userRepository.updatePlayerStats(playerStats.copy(roundsPlayed = playerStats.roundsPlayed + 1))
             }
@@ -111,12 +135,21 @@ class RoundServices(
             success(finishedRound)
         } else {
             val nextRoundNumber = match.currentRound + 1
-            val newMatch = matchRepository.updateMatch(match.copy(status = Status.PARTICIPATION, currentRound = nextRoundNumber, roundPlayers = emptyList()))
-            val newRound = roundRepository.createRound(match = newMatch, roundNumber = nextRoundNumber, currentTurn = 1, totalAnte = 0, winner = emptyList())
+            val newMatch =
+                matchRepository.updateMatch(
+                    match.copy(status = Status.PARTICIPATION, currentRound = nextRoundNumber, roundPlayers = emptyList()),
+                )
+            val newRound =
+                roundRepository.createRound(
+                    match = newMatch,
+                    roundNumber = nextRoundNumber,
+                    currentTurn = 1,
+                    totalAnte = 0,
+                    winner = emptyList(),
+                )
             success(newRound)
         }
     }
-
 
     // helper to compute hand ranking and tie-breaker vector
     // rank values: FiveOfKind=8, Four=7, FullHouse=6, Straight=5, Three=4, TwoPair=3, OnePair=2, Bust=1
@@ -124,8 +157,11 @@ class RoundServices(
         val ords = faces.map { it.ordinal }
         val counts = ords.groupingBy { it }.eachCount().toMutableMap()
 
-        val byCountThenFace = counts.entries.sortedWith(compareByDescending<Map.Entry<Int, Int>>{ it.value }
-            .thenByDescending { it.key })
+        val byCountThenFace =
+            counts.entries.sortedWith(
+                compareByDescending<Map.Entry<Int, Int>> { it.value }
+                    .thenByDescending { it.key },
+            )
 
         val distinctOrds = ords.distinct().sorted()
         val sortedDesc = ords.sortedDescending()
@@ -183,7 +219,10 @@ class RoundServices(
     }
 
     // comparator: higher rank / higher tie vector is better
-    fun compareEval(a: Triple<User, Int, List<Int>>, b: Triple<User, Int, List<Int>>): Int {
+    fun compareEval(
+        a: Triple<User, Int, List<Int>>,
+        b: Triple<User, Int, List<Int>>,
+    ): Int {
         if (a.second != b.second) return a.second.compareTo(b.second)
         val la = a.third
         val lb = b.third

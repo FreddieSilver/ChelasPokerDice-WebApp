@@ -1,6 +1,5 @@
 package chepd.app
 
-
 import chepd.domain.Sha256TokenEncoder
 import chepd.domain.UsersDomainConfig
 import chepd.repositoryJdbi.TransactionManagerJdbi
@@ -14,7 +13,7 @@ import java.time.Clock
 import java.time.Duration
 
 @SpringBootApplication
-class ChepdApplication{
+class ChepdApplication {
     @Bean
     fun jdbi() =
         Jdbi
@@ -24,7 +23,6 @@ class ChepdApplication{
                 },
             ).configureWithAppRequirements()
 
-
     @Bean
     fun trxManagerJdbi(jdbi: Jdbi): TransactionManagerJdbi = TransactionManagerJdbi(jdbi)
 
@@ -33,7 +31,6 @@ class ChepdApplication{
 
     @Bean
     fun tokenEncoder() = Sha256TokenEncoder()
-
 
     @Bean
     fun clock(): Clock = Clock.systemUTC()

@@ -11,7 +11,7 @@ import kotlin.test.Test
 
 class RepositoryUserInMemTests {
     @Test
-    fun `test createUser adds to list findAll returns all`()  {
+    fun `test createUser adds to list findAll returns all`() {
         val repo = RepositoryUserInMem()
         val user = repo.createUser(Name("User1"), Email("User1@gmail.com"), PasswordValidationInfo("Password 1"))
         assertEquals(1, user.id)

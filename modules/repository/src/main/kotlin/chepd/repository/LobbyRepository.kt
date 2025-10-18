@@ -14,6 +14,6 @@ interface LobbyRepository : Repository<Lobby> {
         expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
-        createdAt: Instant
+        createdAt: Instant,
     ): Lobby
 }

@@ -10,20 +10,19 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class MatchController (
-    val matchServices : MatchServices
-){
+class MatchController(
+    val matchServices: MatchServices,
+) {
     @PostMapping("/api/match")
-    fun createMatch(
-        lobbyId: Int,
-    ): ResponseEntity<*> {
+    fun createMatch(lobbyId: Int): ResponseEntity<*> {
         val result = matchServices.startMatch(lobbyId)
 
         return when (result) {
-            is Success -> ResponseEntity
-                .status(201)
-                .header("Location", "/api/match/${result.value.id}")
-                .body(result.value)
+            is Success ->
+                ResponseEntity
+                    .status(201)
+                    .header("Location", "/api/match/${result.value.id}")
+                    .body(result.value)
 
             is Failure ->
                 when (result.value) {
@@ -80,14 +79,13 @@ class MatchController (
     }
 
     @PostMapping("/api/match/end")
-    fun endMatch(
-        matchId: Int,
-    ): ResponseEntity<*> {
+    fun endMatch(matchId: Int): ResponseEntity<*> {
         val result = matchServices.endMatch(matchId)
         return when (result) {
-            is Success -> ResponseEntity
-                .status(200)
-                .body(result.value)
+            is Success ->
+                ResponseEntity
+                    .status(200)
+                    .body(result.value)
 
             is Failure ->
                 when (result.value) {
