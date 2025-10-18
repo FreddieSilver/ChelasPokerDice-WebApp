@@ -21,7 +21,6 @@ class RepositoryLobbyJdbi(
         rounds: Int,
         timePerRound: Int,
         createdAt: Instant
-
     ): Lobby {
         val id =
             handle
@@ -67,7 +66,7 @@ class RepositoryLobbyJdbi(
 
     override fun deleteById(id: Int) {
         handle
-            .createUpdate("DELETE FROM dbo.users WHERE id = :id")
+            .createUpdate("DELETE FROM dbo.lobbies WHERE id = :id")
             .bind("id", id)
             .execute()
     }
@@ -182,7 +181,7 @@ class RepositoryLobbyJdbi(
             .createUpdate(
                 """
                 UPDATE dbo.lobbies 
-                SET name = :name, description = :description, owner_id = :owner_id, n_of_users = :n_of_users, rounds = :rounds, time_per_round = :time_per_round
+                SET name = :name, description = :description, owner_id = :owner_id, expected_users = :expected_users, rounds = :rounds, time_per_round = :time_per_round
                 WHERE id = :id
                 """.trimIndent(),
             )
@@ -190,7 +189,7 @@ class RepositoryLobbyJdbi(
             .bind("name", entity.name)
             .bind("description", entity.description)
             .bind("owner_id", entity.owner.id)
-            .bind("n_of_users", entity.expectedUsers)
+            .bind("expected_users", entity.expectedUsers)
             .bind("rounds", entity.rounds)
             .bind("time_per_round", entity.timePerRound)
             .execute()

@@ -1,0 +1,36 @@
+package chepd.http
+
+import chepd.domain.AuthenticatedUser
+import chepd.domain.DiceFace
+import chepd.services.Failure
+import chepd.services.Success
+import chepd.services.turn.TurnServices
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+
+@RestController
+@RequestMapping("/matches/{matchId}/rounds/{roundId}/turns")
+class TurnController(
+    private val turnServices: TurnServices,
+) {
+
+    @PostMapping("/{turnId}/start")
+    fun startTurn(
+        @PathVariable matchId: Int,
+        @PathVariable roundId: Int,
+        @PathVariable turnId: Int,
+        userAuthenticatedUser: AuthenticatedUser
+    ):ResponseEntity<*>{
+        val actorId = userAuthenticatedUser.user.id
+        return when (val res = turnServices.playerTurn(matchId, roundId, turnId, actorId, listOf(DiceFace.ACE))) {
+            is Success -> ResponseEntity.ok(res.value)
+            is Failure ->
+        } {
+
+    }
+
+}

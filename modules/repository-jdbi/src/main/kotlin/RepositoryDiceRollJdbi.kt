@@ -15,7 +15,7 @@ class RepositoryDiceRollJdbi (
         faces: List<DiceFace>
     ): DiceRoll {
         handle.createUpdate("""
-            INSERT INTO dice_roll (turn_id, roll_number, faces)
+            INSERT INTO dbo.dice_roll (turn_id, roll_number, faces)
             VALUES (:turnId, :rollNumber, :faces)
         """.trimIndent())
             .bind("turnId", turn.turnNumber)
@@ -36,7 +36,7 @@ class RepositoryDiceRollJdbi (
         faces: List<DiceFace>
     ): DiceRoll {
         handle.createUpdate("""
-            UPDATE dice_roll
+            UPDATE dbo.dice_roll
             SET faces = :faces
             WHERE turn_id = :turnId AND roll_number = :rollNumber
         """.trimIndent())
@@ -53,7 +53,7 @@ class RepositoryDiceRollJdbi (
 
     override fun findByTurn(turn: Turn): DiceRoll? {
         val result = handle.createQuery("""
-            SELECT * FROM dice_roll
+            SELECT * FROM dbo.dice_roll
             WHERE turn_id = :turnId
         """.trimIndent())
             .bind("turnId", turn.turnNumber)

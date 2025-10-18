@@ -31,9 +31,9 @@ class RepositoryUserInMem : UserRepository {
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }
 
     override fun updateUser(user: User): User {
-        TODO("Not yet implemented")
+        update(user)
+        return user
     }
-
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? =
         tokens.firstOrNull { it.tokenValidationInfo == tokenValidationInfo }?.let {
             val user = findById(it.userId)

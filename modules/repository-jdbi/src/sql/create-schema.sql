@@ -81,7 +81,7 @@ CREATE TABLE dbo.turn (
     turn_number INT NOT NULL
 );
 
-CREATE TABLE dice_roll (
+CREATE TABLE dbo.dice_roll (
     turn_id INT NOT NULL REFERENCES dbo.turn(id),
     roll_number INT NOT NULL,
     faces VARCHAR(255) NOT NULL

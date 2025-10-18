@@ -22,7 +22,8 @@ class RepositoryMatchInMem : MatchRepository {
     }
 
     override fun updateMatch(match: Match): Match {
-        TODO("Not yet implemented")
+        save(match)
+        return match
     }
 
     override fun findById(id: Int): Match? {

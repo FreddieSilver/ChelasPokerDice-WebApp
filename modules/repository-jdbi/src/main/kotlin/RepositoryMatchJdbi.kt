@@ -59,7 +59,7 @@ class RepositoryMatchJdbi(
             .execute()
 
         if (match.roundPlayers.isEmpty()) {
-            handle.createUpdate("DELETE FROM dbo.round_players WHERE match_id = :matchId")
+            handle.createUpdate("DELETE FROM dbo.match_players WHERE match_id = :matchId")
                 .bind("matchId", match.id)
                 .execute()
         }
@@ -75,7 +75,7 @@ class RepositoryMatchJdbi(
             FROM dbo.match m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
-            LEFT JOIN dbo.round_players rp ON m.id = rp.match_id
+            LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.id = :id
             """
             )
