@@ -138,7 +138,22 @@ class RepositoryMatchJdbi(
     }
 
     override fun findByLobbyId(lobbyId: Int): Match? {
-        TODO("Not yet implemented")
+        return handle
+            .createQuery(
+                """
+            SELECT m.*, l.*, u.*,
+                   rp.user_id AS player_user_id
+            FROM dbo.match m
+            JOIN dbo.lobbies l ON m.lobby_id = l.id
+            JOIN dbo.users u ON l.owner_id = u.id
+            LEFT JOIN dbo.round_players rp ON m.id = rp.match_id
+            WHERE m.lobby_id = :lobbyId
+            """
+            )
+            .bind("lobbyId", lobbyId)
+            .map(MatchMapper(handle))
+            .findOne()
+            .orElse(null)
     }
 
     private class MatchMapper(private val handle: Handle) : RowMapper<Match> {
