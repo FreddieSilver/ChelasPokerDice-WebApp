@@ -1,10 +1,52 @@
 package chepd.app
 
+
+import chepd.domain.Sha256TokenEncoder
+import chepd.domain.UsersDomainConfig
+import chepd.repositoryJdbi.TransactionManagerJdbi
+import org.jdbi.v3.core.Jdbi
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
+import org.springframework.context.annotation.Bean
+import org.springframework.core.env.Environment
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import java.time.Clock
+import java.time.Duration
 
 @SpringBootApplication
-class ChepdApplication
+class ChepdApplication{
+    @Bean
+    fun jdbi() =
+        Jdbi
+            .create(
+                PGSimpleDataSource().apply {
+                    setURL(Environment.getDbUrl())
+                },
+            ).configureWithAppRequirements()
+
+
+    @Bean
+    fun trxManagerJdbi(jdbi: Jdbi): TransactionManagerJdbi = TransactionManagerJdbi(jdbi)
+
+    @Bean
+    fun passwordEncoder() = BCryptPasswordEncoder()
+
+    @Bean
+    fun tokenEncoder() = Sha256TokenEncoder()
+
+
+    @Bean
+    fun clock(): Clock = Clock.systemUTC()
+
+    @Bean
+    fun usersDomainConfig() =
+        UsersDomainConfig(
+            tokenSizeInBytes = 256 / 8,
+            tokenTtl = Duration.ofHours(24),
+            tokenRollingTtl = Duration.ofHours(1),
+            maxTokensPerUser = 3,
+        )
+}
 
 fun main(args: Array<String>) {
     runApplication<ChepdApplication>(*args)

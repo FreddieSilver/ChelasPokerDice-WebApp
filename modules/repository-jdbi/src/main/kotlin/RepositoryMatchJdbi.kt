@@ -71,7 +71,7 @@ class RepositoryMatchJdbi(
             .createQuery(
                 """
             SELECT m.*, l.*, u.*, 
-                   rp.user_id AS player_user_id
+                   rp.player_id AS player_user_id
             FROM dbo.match m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
@@ -87,7 +87,7 @@ class RepositoryMatchJdbi(
 
     override fun findAll(): List<Match> {
         return handle
-            .createQuery("SELECT * FROM match")
+            .createQuery("SELECT * FROM dbo.match")
             .map(MatchMapper(handle))
             .list()
     }
@@ -130,11 +130,11 @@ class RepositoryMatchJdbi(
             .createQuery(
                 """
             SELECT m.*, l.*, u.*,
-                   rp.user_id AS player_user_id
+                   rp.player_id AS player_user_id
             FROM dbo.match m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
-            LEFT JOIN dbo.round_players rp ON m.id = rp.match_id
+            LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.lobby_id = :lobbyId
             """
             )
@@ -146,7 +146,7 @@ class RepositoryMatchJdbi(
 
     override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
         handle.createUpdate(
-            "INSERT INTO dbo.round_players (match_id, user_id) VALUES (:matchId, :userId)"
+            "INSERT INTO dbo.match_players (match_id, player_id) VALUES (:matchId, :userId)"
         )
             .bind("matchId", matchId)
             .bind("userId", userId)
