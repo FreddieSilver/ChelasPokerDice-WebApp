@@ -4,11 +4,9 @@ import chepd.domain.Lobby
 import chepd.domain.Match
 import chepd.domain.Status
 import chepd.domain.User
-import chepd.repository.LobbyRepository
 import chepd.repository.MatchRepository
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
-import org.jdbi.v3.core.mapper.reflect.ColumnName
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
 import java.time.LocalDateTime
@@ -60,20 +58,11 @@ class RepositoryMatchJdbi(
             .bind("currentRound", match.currentRound)
             .execute()
 
-        // Update round_players: remove old, insert new
-        handle.createUpdate("DELETE FROM dbo.round_players WHERE match_id = :matchId")
-            .bind("matchId", match.id)
-            .execute()
-
-        match.roundPlayers.forEach { user ->
-            handle.createUpdate(
-                "INSERT INTO dbo.round_players (match_id, user_id) VALUES (:matchId, :userId)"
-            )
+        if (match.roundPlayers.isEmpty()) {
+            handle.createUpdate("DELETE FROM dbo.round_players WHERE match_id = :matchId")
                 .bind("matchId", match.id)
-                .bind("userId", user.id)
                 .execute()
         }
-
         return match
     }
 
@@ -156,7 +145,13 @@ class RepositoryMatchJdbi(
     }
 
     override fun addRoundPlayer(matchId: Int, userId: Int): Match? {
-        TODO("Not yet implemented")
+        handle.createUpdate(
+            "INSERT INTO dbo.round_players (match_id, user_id) VALUES (:matchId, :userId)"
+        )
+            .bind("matchId", matchId)
+            .bind("userId", userId)
+            .execute()
+        return findById(matchId)
     }
 
     private class MatchMapper(private val handle: Handle) : RowMapper<Match> {
