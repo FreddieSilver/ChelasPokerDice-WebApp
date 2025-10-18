@@ -1,4 +1,4 @@
-package chepd.http
+package chepd.app
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
