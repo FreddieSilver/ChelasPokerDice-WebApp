@@ -5,6 +5,7 @@ import chepd.domain.Match
 import chepd.domain.Status
 import chepd.domain.User
 import chepd.repository.MatchRepository
+import chepd.repositoryJdbi.mapper.MatchMapper
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
@@ -158,32 +159,4 @@ class RepositoryMatchJdbi(
         return findById(matchId)
     }
 
-    private class MatchMapper(private val handle: Handle) : RowMapper<Match> {
-        override fun map(
-            rs: ResultSet,
-            ctx: StatementContext,
-        ): Match {
-            val lobbyId = rs.getInt("lobby_id")
-            val lobby = RepositoryLobbyJdbi(handle).findById(lobbyId)!!
-
-            // Fetch round players
-            val roundPlayers = mutableListOf<User>()
-            val playerUserId = rs.getObject("player_user_id") as Int?
-            if (playerUserId != null) {
-                val user = RepositoryUserJdbi(handle).findById(playerUserId)
-                if (user != null) {
-                    roundPlayers.add(user)
-                }
-            }
-
-            return Match(
-                id = rs.getInt("id"),
-                lobby = lobby,
-                status = Status.valueOf(rs.getString("status")),
-                currentRound = rs.getInt("current_round"),
-                createdAt = rs.getObject("created_at", LocalDateTime::class.java),
-                roundPlayers = roundPlayers,
-            )
-        }
-    }
 }

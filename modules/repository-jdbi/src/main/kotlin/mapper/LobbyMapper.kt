@@ -17,8 +17,6 @@ class LobbyMapper(
     private val handle: Handle
 ):RowMapper<Lobby> {
 
-    private val userMapper = UserMapper()
-
     @Throws(SQLException::class)
     override fun map(rs: ResultSet, ctx: StatementContext?): Lobby {
         val lobbyId = rs.getInt("id")
