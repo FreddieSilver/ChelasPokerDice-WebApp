@@ -37,8 +37,7 @@ class UserController(
                     .header(
                         "Location",
                         "/api/users/${result.value.user.id}",
-                    )
-                    .body(result)
+                    ).build<Unit>()
 
             is Failure ->
                 when (result.value) {
