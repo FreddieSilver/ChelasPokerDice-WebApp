@@ -1,7 +1,7 @@
-package chepd.services.user
+package chepd.services
 
-import chepd.services.Either
-import chepd.services.Success
+import chepd.services.user.TokenError
+import chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.crypto.password.PasswordEncoder
