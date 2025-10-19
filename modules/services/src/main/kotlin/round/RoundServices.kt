@@ -17,30 +17,6 @@ class RoundServices(
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
-    fun payAnte(
-        matchId: Int,
-        roundNumber: Int,
-        matchPlayerId: Int,
-    ): Either<RoundError, Round> {
-        return trxManager.run{
-            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
-            val player = repoUsers.findById(matchPlayerId) ?: return@run failure(RoundError.PlayerNotFound)
-            val match = round.match
-
-            match.lobby.players.find { it.id == matchPlayerId } ?: return@run failure(RoundError.PlayerNotInMatch)
-            match.status == Status.PARTICIPATION || return@run failure(RoundError.RoundAlreadyStarted)
-            match.roundPlayers.any { it.id == matchPlayerId } || return@run failure(RoundError.UnauthorizedAction)
-            match.currentRound == roundNumber || return@run failure(RoundError.UnauthorizedAction)
-            player.balance >= MINIMUM_ANTE_AMOUNT || return@run failure(RoundError.PlayerCannotPayAnte)
-
-            repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
-            repoMatches.addRoundPlayer(matchId = match.id, userId = player)
-            val updatedRound = repoRounds.updateRound(round.copy(totalAnte = round.totalAnte + MINIMUM_ANTE_AMOUNT))
-
-            success(updatedRound)
-        }
-    }
-
     fun startRound(
         matchId: Int,
         roundNumber: Int,
@@ -49,17 +25,28 @@ class RoundServices(
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             val match = round.match
+            lateinit var testMatch: Match
 
-            match.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
-            match.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
-            match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
+            var totalAnte = round.totalAnte
+            for (player in match.lobby.players) {
+                if (player.balance >= MINIMUM_ANTE_AMOUNT) {
+                    repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
+                    totalAnte += MINIMUM_ANTE_AMOUNT
+                    testMatch = repoMatches.addRoundPlayer(matchId = match.id, userId = player) ?: return@run failure(RoundError.UnauthorizedAction)
+                }
+            }
+            val roundWithAnte =repoRounds.updateRound(round.copy(totalAnte = totalAnte))
 
-            val randomizedPlayers = match.roundPlayers.shuffled()
+            testMatch.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
+            testMatch.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
+            testMatch.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
+
+            val randomizedPlayers = testMatch.roundPlayers.shuffled()
             randomizedPlayers.forEachIndexed { index: Int, player: User ->
-                val turn = repoTurns.createTurn(round = round, player = player, turnNumber = index + 1)
+                val turn = repoTurns.createTurn(round = roundWithAnte, player = player, turnNumber = index + 1)
                 repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = emptyList())
             }
-            repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
+            repoMatches.updateMatch(testMatch.copy(status = Status.ACTIVE))
             val updatedRound = repoRounds.findByMatch(matchId = matchId, roundNumber = roundNumber)
                 ?: return@run failure(RoundError.RoundNotFound)
             success(updatedRound)

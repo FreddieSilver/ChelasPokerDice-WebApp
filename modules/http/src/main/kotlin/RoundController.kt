@@ -17,20 +17,6 @@ import org.springframework.web.bind.annotation.RestController
 class RoundController(
     private val roundServices: RoundServices,
 ) {
-    @PostMapping("/{roundNumber}/ante")
-    fun payAnte(
-        @PathVariable matchId: Int,
-        @PathVariable roundNumber: Int,
-        userAuthenticatedUser: AuthenticatedUser,
-    ): ResponseEntity<*> {
-        val actorId = userAuthenticatedUser.user.id
-        return when (val res = roundServices.payAnte(matchId, roundNumber, actorId)) {
-            is Success -> ResponseEntity.status(HttpStatus.OK).body(res.value)
-            is Failure ->
-                mapError(res.value)
-        }
-    }
-
     @PostMapping("/{roundNumber}/start")
     fun startRound(
         @PathVariable matchId: Int,

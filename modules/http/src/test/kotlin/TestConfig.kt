@@ -12,7 +12,7 @@ import java.time.Duration
 
 
 @Configuration
-@ComponentScan("chepd.http")
+@ComponentScan("chepd")
 class TestConfig {
 
     @Bean

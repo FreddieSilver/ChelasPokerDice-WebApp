@@ -22,7 +22,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@SpringJUnitConfig(TestConfig::class)
+@SpringJUnitConfig(TestConfig::class, UserController::class)
 class UserControllerTest {
 
     @Autowired
