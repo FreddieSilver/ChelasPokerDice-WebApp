@@ -8,9 +8,12 @@ import chepd.domain.Token
 import chepd.domain.TokenValidationInfo
 import chepd.domain.User
 import chepd.repository.UserRepository
+import chepd.repositoryJdbi.mapper.UserMapper
+import chepd.repositoryJdbi.utils.UserAndTokenModel
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
-import org.jdbi.v3.core.mapper.RowMapper
+import org.jdbi.v3.core.mapper.reflect.ColumnName
+
 import org.jdbi.v3.core.statement.StatementContext
 import org.slf4j.LoggerFactory
 import java.sql.ResultSet
@@ -55,8 +58,7 @@ class RepositoryUserJdbi(
     }
 
     override fun clear() {
-        handle.createUpdate("DELETE FROM dbo.Tokens").execute()
-        handle.createUpdate("DELETE FROM dbo.users").execute()
+        handle.createUpdate("TRUNCATE TABLE dbo.users RESTART IDENTITY CASCADE").execute()
     }
 
     override fun createUser(
@@ -191,7 +193,7 @@ class RepositoryUserJdbi(
             .createQuery(
                 """
                 SELECT ps.player_id, ps.games_played, ps.games_won, ps.total_earnings
-                FROM dbo.PlayerStats ps
+                FROM dbo.player_stats ps
                 WHERE ps.player_id = :userId
                 """.trimIndent(),
             )
@@ -217,7 +219,7 @@ class RepositoryUserJdbi(
         handle
             .createUpdate(
                 """
-                UPDATE dbo.PlayerStats 
+                UPDATE dbo.player_stats 
                 SET games_played = :gamesPlayed, 
                     games_won = :gamesWon, 
                     total_earnings = :totalEarnings,
@@ -237,40 +239,7 @@ class RepositoryUserJdbi(
         return playerStats
     }
 
-    private class UserMapper : RowMapper<User> {
-        override fun map(
-            rs: ResultSet,
-            ctx: StatementContext,
-        ): User =
-            User(
-                id = rs.getInt("id"),
-                name = Name(rs.getString("name")),
-                email = Email(rs.getString("email")),
-                passwordValidationInfo = PasswordValidationInfo(rs.getString("password")),
-            )
-    }
 
-    private data class UserAndTokenModel(
-        val id: Int,
-        val name: Name,
-        val email: Email,
-        val password: PasswordValidationInfo,
-        val tokenValidation: TokenValidationInfo,
-        val createdAt: Long,
-        val lastUsedAt: Long,
-    ) {
-        val userAndToken: Pair<User, Token>
-            get() =
-                Pair(
-                    User(id, name, email, password),
-                    Token(
-                        tokenValidation,
-                        id,
-                        Instant.ofEpochSecond(createdAt),
-                        Instant.ofEpochSecond(lastUsedAt),
-                    ),
-                )
-    }
 
     companion object {
         private val logger = LoggerFactory.getLogger(RepositoryUserJdbi::class.java)

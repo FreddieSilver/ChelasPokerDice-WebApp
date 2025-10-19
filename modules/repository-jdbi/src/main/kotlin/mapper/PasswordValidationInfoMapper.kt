@@ -13,5 +13,9 @@ class PasswordValidationInfoMapper : ColumnMapper<PasswordValidationInfo> {
         r: ResultSet,
         columnNumber: Int,
         ctx: StatementContext?,
-    ): PasswordValidationInfo = PasswordValidationInfo(r.getString(columnNumber))
+    ): PasswordValidationInfo {
+        val value = r.getString(columnNumber)
+            ?: throw SQLException("Required column at index $columnNumber is NULL but is required for PasswordValidationInfo")
+        return PasswordValidationInfo(value)
+    }
 }
