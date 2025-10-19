@@ -61,19 +61,9 @@ class LobbyServices(
             if (lobby.players.size >= lobby.expectedUsers) {
                 return@run failure(LobbyError.LobbyFull)
             }
-            success(
-                Lobby(
-                    id = lobby.id,
-                    expectedUsers = lobby.expectedUsers,
-                    owner = lobby.owner,
-                    players = lobby.players + user,
-                    rounds = lobby.rounds,
-                    timePerRound = lobby.timePerRound,
-                    name = lobby.name,
-                    description = lobby.description,
-                    createdAt = lobby.createdAt,
-                ),
-            )
+            val updated = lobby.copy(players = lobby.players + user)
+            repoLobbies.update(updated)
+            success(updated)
         }
     }
 

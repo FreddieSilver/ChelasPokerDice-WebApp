@@ -1,4 +1,4 @@
-package chepd.services.user
+package chepd.services
 
 import chepd.domain.Sha256TokenEncoder
 import chepd.domain.UsersDomainConfig
