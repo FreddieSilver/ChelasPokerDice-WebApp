@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     api(project(":domain"))
-    implementation(project(":repository"))
+    api(project(":repository"))
 
     implementation("org.jdbi:jdbi3-core:3.37.1")
     implementation("org.jdbi:jdbi3-kotlin:3.37.1")

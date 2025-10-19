@@ -5,9 +5,6 @@ plugins {
     id("io.spring.dependency-management")
 }
 
-group = "pt.isel.daw"
-version = "1.0-SNAPSHOT"
-
 dependencies {
     // Module dependencies
     implementation(project(":http"))
