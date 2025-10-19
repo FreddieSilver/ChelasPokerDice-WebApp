@@ -35,7 +35,7 @@ class RepositoryRoundInMem : RoundRepository {
         return round
     }
 
-    override fun findAllByMatch(matchId: Int): List<Round>? {
+    override fun findAllByMatch(matchId: Int): List<Round> {
         return rounds.filter { it.match.id == matchId }
     }
 

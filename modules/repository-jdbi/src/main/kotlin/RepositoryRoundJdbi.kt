@@ -74,7 +74,7 @@ class RepositoryRoundJdbi(
             .orElse(null)
     }
 
-    override fun findAllByMatch(matchId: Int): List<Round>? {
+    override fun findAllByMatch(matchId: Int): List<Round> {
         return handle.createQuery(
             """
             SELECT * FROM dbo.round
