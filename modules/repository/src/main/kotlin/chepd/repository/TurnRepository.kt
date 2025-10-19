@@ -1,6 +1,5 @@
 package chepd.repository
 
-import chepd.domain.DiceRoll
 import chepd.domain.Round
 import chepd.domain.Turn
 import chepd.domain.User
@@ -21,5 +20,4 @@ interface TurnRepository {
 
     fun updateTurn(turn: Turn): Turn
 
-    fun findCurrentDiceRoll(turn: Turn): DiceRoll?
 }

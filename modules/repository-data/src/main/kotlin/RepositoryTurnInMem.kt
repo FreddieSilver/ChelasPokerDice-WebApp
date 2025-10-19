@@ -1,6 +1,5 @@
 package chepd.repositoryMem
 
-import chepd.domain.DiceRoll
 import chepd.domain.Round
 import chepd.domain.Turn
 import chepd.domain.User
@@ -41,8 +40,4 @@ class RepositoryTurnInMem() : TurnRepository {
         return turn
     }
 
-    override fun findCurrentDiceRoll(turn: Turn): DiceRoll? {
-        val diceRollRepo = RepositoryDiceRollInMem()
-        return diceRollRepo.findByTurn(turn)
-    }
 }

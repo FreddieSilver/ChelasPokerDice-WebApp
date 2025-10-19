@@ -20,7 +20,9 @@ interface RoundRepository {
         roundNumber: Int,
     ): Round?
 
-    fun findAllByMatch(matchId: Int): List<Round>?
+    fun findAllByMatch(matchId: Int): List<Round>
+
+    fun findById(id: Int): Round?
 
     fun clear()
 }

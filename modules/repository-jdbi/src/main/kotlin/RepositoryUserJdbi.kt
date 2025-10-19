@@ -91,7 +91,21 @@ class RepositoryUserJdbi(
             .orElse(null)
 
     override fun updateUser(user: User): User {
-        TODO("Not yet implemented")
+        handle.createUpdate(
+                """
+            UPDATE dbo.users
+            SET name = :name,
+                email = :email,
+                balance = :balance
+            WHERE id = :id
+            """
+            )
+            .bind("name", user.name)
+            .bind("email", user.email)
+            .bind("balance", user.balance)
+            .bind("id", user.id)
+            .execute()
+        return user
     }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? =
