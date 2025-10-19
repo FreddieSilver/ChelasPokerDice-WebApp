@@ -30,9 +30,9 @@ class RepositoryMatchJdbiTest {
         RepositoryUserJdbiTest.trxManager.run {
             repoUsers.clear()
             repoLobbies.clear()
-            repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
+            val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
             repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt" ), PasswordValidationInfo("ana67"))
-            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), repoUsers.findByEmail("marco@gmail.com")!!,2,3, 60, Instant.now())
+            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco,2,3, 60, Instant.now())
         }
     }
 

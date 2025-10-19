@@ -4,6 +4,7 @@ import chepd.domain.Match
 import chepd.domain.Round
 import chepd.domain.User
 import chepd.repository.RoundRepository
+import chepd.repositoryJdbi.mapper.RoundMapper
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
@@ -105,25 +106,4 @@ class RepositoryRoundJdbi(
             .execute()
     }
 
-
-
-    private class RoundMapper(private val handle: Handle) : RowMapper<Round> {
-        override fun map(
-            rs: ResultSet,
-            ctx: StatementContext,
-        ): Round? {
-            val matchId = rs.getInt("match_id")
-            val match: Match =
-                RepositoryMatchJdbi(handle).findById(matchId) ?: return null
-
-            return Round(
-                id = rs.getInt("id"),
-                match = match,
-                roundNumber = rs.getInt("round_number"),
-                totalAnte = rs.getInt("total_Ante"),
-                winner = emptyList(),
-                currentTurn = rs.getInt("current_turn"),
-            )
-        }
-    }
 }
