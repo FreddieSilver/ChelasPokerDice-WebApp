@@ -23,46 +23,41 @@ class RepositoryLobbyJdbi(
         timePerRound: Int,
         createdAt: Instant,
     ): Lobby {
-        val id =
-            handle
-                .createUpdate(
-                    """
-                    INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, time_per_round, created_at)
-                    VALUES (:name, :description, :owner_id, :expected_users, :rounds, :time_per_round, :created_at)
-                    """.trimIndent(),
-                )
-                .bind("name", name)
-                .bind("description", description)
-                .bind("owner_id", owner.id)
-                .bind("expected_users", expectedUsers)
-                .bind("rounds", rounds)
-                .bind("time_per_round", timePerRound)
-                .bind("created_at", createdAt)
-                .executeAndReturnGeneratedKeys()
-                .mapTo(Int::class.java)
-                .one()
+        val id = handle
+            .createUpdate(
+                """
+            INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, time_per_round, created_at)
+            VALUES (:name, :description, :owner_id, :expected_users, :rounds, :time_per_round, :created_at)
+            """.trimIndent(),
+            )
+            .bind("name", name)
+            .bind("description", description)
+            .bind("owner_id", owner.id)
+            .bind("expected_users", expectedUsers)
+            .bind("rounds", rounds)
+            .bind("time_per_round", timePerRound)
+            .bind("created_at", createdAt)
+            .executeAndReturnGeneratedKeys()
+            .mapTo(Int::class.java)
+            .one()
+
         handle
             .createUpdate(
                 """
-                INSERT INTO dbo.lobby_players (lobby_id, player_id)
-                VALUES (:lobby_id, :player_id)
-                """.trimIndent(),
+            INSERT INTO dbo.lobby_players (lobby_id, player_id)
+            VALUES (:lobby_id, :player_id)
+            """.trimIndent(),
             )
             .bind("lobby_id", id)
             .bind("player_id", owner.id)
             .execute()
 
-        return Lobby(
-            id = id,
-            name = name,
-            description = description,
-            players = listOf(owner),
-            owner = owner,
-            expectedUsers = expectedUsers,
-            rounds = rounds,
-            timePerRound = timePerRound,
-            createdAt = createdAt,
-        )
+        return handle
+            .createQuery("SELECT l.* FROM dbo.lobbies l WHERE l.id = :id")
+            .bind("id", id)
+            .map(LobbyMapper(handle))
+            .findOne()
+            .orElseThrow { IllegalStateException("Created lobby with id $id not found") }
     }
 
     override fun deleteById(id: Int) {

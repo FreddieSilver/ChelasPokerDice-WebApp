@@ -1,9 +1,6 @@
 package chepd.repositoryJdbi
 
-import chepd.domain.Description
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
+import chepd.domain.*
 import chepd.repositoryJdbi.RepositoryUserJdbiTest.Companion
 import chepd.repositoryJdbi.utils.Environment
 import chepd.repositoryJdbi.utils.configureWithAppRequirements
@@ -33,6 +30,7 @@ class RepositoryLobbyJdbiTest {
             repoUsers.clear()
             repoLobbies.clear()
             repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
+            repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt" ), PasswordValidationInfo("ana67"))
         }
     }
 
@@ -49,7 +47,121 @@ class RepositoryLobbyJdbiTest {
     @Test
     fun `deleteLobby and check it's gone`() {
         trxManager.run {
-
+                val marco = repoUsers.findByEmail("marco@gmail.com")
+                val lobby = repoLobbies.createLobby(Name("Test Lobby"), Description("A lobby for testing"),marco!!, 4,5,60, Instant.now())
+                repoLobbies.deleteById(lobby.id)
+                val found = repoLobbies.findById(lobby.id)
+                assertEquals(null, found)
             }
         }
+
+    @Test
+    fun `findAll returns list containing created lobbies`() {
+        trxManager.run {
+            val marco = repoUsers.findByEmail("marco@gmail.com")
+            val ana = repoUsers.findByEmail("ana@isel.pt")
+            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4,5,60, Instant.now())
+            val lobby2 = repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3,4,45, Instant.now())
+            val lobbies = repoLobbies.findAll()
+            assertEquals(2, lobbies.size)
+            assert(lobbies.contains(lobby1))
+            assert(lobbies.contains(lobby2))
+        }
+    }
+
+    @Test
+    fun `createLobby adds owner as player`() {
+        trxManager.run {
+            val marco = repoUsers.findByEmail("marco@gmail.com")
+            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4,5,60, Instant.now())
+            assert(lobby1.players.size == 1)
+            assert(lobby1.players.contains(marco))
+            assert(lobby1.owner == marco)
+        }
+    }
+
+    @Test
+    fun `findById returns null for non-existent lobby`() {
+        trxManager.run {
+            val found = repoLobbies.findById(9999) // Assuming 9999 does not exist
+            assertEquals(null, found)
+        }
+    }
+
+    @Test
+    fun `findAll returns empty list when no lobbies exist`() {
+        trxManager.run {
+            repoLobbies.clear()
+            val lobbies = repoLobbies.findAll()
+            assertEquals(0, lobbies.size)
+        }
+    }
+
+    @Test
+    fun `deleteById does not throw when deleting non-existent lobby`() {
+        trxManager.run {
+            kotlin.runCatching {
+                repoLobbies.deleteById(9999) // Assuming 9999 does not exist
+            }.onFailure {
+                assert(false) { "Exception should not be thrown" }
+            }
+        }
+    }
+
+    @Test
+    fun `update modifies existing lobby`() {
+        trxManager.run {
+            val marco = repoUsers.findByEmail("marco@gmail.com")
+            val lobby = repoLobbies.createLobby(Name("Initial Lobby"), Description("Initial description"), marco!!, 4, 5, 60, Instant.now())
+            val updatedLobby = lobby.copy(
+                name = Name("Updated Lobby"),
+                description = Description("Updated description"),
+                expectedUsers = 6,
+                rounds = 7,
+                timePerRound = 90
+            )
+            repoLobbies.update(updatedLobby)
+            val found = repoLobbies.findById(lobby.id)
+            assertEquals(updatedLobby, found)
+        }
+    }
+
+    @Test
+    fun `update does not modify non-existent lobby`() {
+        trxManager.run {
+            val marco = repoUsers.findByEmail("marco@gmail.com")
+            val nonExistentLobby = Lobby(
+                id = 9999,
+                name = Name("Non-existent Lobby"),
+                description = Description("This lobby does not exist"),
+                owner = marco!!,
+                players = listOf(marco),
+                expectedUsers = 4,
+                rounds = 5,
+                timePerRound = 60,
+                createdAt = Instant.now()
+            )
+            kotlin.runCatching {
+                repoLobbies.update(nonExistentLobby)
+            }.onFailure {
+                assert(false) { "Exception should not be thrown when updating non-existent lobby" }
+            }
+            val found = repoLobbies.findById(nonExistentLobby.id)
+            assertEquals(null, found)
+        }
+    }
+
+    @Test
+    fun `clear removes all lobbies and players`() {
+        trxManager.run {
+            val marco = repoUsers.findByEmail("marco@gmail.com")
+            val ana = repoUsers.findByEmail("ana@isel.pt")
+            repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 60, Instant.now())
+            repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3, 4, 45, Instant.now())
+            repoLobbies.clear()
+            val lobbies = repoLobbies.findAll()
+            assertEquals(0, lobbies.size)
+        }
+    }
+
 }
