@@ -13,7 +13,7 @@ class TransactionInMem(
     override val repoUsers: UserRepository,
     override val repoMatches: MatchRepository,
     override val repoRounds: RoundRepository,
-    //override val repoTurns: TurnRepository,
+    override val repoTurns: TurnRepository,
     override val repoDiceRolls: DiceRollRepository,
 ) : Transaction {
     override fun rollback(): Unit = throw UnsupportedOperationException()

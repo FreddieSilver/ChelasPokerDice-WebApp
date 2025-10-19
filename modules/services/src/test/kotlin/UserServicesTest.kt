@@ -25,20 +25,20 @@ class UserServicesTest {
     @Test
     fun `createUser stores user and encodes password`() {
         val user =
-            service.createUser("Alice", "alice@isel.pt", "password123").let {
+            service.createUser("Alice", "alice@isel.pt", "Password_123").let {
                 check(it is Success)
                 it.value
             }
         assertEquals("Alice", user.user.name.name)
         assertEquals("alice@isel.pt", user.user.email.email)
-        assertTrue(passwordEncoder.matches("password123", user.user.passwordValidationInfo.validationInfo))
+        assertTrue(passwordEncoder.matches("Password_123", user.user.passwordValidationInfo.validationInfo))
     }
 
     @Test
     fun `createToken returns token for valid credentials`() {
-        service.createUser("Bob", "bob@isel.pt", "secret")
+        service.createUser("Bob", "bob@isel.pt", "Secret_123")
         val tokenInfo =
-            service.createToken("bob@isel.pt", "secret").let {
+            service.createToken("bob@isel.pt", "Secret_123").let {
                 check(it is Success)
                 it.value
             }
@@ -49,12 +49,12 @@ class UserServicesTest {
     @Test
     fun `getUserByToken returns user for valid token`() {
         val user =
-            service.createUser("Carol", "carol@isel.pt", "pass123").let {
+            service.createUser("Carol", "carol@isel.pt", "Password_123").let {
                 check(it is Success)
                 it.value
             }
         val tokenInfo =
-            service.createToken("carol@isel.pt", "pass123").let {
+            service.createToken("carol@isel.pt", "Password_123").let {
                 check(it is Success)
                 it.value
             }
@@ -65,9 +65,9 @@ class UserServicesTest {
 
     @Test
     fun `revokeToken removes token`() {
-        service.createUser("Dave", "dave@isel.pt", "pw123")
+        service.createUser("Dave", "dave@isel.pt", "Password_123")
         val tokenInfo =
-            service.createToken("dave@isel.pt", "pw123").let {
+            service.createToken("dave@isel.pt", "Password_123").let {
                 check(it is Success)
                 it.value
             }
@@ -79,7 +79,7 @@ class UserServicesTest {
 
     @Test
     fun `createToken throws for invalid password`() {
-        service.createUser("Eve", "eve@isel.pt", "pw1")
+        service.createUser("Eve", "eve@isel.pt", "Password_1")
         service.createToken("eve@isel.pt", "wrongpw").also {
             assertIs<Either.Left<*>>(it)
             assertIs<TokenError.UserOrPasswordAreInvalid>(it.value)
