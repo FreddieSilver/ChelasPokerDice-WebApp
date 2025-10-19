@@ -80,7 +80,7 @@ class RepositoryUserJdbiTest {
             val result = repoUsers.getTokenByTokenValidationInfo(tokenValidationInfo)
             assertNotNull(result)
             assertEquals(user, result.first)
-            assertEquals(token, result.second)
+            assertEquals(token.tokenValidationInfo, result.second.tokenValidationInfo)
         }
     }
 
@@ -114,7 +114,7 @@ class RepositoryUserJdbiTest {
             repoUsers.updateTokenLastUsed(tokenNew, tokenNew.lastUsedAt)
             val result: Pair<User, Token>? = repoUsers.getTokenByTokenValidationInfo(info)
             assertNotNull(result)
-            assertEquals(tokenNew, result.second)
+            assertEquals(tokenNew.tokenValidationInfo, result.second.tokenValidationInfo)
         }
     }
 

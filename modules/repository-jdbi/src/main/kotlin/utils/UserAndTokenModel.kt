@@ -6,26 +6,25 @@ import java.time.Instant
 
 data class UserAndTokenModel(
     val id: Int,
-    val name: Name,
-    val email: Email,
+    val name: String,
+    val email: String,
     @ColumnName("password_validation")
-    val password: PasswordValidationInfo,
+    val passwordValidation: String,
     @ColumnName("token_validation")
-    val tokenValidation: TokenValidationInfo,
+    val tokenValidation: String,
     @ColumnName("created_at")
     val createdAt: Long,
     @ColumnName("last_used_at")
     val lastUsedAt: Long,
 ) {
     val userAndToken: Pair<User, Token>
-        get() =
-            Pair(
-                User(id, name, email, password),
-                Token(
-                    tokenValidation,
-                    id,
-                    Instant.ofEpochSecond(createdAt),
-                    Instant.ofEpochSecond(lastUsedAt),
-                ),
+        get() = Pair(
+            User(id, Name(name), Email(email), PasswordValidationInfo(passwordValidation)),
+            Token(
+                TokenValidationInfo(tokenValidation),
+                id,
+                Instant.ofEpochSecond(createdAt),
+                Instant.ofEpochSecond(lastUsedAt),
             )
+        )
 }

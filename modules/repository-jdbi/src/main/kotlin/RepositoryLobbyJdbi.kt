@@ -7,6 +7,7 @@ import chepd.domain.Name
 import chepd.domain.PasswordValidationInfo
 import chepd.domain.User
 import chepd.repository.LobbyRepository
+import chepd.repositoryJdbi.mapper.LobbyMapper
 import org.jdbi.v3.core.Handle
 import java.time.Instant
 
@@ -33,7 +34,7 @@ class RepositoryLobbyJdbi(
                 .bind("name", name)
                 .bind("description", description)
                 .bind("owner_id", owner.id)
-                .bind("n_of_users", expectedUsers)
+                .bind("expected_users", expectedUsers)
                 .bind("rounds", rounds)
                 .bind("time_per_round", timePerRound)
                 .bind("created_at", createdAt)
@@ -66,113 +67,29 @@ class RepositoryLobbyJdbi(
 
     override fun deleteById(id: Int) {
         handle
+            .createUpdate("DELETE FROM dbo.lobby_players WHERE lobby_id = :id")
+            .bind("id", id)
+            .execute()
+
+        handle
             .createUpdate("DELETE FROM dbo.lobbies WHERE id = :id")
             .bind("id", id)
             .execute()
     }
 
     override fun findById(id: Int): Lobby? {
-        val lobbyPlayers =
-            handle.createQuery("SELECT * FROM dbo.lobby_players WHERE lobby_id = :lobby_id")
-                .bind("lobby_id", id)
-                .map { rs, _ -> rs.getInt("player_id") }
-                .list()
-        val lobby =
-            handle
-                .createQuery(
-                    """
-                    SELECT l.*, u.* FROM dbo.lobbies l
-                    JOIN dbo.users u ON l.owner_id = u.id
-                    WHERE l.id = :id
-                    """.trimIndent(),
-                )
-                .bind("id", id)
-                .map { rs, _ ->
-                    Lobby(
-                        id = rs.getInt("id"),
-                        name = Name(rs.getString("name")),
-                        description = Description(rs.getString("description")),
-                        owner =
-                            User(
-                                id = rs.getInt("owner_id"),
-                                name = Name(rs.getString("u.name")),
-                                email = Email(rs.getString("u.email")),
-                                passwordValidationInfo = PasswordValidationInfo(rs.getString("u.password_validation")),
-                            ),
-                        expectedUsers = rs.getInt("n_of_users"),
-                        rounds = rs.getInt("rounds"),
-                        timePerRound = rs.getInt("time_per_round"),
-                        createdAt = rs.getTimestamp("created_at").toInstant(),
-                        players =
-                            lobbyPlayers.map { playerId ->
-                                handle
-                                    .createQuery("SELECT * FROM dbo.users WHERE id = :id")
-                                    .bind("id", playerId)
-                                    .map { userRs, _ ->
-                                        User(
-                                            id = userRs.getInt("id"),
-                                            name = Name(userRs.getString("name")),
-                                            email = Email(userRs.getString("email")),
-                                            passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
-                                        )
-                                    }
-                                    .findOne()
-                                    .orElseThrow { IllegalStateException("Player with id $playerId not found") }
-                            },
-                    )
-                }
-                .findOne()
-                .orElse(null)
-        return lobby
+        return handle
+            .createQuery("SELECT l.* FROM dbo.lobbies l WHERE l.id = :id")
+            .bind("id", id)
+            .map(LobbyMapper(handle))
+            .findOne()
+            .orElse(null)
     }
 
     override fun findAll(): List<Lobby> {
-        val lobbyPlayers =
-            handle.createQuery("SELECT * FROM dbo.lobby_players")
-                .map { rs, _ -> Pair(rs.getInt("lobby_id"), rs.getInt("player_id")) }
-                .list()
-                .groupBy({ it.first }, { it.second })
         return handle
-            .createQuery(
-                """
-                SELECT l.*, u.* FROM dbo.lobbies l
-                JOIN dbo.users u ON l.owner_id = u.id
-                """.trimIndent(),
-            )
-            .map { rs, _ ->
-                Lobby(
-                    id = rs.getInt("id"),
-                    name = Name(rs.getString("name")),
-                    description = Description(rs.getString("description")),
-                    owner =
-                        User(
-                            id = rs.getInt("owner_id"),
-                            name = Name(rs.getString("u.name")),
-                            email = Email(rs.getString("u.email")),
-                            passwordValidationInfo = PasswordValidationInfo(rs.getString("u.password_validation")),
-                        ),
-                    expectedUsers = rs.getInt("n_of_users"),
-                    rounds = rs.getInt("rounds"),
-                    timePerRound = rs.getInt("time_per_round"),
-                    createdAt = rs.getTimestamp("created_at").toInstant(),
-                    players =
-                        lobbyPlayers.map { playerId ->
-                            handle
-                                .createQuery("SELECT * FROM dbo.users WHERE id = :id")
-                                .bind("id", playerId)
-                                .map { userRs, _ ->
-                                    User(
-                                        id = userRs.getInt("id"),
-                                        name = Name(userRs.getString("name")),
-                                        email = Email(userRs.getString("email")),
-                                        passwordValidationInfo = PasswordValidationInfo(userRs.getString("password_validation")),
-                                    )
-                                }
-                                .findOne()
-                                .orElseThrow { IllegalStateException("Player with id $playerId not found") }
-                        },
-                )
-            }
+            .createQuery("SELECT l.* FROM dbo.lobbies l")
+            .map(LobbyMapper(handle))
             .list()
     }
 
@@ -197,5 +114,6 @@ class RepositoryLobbyJdbi(
 
     override fun clear() {
         handle.createUpdate("DELETE FROM dbo.lobbies").execute()
+        handle.createUpdate("DELETE FROM dbo.lobby_players").execute()
     }
 }
