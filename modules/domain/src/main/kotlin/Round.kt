@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Round(
+    val id: Int,
     val match: Match,
     val roundNumber: Int,
     val currentTurn: Int,

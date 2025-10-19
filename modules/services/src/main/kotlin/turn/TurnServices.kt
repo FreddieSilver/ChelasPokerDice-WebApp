@@ -30,8 +30,7 @@ class TurnServices(
         turn.player.id == matchPlayerId || return failure(TurnError.UnauthorizedAction)
         round.currentTurn == turnNumber || return failure(TurnError.UnauthorizedAction)
         round.match.status == Status.ACTIVE || return failure(TurnError.UnauthorizedAction)
-
-        val diceRoll = turnRepository.findCurrentDiceRoll(turn) ?: return failure(TurnError.UnauthorizedAction)
+        val diceRoll = diceRollRoundRepository.findByTurn(turn) ?: return failure(TurnError.UnauthorizedAction)
         val currentRollNumber = diceRoll.rollNumber
 
         var updatedRound = round

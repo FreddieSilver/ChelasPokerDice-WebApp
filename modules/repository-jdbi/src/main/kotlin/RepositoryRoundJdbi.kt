@@ -19,7 +19,8 @@ class RepositoryRoundJdbi(
         totalAnte: Int,
         winner: List<User>,
     ): Round {
-        handle.createUpdate(
+        val id =
+            handle.createUpdate(
             """
             INSERT INTO dbo.round (match_id, round_number, total_Ante)
             VALUES (:matchId, :roundNumber, :totalAnte)
@@ -28,8 +29,11 @@ class RepositoryRoundJdbi(
             .bind("matchId", match.id)
             .bind("roundNumber", roundNumber)
             .bind("totalAnte", totalAnte)
-            .execute()
+            .executeAndReturnGeneratedKeys()
+            .mapTo(Int::class.java)
+            .one()
         return Round(
+            id = id,
             match = match,
             roundNumber = roundNumber,
             totalAnte = totalAnte,
@@ -82,23 +86,38 @@ class RepositoryRoundJdbi(
             .list()
     }
 
+    override fun findById(id: Int): Round? {
+        return handle.createQuery(
+            """
+            SELECT * FROM dbo.round
+            WHERE id = :id
+            """.trimIndent(),
+        )
+            .bind("id", id)
+            .map(RoundMapper(handle))
+            .findOne()
+            .orElse(null)
+    }
+
     override fun clear() {
         handle
             .createUpdate("DELETE FROM dbo.round")
             .execute()
     }
 
+
+
     private class RoundMapper(private val handle: Handle) : RowMapper<Round> {
         override fun map(
             rs: ResultSet,
             ctx: StatementContext,
-        ): Round {
+        ): Round? {
             val matchId = rs.getInt("match_id")
             val match: Match =
-                RepositoryMatchJdbi(handle).findById(matchId)
-                    ?: throw IllegalStateException("Match with id $matchId not found while mapping Round")
+                RepositoryMatchJdbi(handle).findById(matchId) ?: return null
 
             return Round(
+                id = rs.getInt("id"),
                 match = match,
                 roundNumber = rs.getInt("round_number"),
                 totalAnte = rs.getInt("total_Ante"),

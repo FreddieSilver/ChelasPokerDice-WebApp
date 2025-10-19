@@ -7,6 +7,7 @@ import chepd.repository.RoundRepository
 
 class RepositoryRoundInMem : RoundRepository {
     private val rounds = mutableListOf<Round>()
+    private var nextId = 1
 
     override fun createRound(
         match: Match,
@@ -17,6 +18,7 @@ class RepositoryRoundInMem : RoundRepository {
     ): Round {
         val round =
             Round(
+                id = nextId++,
                 match = match,
                 roundNumber = roundNumber,
                 currentTurn = currentTurn,
@@ -35,6 +37,10 @@ class RepositoryRoundInMem : RoundRepository {
 
     override fun findAllByMatch(matchId: Int): List<Round>? {
         return rounds.filter { it.match.id == matchId }
+    }
+
+    override fun findById(id: Int): Round? {
+        return rounds.firstOrNull { it.id == id }
     }
 
     override fun clear() {
