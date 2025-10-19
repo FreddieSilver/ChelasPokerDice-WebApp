@@ -34,8 +34,6 @@ class TurnServices(
         val diceRoll = turnRepository.findCurrentDiceRoll(turn) ?: return failure(TurnError.UnauthorizedAction)
         val currentRollNumber = diceRoll.rollNumber
 
-        // helper to roll N random dice
-        fun rollN(n: Int): List<DiceFace> = List(n) { DiceFace.entries.toTypedArray().random() }
         var updatedRound = round
         when (currentRollNumber) {
             1 -> {
@@ -61,4 +59,6 @@ class TurnServices(
         val updatedTurn = turnRepository.findByRound(updatedRound, updatedRound.currentTurn) ?: return failure(TurnError.TurnNotFound)
         return success(updatedTurn)
     }
+
+    private fun rollN(n: Int): List<DiceFace> = List(n) { DiceFace.entries.toTypedArray().random() }
 }
