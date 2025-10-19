@@ -166,26 +166,10 @@ class RepositoryMatchInMemTests {
     @Test
     fun addRoundPlayer_returnsNullWhenUserOrMatchNotFound() {
         val repo = RepositoryMatchInMem()
-        val resultForMissingMatch = repo.addRoundPlayer(9999, 1)
-        assertNull(resultForMissingMatch)
 
-        // Attempt to add to an existing match but with non-existent user id
         val user = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
-        val lobbyRepo = RepositoryLobbyInMem()
-        val lobby =
-            lobbyRepo.createLobby(
-                Name("L1"),
-                Description("desc"),
-                user,
-                4,
-                2,
-                90,
-                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
-            )
-        val match = repo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
-
-        val resultForMissingUser = repo.addRoundPlayer(match.id, 9999)
-        assertNull(resultForMissingUser)
+        val resultForMissingMatch = repo.addRoundPlayer(9999, user)
+        assertNull(resultForMissingMatch)
     }
 
     @Test
@@ -204,7 +188,7 @@ class RepositoryMatchInMemTests {
             )
         val repo = RepositoryMatchInMem()
         val match = repo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
-        val addedPlayer = repo.addRoundPlayer(match.id, user.id)
+        val addedPlayer = repo.addRoundPlayer(match.id, user)
         assertTrue(addedPlayer != null)
         assertEquals(user.id, addedPlayer?.id)
     }

@@ -39,10 +39,10 @@ class RepositoryRoundInMemTests {
         val all = repo.findAllByMatch(match.id)
         assertNotNull(all)
         assertEquals(2, all?.size)
+        assertTrue(all.contains(round1))
+        assertTrue(all.contains(round2))
 
-        //
         val found1 = repo.findByMatch(match.id, 1)
-        println("found1: $found1")
         val found2 = repo.findByMatch(match.id, 2)
         assertNotNull(found1)
         assertNotNull(found2)

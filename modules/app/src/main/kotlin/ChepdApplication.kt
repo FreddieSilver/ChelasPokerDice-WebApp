@@ -4,10 +4,10 @@ import chepd.domain.Sha256TokenEncoder
 import chepd.domain.UsersDomainConfig
 import chepd.repositoryJdbi.TransactionManagerJdbi
 import org.jdbi.v3.core.Jdbi
+import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
-import org.springframework.core.env.Environment
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import java.time.Clock
 import java.time.Duration

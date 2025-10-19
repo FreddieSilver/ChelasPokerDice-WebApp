@@ -45,6 +45,6 @@ class RepositoryRoundInMem : RoundRepository {
         matchId: Int,
         roundNumber: Int,
     ): Round? {
-        return rounds.firstOrNull { it.match.id == matchId }
+        return rounds.firstOrNull { it.match.id == matchId && it.roundNumber == roundNumber }
     }
 }

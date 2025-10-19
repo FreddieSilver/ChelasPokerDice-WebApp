@@ -7,7 +7,7 @@ version = "0.0.1-SNAPSHOT"
 
 dependencies {
     // Module dependencies
-    implementation(project(":domain"))
+    api(project(":domain"))
 
     testImplementation(kotlin("test"))
 }

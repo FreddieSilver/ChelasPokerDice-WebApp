@@ -3,6 +3,7 @@ package chepd.repository
 import chepd.domain.Lobby
 import chepd.domain.Match
 import chepd.domain.Status
+import chepd.domain.User
 import java.time.LocalDateTime
 
 interface MatchRepository {
@@ -29,6 +30,6 @@ interface MatchRepository {
 
     fun addRoundPlayer(
         matchId: Int,
-        userId: Int,
+        userId: User,
     ): Match?
 }

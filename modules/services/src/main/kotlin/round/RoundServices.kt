@@ -42,7 +42,7 @@ class RoundServices(
         player.balance >= MINIMUM_ANTE_AMOUNT || return failure(RoundError.PlayerCannotPayAnte)
 
         userRepository.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
-        matchRepository.addRoundPlayer(matchId = match.id, userId = player.id)
+        matchRepository.addRoundPlayer(matchId = match.id, userId = player)
         val updatedRound = roundRepository.updateRound(round.copy(totalAnte = round.totalAnte + MINIMUM_ANTE_AMOUNT))
 
         return success(updatedRound)
