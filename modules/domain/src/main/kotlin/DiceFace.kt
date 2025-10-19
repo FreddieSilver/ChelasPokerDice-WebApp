@@ -1,6 +1,7 @@
 package chepd.domain
 
 enum class DiceFace {
+    NONE,
     NINE,
     TEN,
     JACK,

@@ -30,6 +30,6 @@ interface MatchRepository {
 
     fun addRoundPlayer(
         matchId: Int,
-        userId: User,
+        user: User,
     ): Match?
 }

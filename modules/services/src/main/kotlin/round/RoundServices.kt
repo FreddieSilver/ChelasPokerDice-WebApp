@@ -24,32 +24,31 @@ class RoundServices(
     ): Either<RoundError, Round> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
-            val match = round.match
-            lateinit var testMatch: Match
+            var match = round.match
 
             var totalAnte = round.totalAnte
             for (player in match.lobby.players) {
                 if (player.balance >= MINIMUM_ANTE_AMOUNT) {
                     repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
                     totalAnte += MINIMUM_ANTE_AMOUNT
-                    testMatch = repoMatches.addRoundPlayer(matchId = match.id, userId = player) ?: return@run failure(RoundError.UnauthorizedAction)
+                    match = repoMatches.addRoundPlayer(matchId = match.id, user = player) ?: return@run failure(RoundError.UnauthorizedAction)
                 }
             }
             val roundWithAnte =repoRounds.updateRound(round.copy(totalAnte = totalAnte))
 
-            testMatch.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
-            testMatch.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
-            testMatch.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
+            match.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
+            match.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
+            match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
 
-            val randomizedPlayers = testMatch.roundPlayers.shuffled()
+            val randomizedPlayers = match.roundPlayers.shuffled()
             randomizedPlayers.forEachIndexed { index: Int, player: User ->
                 val turn = repoTurns.createTurn(round = roundWithAnte, player = player, turnNumber = index + 1)
-                repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = emptyList())
+                repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = List(5) { DiceFace.NONE })
             }
-            repoMatches.updateMatch(testMatch.copy(status = Status.ACTIVE))
-            val updatedRound = repoRounds.findByMatch(matchId = matchId, roundNumber = roundNumber)
-                ?: return@run failure(RoundError.RoundNotFound)
-            success(updatedRound)
+            repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
+            val updatedRound = repoRounds.findByMatch(matchId, roundNumber)
+                ?.copy(match = match)
+            success(updatedRound ?: return@run failure(RoundError.RoundNotFound))
         }
     }
 

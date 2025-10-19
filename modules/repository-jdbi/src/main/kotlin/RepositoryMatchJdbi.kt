@@ -148,13 +148,13 @@ class RepositoryMatchJdbi(
 
     override fun addRoundPlayer(
         matchId: Int,
-        userId: User,
+        user: User,
     ): Match? {
         handle.createUpdate(
             "INSERT INTO dbo.match_players (match_id, player_id) VALUES (:matchId, :userId)",
         )
             .bind("matchId", matchId)
-            .bind("userId", userId.id)
+            .bind("userId", user.id)
             .execute()
         return findById(matchId)
     }

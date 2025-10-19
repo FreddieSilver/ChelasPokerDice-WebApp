@@ -16,7 +16,7 @@ data class DiceRoll(
         val diceCount = 5
 
         val toRoll = diceCount - heldDice.size
-        val newFaces = heldDice + List(toRoll) { DiceFace.entries.toTypedArray().random() }
+        val newFaces = heldDice + List(toRoll) { DiceFace.entries.drop(1).random() }
 
         return this.copy(rollNumber = this.rollNumber + 1, faces = newFaces)
     }

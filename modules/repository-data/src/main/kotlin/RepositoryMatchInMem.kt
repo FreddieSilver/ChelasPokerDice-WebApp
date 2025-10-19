@@ -63,12 +63,12 @@ class RepositoryMatchInMem : MatchRepository {
 
     override fun addRoundPlayer(
         matchId: Int,
-        userId: User,
+        user: User,
     ): Match? {
         val match = findById(matchId) ?: return null
         val updatedMatch =
             match.copy(
-                roundPlayers = match.roundPlayers + userId,
+                roundPlayers = match.roundPlayers + user,
             )
         save(updatedMatch)
         return updatedMatch
