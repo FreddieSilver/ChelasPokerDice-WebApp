@@ -34,22 +34,19 @@ class TurnServices(
         val diceRoll = turnRepository.findCurrentDiceRoll(turn) ?: return failure(TurnError.UnauthorizedAction)
         val currentRollNumber = diceRoll.rollNumber
 
-        // helper to roll N random dice
-        fun rollN(n: Int): List<DiceFace> = List(n) { DiceFace.entries.toTypedArray().random() }
         var updatedRound = round
         when (currentRollNumber) {
             1 -> {
                 if (heldDice.isNotEmpty()) return failure(TurnError.UnauthorizedAction)
-                val newFaces = rollN(5)
-                diceRollRoundRepository.updateDiceRoll(turn = turn, rollNumber = currentRollNumber + 1, faces = newFaces)
+                val newDiceRoll = diceRoll.roll()
+                diceRollRoundRepository.updateDiceRoll(turn = turn, rollNumber = newDiceRoll.rollNumber, faces = newDiceRoll.faces)
             }
             2, 3 -> {
                 val available = diceRoll.faces
                 if (heldDice.any { it !in available }) return failure(TurnError.UnauthorizedAction)
 
-                val toRoll = 5 - heldDice.size
-                val newFaces = heldDice + rollN(toRoll)
-                diceRollRoundRepository.updateDiceRoll(turn = turn, rollNumber = currentRollNumber + 1, faces = newFaces)
+                val newDiceRoll = diceRoll.roll(heldDice)
+                diceRollRoundRepository.updateDiceRoll(turn = turn, rollNumber = newDiceRoll.rollNumber, faces = newDiceRoll.faces)
 
                 if (currentRollNumber == 3) {
                     updatedRound = round.copy(currentTurn = round.currentTurn + 1)

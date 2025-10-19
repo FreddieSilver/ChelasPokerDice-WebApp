@@ -12,12 +12,13 @@ data class DiceRoll(
         require(faces.isNotEmpty()) { "faces must not be empty" }
     }
 
-    fun roll(): DiceRoll {
-        if (rollNumber < 3) {
-            return this
-        }
-        val newFaces = faces.map { DiceFace.values().random() }
-        return this.copy(faces = newFaces)
+    fun roll(heldDice: List<DiceFace> = emptyList()): DiceRoll {
+        val diceCount = 5
+
+        val toRoll = diceCount - heldDice.size
+        val newFaces = heldDice + List(toRoll) { DiceFace.entries.toTypedArray().random() }
+
+        return this.copy(rollNumber = this.rollNumber + 1, faces = newFaces)
     }
 
     fun calculateScore(): Int {
