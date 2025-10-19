@@ -58,4 +58,6 @@ class TurnServices(
         val updatedTurn = turnRepository.findByRound(updatedRound, updatedRound.currentTurn) ?: return failure(TurnError.TurnNotFound)
         return success(updatedTurn)
     }
+
+    private fun rollN(n: Int): List<DiceFace> = List(n) { DiceFace.entries.toTypedArray().random() }
 }

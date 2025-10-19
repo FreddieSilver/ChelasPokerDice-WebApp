@@ -1,4 +1,4 @@
-package chepd.app
+package chepd.repositoryJdbi.utils
 
 object Environment {
     fun getDbUrl() = System.getenv(KEY_DB_URL) ?: throw Exception("Missing env var $KEY_DB_URL")

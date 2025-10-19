@@ -3,6 +3,8 @@ package chepd.app
 import chepd.domain.Sha256TokenEncoder
 import chepd.domain.UsersDomainConfig
 import chepd.repositoryJdbi.TransactionManagerJdbi
+import chepd.repositoryJdbi.utils.Environment
+import chepd.repositoryJdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
