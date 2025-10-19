@@ -18,7 +18,7 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     if (System.getenv("DB_URL") == null) {
-        environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=mydb&password=mysecret")
+        environment("DB_URL", "jdbc:postgresql://localhost:5432/mydb?user=myuser&password=mysecret")
     }
     dependsOn(":repository-jdbi:dbTestsWait")
     finalizedBy(":repository-jdbi:dbTestsDown")

@@ -7,7 +7,7 @@ import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
 import javax.swing.tree.RowMapper
-
+/*
 class RepositoryTurnJdbi(
     private val handle: Handle,
 ) : TurnRepository {
@@ -55,3 +55,4 @@ class RepositoryTurnJdbi(
         }
     }
 }
+*/

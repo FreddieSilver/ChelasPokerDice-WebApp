@@ -1,9 +1,9 @@
 services:
   db-tests:
-    container_name: mydb
+    container_name: db-tests
     build:
       context: ./modules/repository-jdbi
-      dockerfile: ./tests/Dockerfile-db-test
+      dockerfile: ./docker/Dockerfile-db-test
     environment:
       - POSTGRES_USER=myuser
       - POSTGRES_PASSWORD=mysecret

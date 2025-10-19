@@ -10,8 +10,8 @@ plugins {
 rootProject.name = "chepd"
 
 
-include("app")
-project(":app").projectDir = file("modules/app")
+include("host")
+project(":host").projectDir = file("modules/host")
 
 // The domain module
 include("domain")
