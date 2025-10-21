@@ -20,7 +20,7 @@ class LobbyServicesTest {
     @Test
     fun `createLobby stores lobby with valid data`() {
         val owner =
-            userService.createUser("Alice", "alice@isel.pt", "Password_123").let {
+            userService.createUser("Alice", "alice@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -38,7 +38,7 @@ class LobbyServicesTest {
     @Test
     fun `createLobby rejects invalid number of users below range`() {
         val owner =
-            userService.createUser("Bob", "bob@isel.pt", "Secret_123").let {
+            userService.createUser("Bob", "bob@isel.pt", "Secret_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -51,7 +51,7 @@ class LobbyServicesTest {
     @Test
     fun `createLobby rejects invalid number of users above range`() {
         val owner =
-            userService.createUser("Carol", "carol@isel.pt", "Password_123").let {
+            userService.createUser("Carol", "carol@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -64,7 +64,7 @@ class LobbyServicesTest {
     @Test
     fun `createLobby rejects invalid rounds`() {
         val owner =
-            userService.createUser("Dan", "dan@isel.pt", "Password_123").let {
+            userService.createUser("Dan", "dan@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -77,7 +77,7 @@ class LobbyServicesTest {
     @Test
     fun `createLobby rejects invalid time per round`() {
         val owner =
-            userService.createUser("Eve", "eve@isel.pt", "Password_1").let {
+            userService.createUser("Eve", "eve@isel.pt", "Password_1", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -98,17 +98,17 @@ class LobbyServicesTest {
     @Test
     fun `joinLobby adds user to lobby and prevents duplicates and overflow`() {
         val owner =
-            userService.createUser("Frank", "frank@isel.pt", "Password_123").let {
+            userService.createUser("Frank", "frank@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val user2 =
-            userService.createUser("Grace", "grace@isel.pt", "Password_123").let {
+            userService.createUser("Grace", "grace@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val user3 =
-            userService.createUser("Hank", "hank@isel.pt", "Password_123").let {
+            userService.createUser("Hank", "hank@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -138,7 +138,7 @@ class LobbyServicesTest {
             check(it is Success)
         }
         val user4 =
-            userService.createUser("Ivy", "ivy@isel.pt", "Password_123").let {
+            userService.createUser("Ivy", "ivy@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -152,7 +152,7 @@ class LobbyServicesTest {
     @Test
     fun `joinLobby returns lobby not found for missing lobby and user not found for missing user`() {
         val user =
-            userService.createUser("Jack", "jack@isel.pt", "Password_123").let {
+            userService.createUser("Jack", "jack@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -171,7 +171,7 @@ class LobbyServicesTest {
     @Test
     fun `getLobbies lists created lobbies`() {
         val owner =
-            userService.createUser("Kate", "kate@isel.pt", "Password_123").let {
+            userService.createUser("Kate", "kate@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -185,12 +185,12 @@ class LobbyServicesTest {
     @Test
     fun `deleteLobby removes lobby for owner and rejects when not owner`() {
         val owner =
-            userService.createUser("Leo", "leo@isel.pt", "Password_123").let {
+            userService.createUser("Leo", "leo@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val other =
-            userService.createUser("Mia", "mia@isel.pt", "Password_123").let {
+            userService.createUser("Mia", "mia@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -221,7 +221,7 @@ class LobbyServicesTest {
     @Test
     fun `getLobby returns lobby and not found for invalid id`() {
         val owner =
-            userService.createUser("Nina", "nina@isel.pt", "Password_123").let {
+            userService.createUser("Nina", "nina@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }

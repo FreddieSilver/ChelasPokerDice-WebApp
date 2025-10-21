@@ -1,14 +1,6 @@
 package chepd.services.user
 
-import chepd.domain.AuthenticatedUser
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.Token
-import chepd.domain.TokenEncoder
-import chepd.domain.TokenExternalInfo
-import chepd.domain.User
-import chepd.domain.UsersDomainConfig
+import chepd.domain.*
 import chepd.repository.TransactionManager
 import chepd.services.Either
 import chepd.services.failure
@@ -19,6 +11,7 @@ import java.security.SecureRandom
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDateTime
 import java.util.Base64.getUrlDecoder
 import java.util.Base64.getUrlEncoder
 
@@ -56,14 +49,25 @@ class UserServices(
         name: String,
         email: String,
         password: String,
+        invitationCode: String
     ): Either<UserError, AuthenticatedUser> {
         if (!isSafePassword(password)) {
             return failure(UserError.BadPassword)
         }
 
+
+
         val passwordValidationInfo = createPasswordValidationInfo(password)
 
         return trxManager.run {
+
+            val invitation = repoUsers.findInvitationByCode(invitationCode)
+                ?: return@run failure(UserError.InvalidInvitation)
+
+            if(LocalDateTime.now() > invitation.validUntil()){
+                return@run failure(UserError.InvitationExpired)
+            }
+
             if (repoUsers.findByEmail(email) != null) {
                 return@run failure(UserError.EmailInUse)
             }
@@ -179,5 +183,12 @@ class UserServices(
             repoUsers.removeTokenByValidationInfo(tokenValidationInfo)
             true
         }
+    }
+
+    fun createInvitation(): Invitation {
+        return trxManager.run{
+            repoUsers.createInvitation(Invitation(generateToken(), LocalDateTime.now()))
+        }
+
     }
 }

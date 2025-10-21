@@ -1,32 +1,27 @@
 package chepd.repositoryMem
 
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.PlayerStats
-import chepd.domain.Token
-import chepd.domain.TokenValidationInfo
-import chepd.domain.User
+import chepd.domain.*
 import chepd.repository.UserRepository
 import java.time.Instant
+import java.time.LocalDateTime
 
 class RepositoryUserInMem : UserRepository {
     private val users = mutableListOf<User>()
     private var nextId = 1
     private val tokens = mutableListOf<Token>()
+    private val invitations = mutableListOf(Invitation("invite", LocalDateTime.now()))
     private val playerStats = mutableListOf<PlayerStats>()
 
     override fun createUser(
         name: Name,
         email: Email,
         password: PasswordValidationInfo,
-    ): User =
-        User(
-            id = nextId++,
-            name = name,
-            email = email,
-            passwordValidationInfo = password,
-        ).also { users.add(it) }
+    ): User = User(
+                id = nextId++,
+                name = name,
+                email = email,
+                passwordValidationInfo = password,
+            ).also { users.add(it) }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }
 
@@ -82,6 +77,18 @@ class RepositoryUserInMem : UserRepository {
         this.playerStats.removeIf { it.player.id == playerStats.player.id }
         this.playerStats.add(playerStats)
         return playerStats
+    }
+
+    override fun createInvitation(invitation: Invitation): Invitation {
+        this.invitations.add(invitation)
+        return invitation
+    }
+
+    override fun findInvitationByCode(code: String): Invitation? {
+        this.invitations.find { it.code == code }?.let {
+            return it
+        }
+        return null
     }
 
     override fun findById(id: Int): User? = users.firstOrNull { it.id == id }

@@ -8,4 +8,8 @@ sealed class UserError {
     data object BadCredentials : UserError()
 
     data object UserNotFound : UserError()
+
+    data object InvalidInvitation : UserError()
+
+    data object InvitationExpired : UserError()
 }

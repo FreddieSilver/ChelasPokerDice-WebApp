@@ -28,12 +28,12 @@ class RoundServicesTest {
     @Test
     fun `startRound starts round `() {
         val owner =
-            userService.createUser("Alice", "alice@isel.pt", "Password_123").let {
+            userService.createUser("Alice", "alice@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val other =
-            userService.createUser("Bob", "bob@isel.pt", "Secret_123").let {
+            userService.createUser("Bob", "bob@isel.pt", "Secret_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }

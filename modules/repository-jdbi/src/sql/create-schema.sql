@@ -89,10 +89,7 @@ CREATE TABLE dbo.dice_roll (
 
 CREATE TABLE dbo.invitation (
     code VARCHAR(255) PRIMARY KEY,
-    created_by INT NOT NULL REFERENCES dbo.users(id),
-    created_at TIMESTAMP NOT NULL,
-    used_by INT REFERENCES dbo.users(id),
-    used_at TIMESTAMP
+    created_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE dbo.token_validation_info (

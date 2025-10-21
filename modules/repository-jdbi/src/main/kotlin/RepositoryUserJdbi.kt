@@ -1,12 +1,6 @@
 package chepd.repositoryJdbi
 
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.PlayerStats
-import chepd.domain.Token
-import chepd.domain.TokenValidationInfo
-import chepd.domain.User
+import chepd.domain.*
 import chepd.repository.UserRepository
 import chepd.repositoryJdbi.mapper.UserMapper
 import chepd.repositoryJdbi.utils.UserAndTokenModel
@@ -239,7 +233,40 @@ class RepositoryUserJdbi(
         return playerStats
     }
 
+    override fun createInvitation(invitation: Invitation): Invitation {
+        handle
+            .createUpdate(
+                """
+            INSERT INTO dbo.invitation (code, created_at)
+            VALUES (:code, :created_at)
+            """.trimIndent(),
+            )
+            .bind("code", invitation.code)
+            .bind("created_at", invitation.createdAt)
+            .execute()
+        return invitation
+    }
 
+override fun findInvitationByCode(code: String): Invitation? =
+    handle
+        .createQuery("SELECT code, created_at FROM dbo.invitation WHERE code = :code")
+        .bind("code", code)
+        .map { rs: ResultSet, _: StatementContext ->
+            val ts = rs.getTimestamp("created_at")
+            val createdAt = if (ts != null) {
+                ts.toLocalDateTime()
+            } else {
+                Instant.ofEpochSecond(rs.getLong("created_at"))
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDateTime()
+            }
+            Invitation(
+                code = rs.getString("code"),
+                createdAt = createdAt
+            )
+        }
+        .findOne()
+        .orElse(null)
 
     companion object {
         private val logger = LoggerFactory.getLogger(RepositoryUserJdbi::class.java)

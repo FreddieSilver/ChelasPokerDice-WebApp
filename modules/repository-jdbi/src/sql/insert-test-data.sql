@@ -1,5 +1,6 @@
 -- USERS
 INSERT INTO dbo.users (name, email, password_validation, balance) VALUES
+('admin','admin@admin.com', 'admin_pwd_0',9999),
 ('Alice',   'alice@example.com',   'hashed_pwd_1', 200),
 ('Bob',     'bob@example.com',     'hashed_pwd_2', 150),
 ('Charlie', 'charlie@example.com', 'hashed_pwd_3', 100),
@@ -44,8 +45,7 @@ INSERT INTO dbo.dice_roll (turn_id, roll_number, faces) VALUES
 
 -- INVITATIONS
 INSERT INTO dbo.invitation (code, created_by, created_at, used_by, used_at) VALUES
-('INV-ABC-123', 1, NOW(), 2, NOW()),
-('INV-XYZ-456', 2, NOW(), NULL, NULL);
+('invite', NOW());
 
 -- PLAYER STATS
 INSERT INTO dbo.player_stats (player_id, games_played, games_won, rounds_played, rounds_won, total_earnings) VALUES

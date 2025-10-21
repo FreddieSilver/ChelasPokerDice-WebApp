@@ -1,19 +1,13 @@
 package chepd.repository
 
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.PlayerStats
-import chepd.domain.Token
-import chepd.domain.TokenValidationInfo
-import chepd.domain.User
+import chepd.domain.*
 import java.time.Instant
 
 interface UserRepository : Repository<User> {
     fun createUser(
         name: Name,
         email: Email,
-        password: PasswordValidationInfo,
+        password: PasswordValidationInfo
     ): User
 
     fun findByEmail(email: String): User?
@@ -37,4 +31,8 @@ interface UserRepository : Repository<User> {
     fun findPlayerStats(userId: Int): PlayerStats?
 
     fun updatePlayerStats(playerStats: PlayerStats): PlayerStats
+
+    fun createInvitation(invitation: Invitation): Invitation
+
+    fun findInvitationByCode(code: String): Invitation?
 }

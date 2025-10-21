@@ -40,11 +40,11 @@ class TurnServicesTest {
     @Test
     fun `playerTurn succeeds on first roll with empty heldDice`() {
         val owner =
-            userService.createUser("Alice", "alice@isel.pt", "Password_123").let {
+            userService.createUser("Alice", "alice@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
         val other =
-            userService.createUser("Bob", "bob@isel.pt", "Secret_123").let {
+            userService.createUser("Bob", "bob@isel.pt", "Secret_123", "invite").let {
                 check(it is Success); it.value.user
             }
 
@@ -78,11 +78,11 @@ class TurnServicesTest {
     @Test
     fun `playerTurn rejects when heldDice not empty on first roll`() {
         val owner =
-            userService.createUser("Carol", "carol@isel.pt", "Password_123").let {
+            userService.createUser("Carol", "carol@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
         val other =
-            userService.createUser("Dave", "dave@isel.pt", "Password_123").let {
+            userService.createUser("Dave", "dave@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
 
@@ -122,11 +122,11 @@ class TurnServicesTest {
     @Test
     fun `playerTurn rejects when caller is not the turn owner`() {
         val owner =
-            userService.createUser("Eve", "eve@isel.pt", "Password_123").let {
+            userService.createUser("Eve", "eve@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
         val other =
-            userService.createUser("Frank", "frank@isel.pt", "Password_123").let {
+            userService.createUser("Frank", "frank@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
 
@@ -161,11 +161,11 @@ class TurnServicesTest {
     @Test
     fun `playerTurn advances to next player's turn after third roll`() {
         val owner =
-            userService.createUser("Gina", "gina@isel.pt", "Password_123").let {
+            userService.createUser("Gina", "gina@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
         val other =
-            userService.createUser("Hank", "hank@isel.pt", "Password_123").let {
+            userService.createUser("Hank", "hank@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
 
@@ -216,11 +216,11 @@ class TurnServicesTest {
     @Test
     fun `playerTurn returns TurnNotFound for invalid turn number`() {
         val owner =
-            userService.createUser("Ivy", "ivy@isel.pt", "Password_123").let {
+            userService.createUser("Ivy", "ivy@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
         val other =
-            userService.createUser("Jack", "jack@isel.pt", "Password_123").let {
+            userService.createUser("Jack", "jack@isel.pt", "Password_123", "invite").let {
                 check(it is Success); it.value.user
             }
 

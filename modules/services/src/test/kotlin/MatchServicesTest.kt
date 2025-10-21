@@ -25,12 +25,12 @@ class MatchServicesTest {
     @Test
     fun `startMatch starts match when lobby is full`() {
         val owner =
-            userService.createUser("Alice", "alice@isel.pt", "Password_123").let {
+            userService.createUser("Alice", "alice@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val other =
-            userService.createUser("Bob", "bob@isel.pt", "Secret_123").let {
+            userService.createUser("Bob", "bob@isel.pt", "Secret_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -58,7 +58,7 @@ class MatchServicesTest {
     @Test
     fun `startMatch fails when not enough players and not timed`() {
         val owner =
-            userService.createUser("Carol", "carol@isel.pt", "Password_123").let {
+            userService.createUser("Carol", "carol@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
@@ -84,12 +84,12 @@ class MatchServicesTest {
     @Test
     fun `endMatch returns unauthorized when match not finished`() {
         val owner =
-            userService.createUser("Dave", "dave@isel.pt", "Password_123").let {
+            userService.createUser("Dave", "dave@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
         val other =
-            userService.createUser("Eve", "eve@isel.pt", "Password_123").let {
+            userService.createUser("Eve", "eve@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value.user
             }
