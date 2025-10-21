@@ -28,7 +28,7 @@ class UserController(
     ): ResponseEntity<*> {
         val result: Either<UserError, AuthenticatedUser> =
             userService
-                .createUser(userInput.name, userInput.email, userInput.password)
+                .createUser(userInput.name, userInput.email, userInput.password,userInput.invitationCode)
 
         return when (result) {
             is Success ->
@@ -59,6 +59,14 @@ class UserController(
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body("There's no user with the given e-mail or password")
+                    UserError.InvalidInvitation ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("The invitation code is invalid" )
+                    UserError.InvitationExpired ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("The invitation code has expired" )
                 }
         }
     }
