@@ -2,14 +2,17 @@ package chepd.host
 
 import chepd.domain.Sha256TokenEncoder
 import chepd.domain.UsersDomainConfig
+import chepd.repository.TransactionManager
 import chepd.repositoryJdbi.TransactionManagerJdbi
 import chepd.repositoryJdbi.utils.Environment
 import chepd.repositoryJdbi.utils.configureWithAppRequirements
+import chepd.repositoryMem.TransactionManagerInMem
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import java.time.Clock
 import java.time.Duration
@@ -26,7 +29,12 @@ class ChepdApplication {
             ).configureWithAppRequirements()
 
     @Bean
+    @Profile("jdbi")
     fun trxManagerJdbi(jdbi: Jdbi): TransactionManagerJdbi = TransactionManagerJdbi(jdbi)
+
+    @Bean
+    @Profile("mem")
+    fun trxManagerInMem(): TransactionManager = TransactionManagerInMem()
 
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
@@ -36,6 +44,8 @@ class ChepdApplication {
 
     @Bean
     fun clock(): Clock = Clock.systemUTC()
+
+
 
     @Bean
     fun usersDomainConfig() =
