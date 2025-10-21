@@ -26,7 +26,7 @@ class RepositoryTurnJdbiTest {
 
     @BeforeEach
     fun setup() {
-        RepositoryUserJdbiTest.trxManager.run {
+        trxManager.run {
             repoUsers.clear()
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
@@ -34,11 +34,58 @@ class RepositoryTurnJdbiTest {
             val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco,2,3, 60, Instant.now())
             val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())
             repoMatches.addRoundPlayer(match.id,ana)
-
+            repoRounds.createRound(match, 1,1,120, listOf())
         }
     }
 
+    @Test
+    fun `createTurn inserts a new turn and returns it`() {
+        trxManager.run {
+            val match = repoMatches.findAll().first()
+            val round = repoRounds.findAllByMatch(match.id).first()
+            val marco = repoUsers.findByEmail("marco@gmail.com")!!
+            val createdTurn = repoTurns.createTurn(round, marco, 1)
+            val foundTurn = repoTurns.findByRound(round,1)!!
+            assertEquals(createdTurn, foundTurn)
+            }
+    }
 
+    @Test
+    fun `findByRound returns null for non-existent turn`() {
+        trxManager.run {
+            val match = repoMatches.findAll().first()
+            val round = repoRounds.findAllByMatch(match.id).first()
+            val turn = repoTurns.findByRound(round, 9999) // Assuming turn number 9999 does not exist
+            assertEquals(null, turn)
+        }
+    }
 
+    @Test
+    fun `findAllByRound returns all turns for a round`() {
+        trxManager.run {
+            val match = repoMatches.findAll().first()
+            val round = repoRounds.findAllByMatch(match.id).first()
+            val marco = repoUsers.findByEmail("marco@gmail.com")!!
+            val ana = repoUsers.findByEmail("ana@isel.pt")!!
+            repoTurns.createTurn(round, marco, 1)
+            repoTurns.createTurn(round, ana, 2)
+            val turns = repoTurns.findAllByRound(round)!!
+            assertEquals(2, turns.size)
+        }
+    }
+
+    @Test
+    fun `updateTurn modifies an existing turn`() {
+        trxManager.run {
+            val match = repoMatches.findAll().first()
+            val round = repoRounds.findAllByMatch(match.id).first()
+            val marco = repoUsers.findByEmail("marco@gmail.com")!!
+            val turn = repoTurns.createTurn(round, marco, 1)
+            val updatedTurn = turn.copy(turnNumber = 2)
+            repoTurns.updateTurn(updatedTurn)
+            val foundTurn = repoTurns.findByRound(round, 2)!!
+            assertEquals(updatedTurn, foundTurn)
+        }
+    }
 
 }

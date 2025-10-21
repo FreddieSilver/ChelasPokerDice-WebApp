@@ -4,6 +4,7 @@ import chepd.domain.DiceFace
 import chepd.domain.DiceRoll
 import chepd.domain.Turn
 import chepd.repository.DiceRollRepository
+import chepd.repositoryJdbi.mapper.DiceRollMapper
 import org.jdbi.v3.core.Handle
 
 class RepositoryDiceRollJdbi(
@@ -39,13 +40,13 @@ class RepositoryDiceRollJdbi(
         handle.createUpdate(
             """
             UPDATE dbo.dice_roll
-            SET faces = :faces
-            WHERE turn_id = :turnId AND roll_number = :rollNumber
+            SET faces = :faces, roll_number = :newRollNumber
+            WHERE turn_id = :turnId
             """.trimIndent(),
         )
             .bind("faces", faces.joinToString(",") { it.name })
             .bind("turnId", turn.turnNumber)
-            .bind("rollNumber", rollNumber)
+            .bind("newRollNumber", rollNumber)
             .execute()
         return DiceRoll(
             turn = turn,
@@ -58,20 +59,19 @@ class RepositoryDiceRollJdbi(
         val result =
             handle.createQuery(
                 """
-                SELECT * FROM dbo.dice_roll
+                SELECT
+                    dr.roll_number,
+                    dr.faces,
+                    t.round_id,
+                    t.player_id,
+                    t.turn_number
+                FROM dbo.dice_roll dr
+                JOIN dbo.turn t ON dr.turn_id = t.id
                 WHERE turn_id = :turnId
                 """.trimIndent(),
             )
                 .bind("turnId", turn.turnNumber)
-                .map { rs, _ ->
-                    val facesString = rs.getString("faces")
-                    val faces = facesString.split(",").map { DiceFace.valueOf(it) }
-                    DiceRoll(
-                        turn = turn,
-                        rollNumber = rs.getInt("roll_number"),
-                        faces = faces,
-                    )
-                }
+                .map (DiceRollMapper(handle))
                 .firstOrNull()
         return result
     }

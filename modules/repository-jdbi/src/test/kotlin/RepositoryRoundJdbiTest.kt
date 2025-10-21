@@ -26,7 +26,7 @@ class RepositoryRoundJdbiTest {
 
     @BeforeEach
     fun setup() {
-        RepositoryUserJdbiTest.trxManager.run {
+        trxManager.run {
             repoUsers.clear()
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
