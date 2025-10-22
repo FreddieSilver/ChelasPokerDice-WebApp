@@ -1,12 +1,12 @@
 package pt.isel.chepd.services.lobby
 
-import chepd.domain.pt.isel.chepd.domain.Description
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Name
 import pt.isel.chepd.repository.TransactionManager
-import chepd.services.pt.isel.chepd.services.Either
-import chepd.services.pt.isel.chepd.services.failure
-import chepd.services.pt.isel.chepd.services.success
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.failure
+import pt.isel.chepd.services.success
 import jakarta.inject.Named
 import java.time.Clock
 

@@ -1,12 +1,13 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.Description
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Name
-import chepd.domain.pt.isel.chepd.domain.User
+
 import pt.isel.chepd.repository.LobbyRepository
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.LobbyMapper
+import pt.isel.chepd.jdbi.mapper.LobbyMapper
 import org.jdbi.v3.core.Handle
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.User
 import java.time.Instant
 
 class RepositoryLobbyJdbi(

@@ -1,9 +1,9 @@
 package pt.isel.chepd.http
 
-import chepd.http.model.LobbyDeletion
-import chepd.http.model.LobbyInput
-import chepd.services.pt.isel.chepd.services.Failure
-import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.http.model.LobbyDeletion
+
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
 import org.springframework.http.HttpStatus
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.http.model.LobbyInput
 
 @RestController
 class LobbyController(

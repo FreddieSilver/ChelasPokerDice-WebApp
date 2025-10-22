@@ -1,4 +1,4 @@
-package chepd.http.model
+package pt.isel.chepd.http.model
 
 data class UserHomeOutputModel(
     val id: Int,

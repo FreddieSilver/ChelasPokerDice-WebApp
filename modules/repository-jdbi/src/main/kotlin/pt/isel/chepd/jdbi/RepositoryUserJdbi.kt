@@ -1,9 +1,9 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.UserRepository
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.UserMapper
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.UserAndTokenModel
+import pt.isel.chepd.jdbi.mapper.UserMapper
+import pt.isel.chepd.jdbi.utils.UserAndTokenModel
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 

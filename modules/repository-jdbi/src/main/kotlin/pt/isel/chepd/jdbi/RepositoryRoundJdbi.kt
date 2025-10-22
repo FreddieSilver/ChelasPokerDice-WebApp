@@ -1,11 +1,12 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.User
+
 import pt.isel.chepd.repository.RoundRepository
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.RoundMapper
+import pt.isel.chepd.jdbi.mapper.RoundMapper
 import org.jdbi.v3.core.Handle
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.User
 
 class RepositoryRoundJdbi(
     private val handle: Handle,

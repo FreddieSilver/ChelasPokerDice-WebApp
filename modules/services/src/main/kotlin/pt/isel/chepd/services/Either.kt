@@ -1,4 +1,4 @@
-package chepd.services.pt.isel.chepd.services
+package pt.isel.chepd.services
 
 /**
  * Represents a value of one of two possible types (a disjoint union).

@@ -1,9 +1,9 @@
 package chepd.repositoryJdbi
 
 
-import chepd.domain.pt.isel.chepd.domain.*
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.TransactionManagerJdbi
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.jdbi.TransactionManagerJdbi
+import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.BeforeEach

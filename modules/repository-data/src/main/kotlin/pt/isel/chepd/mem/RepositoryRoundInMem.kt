@@ -1,8 +1,9 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package pt.isel.chepd.mem
 
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.User
+
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.RoundRepository
 
 class RepositoryRoundInMem : RoundRepository {

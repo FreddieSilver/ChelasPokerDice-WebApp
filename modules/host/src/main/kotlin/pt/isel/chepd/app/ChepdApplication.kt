@@ -1,12 +1,11 @@
-package chepd.host.pt.isel.chepd.app
+package pt.isel.chepd.app
 
-import chepd.domain.pt.isel.chepd.domain.Sha256TokenEncoder
-import chepd.domain.pt.isel.chepd.domain.UsersDomainConfig
+
 import pt.isel.chepd.repository.TransactionManager
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.TransactionManagerJdbi
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.TransactionManagerJdbi
+import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
-import chepd.repositoryMem.pt.isel.chepd.mem.TransactionManagerInMem
+import pt.isel.chepd.mem.TransactionManagerInMem
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -14,10 +13,12 @@ import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import pt.isel.chepd.domain.Sha256TokenEncoder
+import pt.isel.chepd.domain.UsersDomainConfig
 import java.time.Clock
 import java.time.Duration
 
-@SpringBootApplication(scanBasePackages = ["middleware"])
+@SpringBootApplication(scanBasePackages = ["pt.isel.chepd"])
 class ChepdApplication {
     @Bean
     fun jdbi() =

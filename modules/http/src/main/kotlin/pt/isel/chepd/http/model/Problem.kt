@@ -1,4 +1,4 @@
-package chepd.http.model
+package pt.isel.chepd.http.model
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity

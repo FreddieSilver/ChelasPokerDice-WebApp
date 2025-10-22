@@ -1,11 +1,12 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
-import chepd.domain.pt.isel.chepd.domain.DiceRoll
-import chepd.domain.pt.isel.chepd.domain.Turn
+
 import pt.isel.chepd.repository.DiceRollRepository
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.DiceRollMapper
+import pt.isel.chepd.jdbi.mapper.DiceRollMapper
 import org.jdbi.v3.core.Handle
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceRoll
+import pt.isel.chepd.domain.Turn
 
 class RepositoryDiceRollJdbi(
     private val handle: Handle,

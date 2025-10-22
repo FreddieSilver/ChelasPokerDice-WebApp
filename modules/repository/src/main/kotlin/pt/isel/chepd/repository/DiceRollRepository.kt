@@ -1,8 +1,9 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
-import chepd.domain.pt.isel.chepd.domain.DiceRoll
-import chepd.domain.pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceRoll
+import pt.isel.chepd.domain.Turn
+
 
 interface DiceRollRepository {
     fun createDiceRoll(

@@ -1,14 +1,13 @@
 package chepd.http
 
-import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
-import chepd.domain.pt.isel.chepd.domain.Email
-import chepd.domain.pt.isel.chepd.domain.Name
-import chepd.domain.pt.isel.chepd.domain.PasswordValidationInfo
-import chepd.domain.pt.isel.chepd.domain.User
-import chepd.http.model.LobbyInput
-import chepd.http.model.UserInput
-import chepd.http.pt.isel.chepd.http.RoundController
-import chepd.http.pt.isel.chepd.http.UserController
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.User
+
+import pt.isel.chepd.http.RoundController
+import pt.isel.chepd.http.UserController
 import pt.isel.chepd.repository.TransactionManager
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -19,6 +18,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
+import pt.isel.chepd.http.model.LobbyInput
+import pt.isel.chepd.http.model.UserInput
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

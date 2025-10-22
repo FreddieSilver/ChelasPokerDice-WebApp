@@ -1,8 +1,9 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package pt.isel.chepd.mem
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
-import chepd.domain.pt.isel.chepd.domain.DiceRoll
-import chepd.domain.pt.isel.chepd.domain.Turn
+
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceRoll
+import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.repository.DiceRollRepository
 
 class RepositoryDiceRollInMem : DiceRollRepository {

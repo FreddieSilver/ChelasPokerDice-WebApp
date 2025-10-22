@@ -1,11 +1,13 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Status
+
 import org.jdbi.v3.core.Handle
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.jdbi.mapper.MatchMapper
 import pt.isel.chepd.repository.MatchRepository
-import pt.isel.mapper.MatchMapper
+
 import java.time.LocalDateTime
 
 class RepositoryMatchJdbi(

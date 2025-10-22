@@ -1,12 +1,13 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper
+package pt.isel.chepd.jdbi.mapper
 
-import chepd.domain.pt.isel.chepd.domain.Description
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Name
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.RepositoryUserJdbi
+
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.jdbi.RepositoryUserJdbi
 import java.sql.ResultSet
 import java.sql.SQLException
 import kotlin.jvm.Throws

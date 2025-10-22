@@ -1,9 +1,9 @@
-package chepd.http.pt.isel.chepd.http
+package pt.isel.chepd.http
 
-import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
-import chepd.http.model.PlayerTurn
-import chepd.services.pt.isel.chepd.services.Failure
-import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.http.model.PlayerTurn
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.turn.TurnError
 import pt.isel.chepd.services.turn.TurnServices
 import org.springframework.http.HttpStatus

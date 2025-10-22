@@ -1,8 +1,9 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package pt.isel.chepd.mem
 
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.Turn
-import chepd.domain.pt.isel.chepd.domain.User
+
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.TurnRepository
 
 class RepositoryTurnInMem() : TurnRepository {

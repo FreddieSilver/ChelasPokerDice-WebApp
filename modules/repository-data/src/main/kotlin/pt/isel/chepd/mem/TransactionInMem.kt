@@ -1,5 +1,4 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
-
+package pt.isel.chepd.mem
 import pt.isel.chepd.repository.DiceRollRepository
 import pt.isel.chepd.repository.LobbyRepository
 import pt.isel.chepd.repository.MatchRepository

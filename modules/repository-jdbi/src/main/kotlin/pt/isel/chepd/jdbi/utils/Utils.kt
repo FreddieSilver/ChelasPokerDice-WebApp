@@ -10,6 +10,7 @@ import org.jdbi.v3.core.kotlin.KotlinPlugin
 import org.jdbi.v3.postgres.PostgresPlugin
 import org.jdbi.v3.core.mapper.reflect.ConstructorMapper
 import pt.isel.chepd.jdbi.mapper.EmailMapper
+import pt.isel.chepd.jdbi.mapper.NameMapper
 import pt.isel.chepd.jdbi.mapper.PasswordValidationInfoMapper
 import pt.isel.chepd.jdbi.mapper.TokenValidationInfoMapper
 

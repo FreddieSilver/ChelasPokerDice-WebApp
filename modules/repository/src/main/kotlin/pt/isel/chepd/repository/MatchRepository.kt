@@ -1,8 +1,9 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Status
+
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Status
 import java.time.LocalDateTime
 
 interface MatchRepository {

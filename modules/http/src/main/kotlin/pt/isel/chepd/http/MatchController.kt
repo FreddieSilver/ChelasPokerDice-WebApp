@@ -1,7 +1,7 @@
 package pt.isel.chepd.http
 
-import chepd.services.pt.isel.chepd.services.Failure
-import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.match.MatchError
 import pt.isel.chepd.services.match.MatchServices
 import org.springframework.http.HttpStatus

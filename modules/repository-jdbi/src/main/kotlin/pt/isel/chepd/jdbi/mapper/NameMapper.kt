@@ -1,6 +1,6 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper
+package pt.isel.chepd.jdbi.mapper
 
-import chepd.domain.pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.Name
 import org.jdbi.v3.core.mapper.ColumnMapper
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet

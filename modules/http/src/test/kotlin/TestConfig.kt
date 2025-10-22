@@ -1,8 +1,8 @@
 package chepd.http
 
-import chepd.domain.pt.isel.chepd.domain.Sha256TokenEncoder
-import chepd.domain.pt.isel.chepd.domain.UsersDomainConfig
-import chepd.repositoryMem.pt.isel.chepd.mem.TransactionManagerInMem
+import pt.isel.chepd.domain.Sha256TokenEncoder
+import pt.isel.chepd.domain.UsersDomainConfig
+import pt.isel.chepd.mem.TransactionManagerInMem
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.context.annotation.Configuration

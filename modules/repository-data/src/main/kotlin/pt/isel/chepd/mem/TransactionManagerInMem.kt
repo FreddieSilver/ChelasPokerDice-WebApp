@@ -1,4 +1,4 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package pt.isel.chepd.mem
 
 import pt.isel.chepd.repository.Transaction
 import pt.isel.chepd.repository.TransactionManager

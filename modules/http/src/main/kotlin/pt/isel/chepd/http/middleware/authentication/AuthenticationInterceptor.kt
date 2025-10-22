@@ -1,6 +1,6 @@
 package pt.isel.chepd.http.middleware.authentication
 
-import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.AuthenticatedUser
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import pt.isel.chepd.http.middleware.resolvers.AuthenticatedUserArgumentResolver

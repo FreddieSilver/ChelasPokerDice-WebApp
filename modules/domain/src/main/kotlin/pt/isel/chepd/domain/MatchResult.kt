@@ -1,4 +1,4 @@
-package chepd.domain.pt.isel.chepd.domain
+package pt.isel.chepd.domain
 
 import java.util.*
 

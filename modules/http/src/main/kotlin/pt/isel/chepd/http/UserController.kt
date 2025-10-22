@@ -1,13 +1,13 @@
-package chepd.http.pt.isel.chepd.http
+package pt.isel.chepd.http
 
-import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
-import chepd.http.model.UserCreateTokenInputModel
-import chepd.http.model.UserCreateTokenOutputModel
-import chepd.http.model.UserHomeOutputModel
-import chepd.http.model.UserInput
-import chepd.services.pt.isel.chepd.services.Either
-import chepd.services.pt.isel.chepd.services.Failure
-import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.domain.AuthenticatedUser
+
+import pt.isel.chepd.http.model.UserCreateTokenOutputModel
+import pt.isel.chepd.http.model.UserHomeOutputModel
+
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.user.TokenError
 import pt.isel.chepd.services.user.UserError
 import pt.isel.chepd.services.user.UserServices
@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.http.model.UserCreateTokenInputModel
+import pt.isel.chepd.http.model.UserInput
 
 @RestController
 class UserController(

@@ -1,11 +1,13 @@
-package pt.isel.mapper
+package pt.isel.chepd.jdbi.mapper
 
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Status
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.RepositoryLobbyJdbi
+
+
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.jdbi.RepositoryLobbyJdbi
 import java.sql.ResultSet
 import java.sql.SQLException
 

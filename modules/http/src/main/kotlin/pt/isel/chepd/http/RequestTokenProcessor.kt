@@ -1,6 +1,6 @@
 package pt.isel.chepd.http
 
-import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.user.UserServices
 import org.springframework.stereotype.Component
 

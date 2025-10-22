@@ -1,6 +1,6 @@
-package chepd.http.model
+package pt.isel.chepd.http.model
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceFace
 
 data class PlayerTurn(
     val faces: List<DiceFace>,

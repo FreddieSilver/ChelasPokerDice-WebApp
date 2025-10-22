@@ -1,4 +1,4 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
 import pt.isel.chepd.repository.Transaction
 import pt.isel.chepd.repository.TransactionManager

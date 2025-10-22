@@ -1,4 +1,4 @@
-package chepd.domain.pt.isel.chepd.domain
+package pt.isel.chepd.domain
 
 data class Description(
     val description: String,

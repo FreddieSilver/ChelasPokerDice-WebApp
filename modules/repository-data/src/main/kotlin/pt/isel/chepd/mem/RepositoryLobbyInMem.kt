@@ -1,9 +1,10 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package pt.isel.chepd.mem
 
-import chepd.domain.pt.isel.chepd.domain.Description
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Name
-import chepd.domain.pt.isel.chepd.domain.User
+
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.LobbyRepository
 import java.time.Instant
 

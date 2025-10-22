@@ -1,13 +1,13 @@
 package pt.isel.chepd.services.match
 
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.Status
-import chepd.domain.pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.TransactionManager
-import chepd.services.pt.isel.chepd.services.Either
-import chepd.services.pt.isel.chepd.services.failure
-import chepd.services.pt.isel.chepd.services.success
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.failure
+import pt.isel.chepd.services.success
 import jakarta.inject.Named
 import java.time.Duration
 import java.time.Instant

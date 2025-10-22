@@ -1,11 +1,11 @@
 package chepd.services
 
-import chepd.domain.pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.Status
 import pt.isel.chepd.services.match.MatchError
 import pt.isel.chepd.services.match.MatchServices
-import chepd.services.pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.lobby.LobbyServices
-import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

@@ -1,9 +1,10 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.Description
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Name
-import chepd.domain.pt.isel.chepd.domain.User
+
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.User
 import java.time.Instant
 
 interface LobbyRepository : Repository<Lobby> {

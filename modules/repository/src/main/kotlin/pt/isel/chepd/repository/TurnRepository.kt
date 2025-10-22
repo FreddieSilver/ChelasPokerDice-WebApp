@@ -1,8 +1,9 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.Turn
-import chepd.domain.pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.User
+
 
 interface TurnRepository {
     fun createTurn(

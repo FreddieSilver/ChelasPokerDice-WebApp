@@ -1,10 +1,10 @@
-package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+package pt.isel.chepd.jdbi
 
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.Turn
-import chepd.domain.pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.TurnRepository
-import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.TurnMapper
+import pt.isel.chepd.jdbi.mapper.TurnMapper
 import org.jdbi.v3.core.Handle
 
 class RepositoryTurnJdbi(

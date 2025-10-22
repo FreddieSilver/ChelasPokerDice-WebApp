@@ -1,6 +1,7 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.*
+
+import pt.isel.chepd.domain.*
 import java.time.Instant
 
 interface UserRepository : Repository<User> {

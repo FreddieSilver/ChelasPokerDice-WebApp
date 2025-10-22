@@ -1,12 +1,12 @@
 package chepd.services
 
 import pt.isel.chepd.services.match.MatchServices
-import chepd.services.pt.isel.chepd.services.*
+import pt.isel.chepd.services.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.chepd.services.lobby.LobbyServices
-import pt.isel.chepd.services.match.RoundServices
+import pt.isel.chepd.services.round.RoundServices
 import pt.isel.chepd.services.round.RoundError
 import pt.isel.chepd.services.user.UserServices
 import kotlin.test.*

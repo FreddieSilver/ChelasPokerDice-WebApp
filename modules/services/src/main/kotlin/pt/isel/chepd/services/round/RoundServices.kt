@@ -1,17 +1,16 @@
-package pt.isel.chepd.services.match
+package pt.isel.chepd.services.round
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
-import chepd.domain.pt.isel.chepd.domain.PlayerHand
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.Status
-import chepd.domain.pt.isel.chepd.domain.Turn
-import chepd.domain.pt.isel.chepd.domain.User
-import chepd.services.pt.isel.chepd.services.Either
-import chepd.services.pt.isel.chepd.services.failure
-import chepd.services.pt.isel.chepd.services.success
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.PlayerHand
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.User
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.failure
+import pt.isel.chepd.services.success
 import jakarta.inject.Named
 import pt.isel.chepd.repository.TransactionManager
-import pt.isel.chepd.services.round.RoundError
 import kotlin.collections.emptyList
 
 @Named

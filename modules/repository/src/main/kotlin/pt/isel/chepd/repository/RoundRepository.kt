@@ -1,8 +1,10 @@
 package pt.isel.chepd.repository
 
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Round
-import chepd.domain.pt.isel.chepd.domain.User
+
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.User
+
 
 interface RoundRepository {
     fun createRound(

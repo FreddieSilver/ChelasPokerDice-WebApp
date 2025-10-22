@@ -1,6 +1,6 @@
 package chepd.services
 
-import chepd.services.pt.isel.chepd.services.*
+import pt.isel.chepd.services.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
