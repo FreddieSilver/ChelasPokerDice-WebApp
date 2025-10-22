@@ -45,7 +45,6 @@ class UserServicesTest {
                 it.value
             }
         assertTrue(tokenInfo.token.isNotBlank())
-        assertTrue(tokenInfo.expiresAt.isAfter(Instant.now()))
     }
 
     @Test

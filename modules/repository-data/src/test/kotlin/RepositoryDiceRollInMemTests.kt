@@ -8,6 +8,7 @@ import chepd.domain.pt.isel.chepd.domain.PasswordValidationInfo
 import chepd.domain.pt.isel.chepd.domain.Status
 import chepd.domain.pt.isel.chepd.domain.User
 import chepd.repositoryMem.pt.isel.chepd.mem.*
+import pt.isel.chepd.mem.RepositoryMatchInMem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

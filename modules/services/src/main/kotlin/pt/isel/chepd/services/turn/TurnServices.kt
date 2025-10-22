@@ -1,13 +1,14 @@
-package chepd.services.turn
+package pt.isel.chepd.services.turn
 
-import chepd.domain.DiceFace
-import chepd.domain.Status
-import chepd.domain.Turn
-import chepd.repository.TransactionManager
-import chepd.services.Either
-import chepd.services.failure
-import chepd.services.success
+
+import chepd.domain.pt.isel.chepd.domain.DiceFace
+import chepd.domain.pt.isel.chepd.domain.Status
+import chepd.domain.pt.isel.chepd.domain.Turn
+import chepd.services.pt.isel.chepd.services.Either
+import chepd.services.pt.isel.chepd.services.failure
+import chepd.services.pt.isel.chepd.services.success
 import jakarta.inject.Named
+import pt.isel.chepd.repository.TransactionManager
 
 @Named
 class TurnServices(

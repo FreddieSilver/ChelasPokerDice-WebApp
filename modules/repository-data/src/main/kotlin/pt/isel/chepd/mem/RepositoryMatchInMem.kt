@@ -1,8 +1,9 @@
-package chepd.repositoryMem
+package chepd.repositoryMem.pt.isel.chepd.mem
 
-import chepd.domain.Lobby
-import chepd.domain.Match
-import chepd.domain.Status
+
+import chepd.domain.pt.isel.chepd.domain.Lobby
+import chepd.domain.pt.isel.chepd.domain.Match
+import chepd.domain.pt.isel.chepd.domain.Status
 import chepd.repository.MatchRepository
 import java.time.LocalDateTime
 

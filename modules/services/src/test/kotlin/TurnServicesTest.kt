@@ -7,11 +7,11 @@ import pt.isel.chepd.services.match.MatchServices
 import chepd.services.pt.isel.chepd.services.Either
 import pt.isel.chepd.services.lobby.LobbyServices
 import chepd.services.pt.isel.chepd.services.Success
-import pt.isel.chepd.services.round.RoundServices
 import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.services.match.RoundServices
 import kotlin.test.*
 
 @SpringJUnitConfig(
