@@ -56,10 +56,10 @@ tasks.register<Copy>("extractUberJar") {
     into("build/dependency")
 }
 
-val dockerImageTagJvm = "tic-tac-toe-jvm"
-val dockerImageTagNginx = "tic-tac-toe-nginx"
-val dockerImageTagPostgresTest = "tic-tac-toe-postgres-test"
-val dockerImageTagUbuntu = "tic-tac-toe-ubuntu"
+val dockerImageTagJvm = "chepd-jvm"
+val dockerImageTagNginx = "chepd-nginx"
+val dockerImageTagPostgresTest = "chepd-test"
+val dockerImageTagUbuntu = "chepd-ubuntu"
 
 tasks.register<Exec>("buildImageJvm") {
     dependsOn("extractUberJar")

@@ -4,8 +4,8 @@ POST http://localhost:8080/api/users/login
 Content-Type: application/json
 
 {
-  "email": "admin@admin.com",
-  "password": "admin"
+  "email": "fredws2005@hotmail.com",
+  "password": "qwertY_12"
 }
 
 
