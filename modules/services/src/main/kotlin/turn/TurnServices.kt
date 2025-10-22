@@ -3,10 +3,7 @@ package chepd.services.turn
 import chepd.domain.DiceFace
 import chepd.domain.Status
 import chepd.domain.Turn
-import chepd.repository.DiceRollRepository
-import chepd.repository.RoundRepository
 import chepd.repository.TransactionManager
-import chepd.repository.TurnRepository
 import chepd.services.Either
 import chepd.services.failure
 import chepd.services.success
@@ -26,6 +23,10 @@ class TurnServices(
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.RoundNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
+
+            println(turn.player.id)
+            println(matchPlayerId)
+            println(round.match.status)
 
             turn.player.id == matchPlayerId || return@run failure(TurnError.UnauthorizedAction)
             round.currentTurn == turnNumber || return@run failure(TurnError.UnauthorizedAction)

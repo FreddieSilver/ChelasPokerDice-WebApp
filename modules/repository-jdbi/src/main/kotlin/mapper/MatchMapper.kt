@@ -2,16 +2,12 @@ package chepd.repositoryJdbi.mapper
 
 import chepd.domain.Match
 import chepd.domain.Status
-import chepd.domain.User
 import chepd.repositoryJdbi.RepositoryLobbyJdbi
-import chepd.repositoryJdbi.RepositoryUserJdbi
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
 import java.sql.SQLException
-
-import kotlin.jvm.Throws
 
 class MatchMapper(
     private val handle: Handle
@@ -26,25 +22,12 @@ class MatchMapper(
         val currRound = rs.getInt("current_round")
         val status = rs.getString("status")
 
-
-        val roundPlayers: List<User> = handle.createQuery(
-            "SELECT player_id FROM dbo.match_players WHERE match_id = :matchId"
-        )
-            .bind("matchId", matchId)
-            .mapTo(Int::class.java)
-            .list()
-            .map { playerId -> RepositoryUserJdbi(handle).findById(playerId)
-                ?: throw SQLException("User with id $playerId not found for Match with id $matchId")
-            }
-
-
         return Match(
             id = matchId,
             lobby = lobby,
             status = Status.valueOf(status.uppercase()),
             currentRound = currRound,
-            createdAt = createdAt,
-            roundPlayers = roundPlayers
+            createdAt = createdAt
         )
     }
 

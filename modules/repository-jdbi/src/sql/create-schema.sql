@@ -53,24 +53,24 @@ CREATE TABLE dbo.match
     created_at          TIMESTAMP NOT NULL
 );
 
-CREATE TABLE dbo.match_players
-(
-    match_id INT NOT NULL REFERENCES dbo.match(id) ON DELETE CASCADE,
-    player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
-    PRIMARY KEY (match_id, player_id)
-);
-
 CREATE TABLE dbo.round (
     id SERIAL PRIMARY KEY,
     match_id INT NOT NULL REFERENCES dbo.match(id),
     round_number INT NOT NULL,
-    total_Ante INT NOT NULL
+    total_ante INT NOT NULL,
+    current_turn INT NOT NULL
+);
+
+CREATE TABLE dbo.round_players
+(
+    round_id INT NOT NULL REFERENCES dbo.round(id) ON DELETE CASCADE,
+    player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+    PRIMARY KEY (round_id, player_id)
 );
 
 CREATE TABLE dbo.winner(
     round_id INT NOT NULL REFERENCES dbo.round(id) ,
     player_id INT NOT NULL REFERENCES dbo.users(id),
-    amount_won INT NOT NULL,
     PRIMARY KEY (round_id, player_id)
 );
 

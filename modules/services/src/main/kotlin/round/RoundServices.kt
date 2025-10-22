@@ -23,29 +23,31 @@ class RoundServices(
         lobbyOwnerId: Int,
     ): Either<RoundError, Round> {
         return trxManager.run {
-            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
+            var round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             var match = round.match
 
             var totalAnte = round.totalAnte
             for (player in match.lobby.players) {
                 if (player.balance >= MINIMUM_ANTE_AMOUNT) {
-                    repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
+                    val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
                     totalAnte += MINIMUM_ANTE_AMOUNT
-                    match = repoMatches.addRoundPlayer(matchId = match.id, user = player) ?: return@run failure(RoundError.UnauthorizedAction)
+                    round = repoRounds.updateRound(round.copy(roundPlayers = round.roundPlayers + updatedPlayer))
                 }
             }
-            val roundWithAnte =repoRounds.updateRound(round.copy(totalAnte = totalAnte))
+            round =repoRounds.updateRound(round.copy(totalAnte = totalAnte))
+            match = round.match
 
-            match.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
+            round.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
             match.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
             match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
 
-            val randomizedPlayers = match.roundPlayers.shuffled()
+            val randomizedPlayers = round.roundPlayers.shuffled()
             randomizedPlayers.forEachIndexed { index: Int, player: User ->
-                val turn = repoTurns.createTurn(round = roundWithAnte, player = player, turnNumber = index + 1)
+                val turn = repoTurns.createTurn(round = round, player = player, turnNumber = index + 1)
                 repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = List(5) { DiceFace.NONE })
             }
-            repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
+            match = repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
+            repoRounds.updateRound(round.copy(match = match))
             val updatedRound = repoRounds.findByMatch(matchId, roundNumber)
                 ?.copy(match = match)
             success(updatedRound ?: return@run failure(RoundError.RoundNotFound))
@@ -75,15 +77,12 @@ class RoundServices(
 
             if (winners.isEmpty()) return@run failure(RoundError.NoValidRolls)
 
-
-            // split pot equally (integer division); remainder stays in pot or could be assigned to first winner
             val pot = round.totalAnte
             val share = pot / winners.size
 
-            // persist winners on the round
             repoRounds.updateRound(round.copy(winner = winners))
 
-            match.roundPlayers.forEach { user: User -> // move rounds played to roundend
+            round.roundPlayers.forEach { user: User ->
                 val playerStats =
                     repoUsers.findPlayerStats(user.id) ?: return@run failure(RoundError.PlayerStatsNotFound)
                 if (user in winners) {
@@ -114,8 +113,7 @@ class RoundServices(
                     repoMatches.updateMatch(
                         match.copy(
                             status = Status.PARTICIPATION,
-                            currentRound = nextRoundNumber,
-                            roundPlayers = emptyList()
+                            currentRound = nextRoundNumber
                         ),
                     )
                 val newRound =
@@ -125,6 +123,7 @@ class RoundServices(
                         currentTurn = 1,
                         totalAnte = 0,
                         winner = emptyList(),
+                        roundPlayers = emptyList()
                     )
                 success(newRound)
             }

@@ -11,6 +11,7 @@ interface RoundRepository {
         currentTurn: Int,
         totalAnte: Int,
         winner: List<User>,
+        roundPlayers: List<User>
     ): Round
 
     fun updateRound(round: Round): Round

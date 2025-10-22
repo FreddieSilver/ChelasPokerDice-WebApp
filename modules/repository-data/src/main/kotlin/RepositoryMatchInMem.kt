@@ -3,7 +3,6 @@ package chepd.repositoryMem
 import chepd.domain.Lobby
 import chepd.domain.Match
 import chepd.domain.Status
-import chepd.domain.User
 import chepd.repository.MatchRepository
 import java.time.LocalDateTime
 
@@ -24,7 +23,6 @@ class RepositoryMatchInMem : MatchRepository {
                 status = status,
                 currentRound = currentRound,
                 createdAt = createdAt,
-                roundPlayers = emptyList(),
             )
         matches.add(match)
         return match
@@ -61,16 +59,4 @@ class RepositoryMatchInMem : MatchRepository {
         return matches.firstOrNull { it.lobby.id == lobbyId }
     }
 
-    override fun addRoundPlayer(
-        matchId: Int,
-        user: User,
-    ): Match? {
-        val match = findById(matchId) ?: return null
-        val updatedMatch =
-            match.copy(
-                roundPlayers = match.roundPlayers + user,
-            )
-        save(updatedMatch)
-        return updatedMatch
-    }
 }

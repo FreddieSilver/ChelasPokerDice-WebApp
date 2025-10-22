@@ -3,13 +3,9 @@ package chepd.repositoryJdbi
 import chepd.domain.Lobby
 import chepd.domain.Match
 import chepd.domain.Status
-import chepd.domain.User
 import chepd.repository.MatchRepository
 import chepd.repositoryJdbi.mapper.MatchMapper
 import org.jdbi.v3.core.Handle
-import org.jdbi.v3.core.mapper.RowMapper
-import org.jdbi.v3.core.statement.StatementContext
-import java.sql.ResultSet
 import java.time.LocalDateTime
 
 class RepositoryMatchJdbi(
@@ -41,8 +37,7 @@ class RepositoryMatchJdbi(
             lobby = lobby,
             status = status,
             currentRound = currentRound,
-            createdAt = createdAt,
-            roundPlayers = emptyList(),
+            createdAt = createdAt
         )
     }
 
@@ -60,11 +55,6 @@ class RepositoryMatchJdbi(
             .bind("currentRound", match.currentRound)
             .execute()
 
-        if (match.roundPlayers.isEmpty()) {
-            handle.createUpdate("DELETE FROM dbo.match_players WHERE match_id = :matchId")
-                .bind("matchId", match.id)
-                .execute()
-        }
         return match
     }
 
@@ -72,12 +62,10 @@ class RepositoryMatchJdbi(
         return handle
             .createQuery(
                 """
-            SELECT m.*, l.*, u.*, 
-                   rp.player_id AS player_user_id
+            SELECT m.*, l.*, u.*
             FROM dbo.match m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
-            LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.id = :id
             """,
             )
@@ -131,12 +119,10 @@ class RepositoryMatchJdbi(
         return handle
             .createQuery(
                 """
-            SELECT m.*, l.*, u.*,
-                   rp.player_id AS player_user_id
+            SELECT m.*, l.*, u.*
             FROM dbo.match m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
-            LEFT JOIN dbo.match_players rp ON m.id = rp.match_id
             WHERE m.lobby_id = :lobbyId
             """,
             )
@@ -145,18 +131,4 @@ class RepositoryMatchJdbi(
             .findOne()
             .orElse(null)
     }
-
-    override fun addRoundPlayer(
-        matchId: Int,
-        user: User,
-    ): Match? {
-        handle.createUpdate(
-            "INSERT INTO dbo.match_players (match_id, player_id) VALUES (:matchId, :userId)",
-        )
-            .bind("matchId", matchId)
-            .bind("userId", user.id)
-            .execute()
-        return findById(matchId)
-    }
-
 }

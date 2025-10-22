@@ -10,4 +10,5 @@ data class Round(
     val currentTurn: Int,
     val totalAnte: Int,
     val winner: List<User>,
+    val roundPlayers: List<User>,
 )
