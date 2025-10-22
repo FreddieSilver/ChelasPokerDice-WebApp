@@ -1,10 +1,9 @@
-package chepd.repositoryMem.pt.isel.chepd.mem
+package chepd.repositoryMem
 
-import chepd.domain.pt.isel.chepd.domain.Lobby
-import chepd.domain.pt.isel.chepd.domain.Match
-import chepd.domain.pt.isel.chepd.domain.Status
-import chepd.domain.pt.isel.chepd.domain.User
-import pt.isel.chepd.repository.MatchRepository
+import chepd.domain.Lobby
+import chepd.domain.Match
+import chepd.domain.Status
+import chepd.repository.MatchRepository
 import java.time.LocalDateTime
 
 class RepositoryMatchInMem : MatchRepository {
@@ -24,7 +23,6 @@ class RepositoryMatchInMem : MatchRepository {
                 status = status,
                 currentRound = currentRound,
                 createdAt = createdAt,
-                roundPlayers = emptyList(),
             )
         matches.add(match)
         return match
@@ -61,16 +59,4 @@ class RepositoryMatchInMem : MatchRepository {
         return matches.firstOrNull { it.lobby.id == lobbyId }
     }
 
-    override fun addRoundPlayer(
-        matchId: Int,
-        user: User,
-    ): Match? {
-        val match = findById(matchId) ?: return null
-        val updatedMatch =
-            match.copy(
-                roundPlayers = match.roundPlayers + user,
-            )
-        save(updatedMatch)
-        return updatedMatch
-    }
 }

@@ -47,6 +47,7 @@ class MatchServices(
                 currentTurn = 1,
                 totalAnte = 0,
                 winner = emptyList(),
+                roundPlayers = emptyList()
             )
             success(match)
         }
@@ -70,8 +71,7 @@ class MatchServices(
             }
             val maxEarnings = earnings.values.maxOrNull() ?: 0
             val winnersByEarnings = earnings.filter { it.value == maxEarnings && maxEarnings > 0 }.keys
-
-            match.roundPlayers.forEach { p: User ->
+            match.lobby.players.forEach { p: User ->
                 val playerStats = repoUsers.findPlayerStats(p.id) ?: return@run failure(MatchError.PlayerStatsNotFound)
                 if (p.id in winnersByEarnings) {
                     repoUsers.updatePlayerStats(

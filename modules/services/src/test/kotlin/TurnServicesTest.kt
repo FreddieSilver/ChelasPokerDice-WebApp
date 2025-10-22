@@ -61,17 +61,17 @@ class TurnServicesTest {
                 check(it is Success); it.value
             }
 
-        println("Match Players: ${match.roundPlayers}")
-        val ownerMatchPlayerId = match.roundPlayers.first { p -> p.id == owner.id }.id
-
         val startedRound =
             roundService.startRound(match.id, 1, owner.id).let {
                 check(it is Success); it.value
             }
+        println(startedRound.match.status)
 
+        println("Match Players: ${startedRound.roundPlayers}")
+        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
         val turnNumber = startedRound.currentTurn
 
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, List(5){ DiceFace.NONE}).let {
+        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
             check(it is Success)
             assertNotNull(it.value)
         }
@@ -99,13 +99,13 @@ class TurnServicesTest {
                 check(it is Success); it.value
             }
 
-        println("Match Players: ${match.roundPlayers}")
-        val ownerMatchPlayerId = match.roundPlayers.first { p -> p.id == owner.id }.id
-
         val startedRound =
             roundService.startRound(match.id, 1, owner.id).let {
                 check(it is Success); it.value
             }
+
+        println("Match Players: ${startedRound.roundPlayers}")
+        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
 
         val turnNumber = startedRound.currentTurn
 
@@ -143,14 +143,14 @@ class TurnServicesTest {
                 check(it is Success); it.value
             }
 
-        println("Match Players: ${match.roundPlayers}")
-        val ownerMatchPlayerId = match.roundPlayers.first { p -> p.id == owner.id }.id
-        val otherMatchPlayerId = match.roundPlayers.first { p -> p.id == other.id }.id
-
         val startedRound =
             roundService.startRound(match.id, 1, owner.id).let {
                 check(it is Success); it.value
             }
+
+        println("Match Players: ${startedRound.roundPlayers}")
+        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
+        val otherMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == other.id }.id
 
         val turnNumber = startedRound.currentTurn
 
@@ -182,12 +182,12 @@ class TurnServicesTest {
                 check(it is Success); it.value
             }
 
-        val ownerMatchPlayerId = match.roundPlayers.first { p -> p.id == owner.id }.id
-
         val startedRound =
             roundService.startRound(match.id, 1, owner.id).let {
                 check(it is Success); it.value
             }
+
+        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
 
         val turnNumber = startedRound.currentTurn
 

@@ -55,6 +55,7 @@ class RoundServicesTest {
 
         val startedRound =
             roundService.startRound(match.id, 1, owner.id).let {
+                println(it)
                 check(it is Success)
                 it.value
             }
@@ -62,7 +63,7 @@ class RoundServicesTest {
         // verifica que a ronda foi criada/iniciada (propriedades mínimas)
         assertNotNull(startedRound)
         assertTrue(startedRound.currentTurn >= 1)
-        assertEquals(2, startedRound.match.roundPlayers.size)
+        assertEquals(2, startedRound.roundPlayers.size)
     }
 
     @Test

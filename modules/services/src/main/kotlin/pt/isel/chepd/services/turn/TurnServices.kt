@@ -1,12 +1,12 @@
-package pt.isel.chepd.services.turn
+package chepd.services.turn
 
-import chepd.domain.pt.isel.chepd.domain.DiceFace
-import chepd.domain.pt.isel.chepd.domain.Status
-import chepd.domain.pt.isel.chepd.domain.Turn
-import pt.isel.chepd.repository.TransactionManager
-import chepd.services.pt.isel.chepd.services.Either
-import chepd.services.pt.isel.chepd.services.failure
-import chepd.services.pt.isel.chepd.services.success
+import chepd.domain.DiceFace
+import chepd.domain.Status
+import chepd.domain.Turn
+import chepd.repository.TransactionManager
+import chepd.services.Either
+import chepd.services.failure
+import chepd.services.success
 import jakarta.inject.Named
 
 @Named
@@ -23,6 +23,10 @@ class TurnServices(
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.RoundNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
+
+            println(turn.player.id)
+            println(matchPlayerId)
+            println(round.match.status)
 
             turn.player.id == matchPlayerId || return@run failure(TurnError.UnauthorizedAction)
             round.currentTurn == turnNumber || return@run failure(TurnError.UnauthorizedAction)

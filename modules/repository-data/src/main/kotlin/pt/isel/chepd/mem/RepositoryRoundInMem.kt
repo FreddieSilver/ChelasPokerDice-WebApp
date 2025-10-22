@@ -15,6 +15,7 @@ class RepositoryRoundInMem : RoundRepository {
         currentTurn: Int,
         totalAnte: Int,
         winner: List<User>,
+        roundPlayers: List<User>,
     ): Round {
         val round =
             Round(
@@ -24,6 +25,7 @@ class RepositoryRoundInMem : RoundRepository {
                 currentTurn = currentTurn,
                 totalAnte = totalAnte,
                 winner = winner,
+                roundPlayers = roundPlayers,
             )
         rounds.add(round)
         return round

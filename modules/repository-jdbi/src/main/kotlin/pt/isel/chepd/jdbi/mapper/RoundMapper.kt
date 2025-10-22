@@ -9,6 +9,7 @@ import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
+import java.sql.SQLException
 
 class RoundMapper(private val handle: Handle) : RowMapper<Round> {
     override fun map(
@@ -42,14 +43,25 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
                 .list()
                 .mapNotNull { RepositoryUserJdbi(handle).findById(it) }
 
+        val roundPlayers: List<User> =
+            handle.createQuery(
+            "SELECT player_id FROM dbo.round_players WHERE round_id = :roundId")
+            .bind("roundId", id)
+            .mapTo(Int::class.java)
+            .list()
+            .map { playerId -> RepositoryUserJdbi(handle).findById(playerId)
+                ?: throw SQLException("User with id $playerId not found for Match with id $matchId")
+            }
+
 
         return Round(
             id = id,
             match = match,
             roundNumber = roundNumber,
             totalAnte = totalAnte,
-            winner = winners ,
             currentTurn = currentTurn,
+            winner = winners,
+            roundPlayers = roundPlayers
         )
     }
 }
