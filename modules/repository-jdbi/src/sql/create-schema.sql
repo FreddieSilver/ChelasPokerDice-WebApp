@@ -92,20 +92,6 @@ CREATE TABLE dbo.invitation (
     created_at TIMESTAMP NOT NULL
 );
 
-CREATE TABLE dbo.token_validation_info (
-    id SERIAL PRIMARY KEY,
-    validation_info VARCHAR(255) NOT NULL
-);
-
-CREATE TABLE dbo.token (
-    id SERIAL PRIMARY KEY,
-    token_validation_info_id INT NOT NULL REFERENCES dbo.token_validation_info(id),
-    user_id INT NOT NULL REFERENCES dbo.users(id),
-    created_at TIMESTAMP NOT NULL,
-    last_used_at TIMESTAMP NOT NULL,
-    expires_at TIMESTAMP NOT NULL
-);
-
 CREATE TABLE dbo.player_stats (
     player_id INT PRIMARY KEY NOT NULL REFERENCES dbo.users(id),
     games_played INT NOT NULL,
