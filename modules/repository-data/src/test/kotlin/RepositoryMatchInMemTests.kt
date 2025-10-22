@@ -1,11 +1,13 @@
 package chepd.repositoryMem
 
-import chepd.domain.Description
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.Status
-import chepd.domain.User
+import chepd.domain.pt.isel.chepd.domain.Description
+import chepd.domain.pt.isel.chepd.domain.Email
+import chepd.domain.pt.isel.chepd.domain.Name
+import chepd.domain.pt.isel.chepd.domain.PasswordValidationInfo
+import chepd.domain.pt.isel.chepd.domain.Status
+import chepd.domain.pt.isel.chepd.domain.User
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryLobbyInMem
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryMatchInMem
 import org.junit.jupiter.api.Assertions.assertNull
 import java.time.LocalDateTime
 import kotlin.test.Test

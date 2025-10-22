@@ -1,9 +1,9 @@
 package chepd.repositoryJdbi
 
-import chepd.domain.*
-import chepd.repositoryJdbi.RepositoryTurnJdbiTest.Companion
-import chepd.repositoryJdbi.utils.Environment
-import chepd.repositoryJdbi.utils.configureWithAppRequirements
+import chepd.domain.pt.isel.chepd.domain.*
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.TransactionManagerJdbi
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -45,7 +45,7 @@ class RepositoryDiceRollJdbiTest {
             val match = repoMatches.findAll().first()
             val round = repoRounds.findAllByMatch(match.id).first()
             val turn = repoTurns.findAllByRound(round)!!.first()
-            val diceRoll = repoDiceRolls.createDiceRoll(turn, 2, listOf(DiceFace.ACE, DiceFace.KING,DiceFace.TEN))
+            val diceRoll = repoDiceRolls.createDiceRoll(turn, 2, listOf(DiceFace.ACE, DiceFace.KING, DiceFace.TEN))
             val found = repoDiceRolls.findByTurn(turn)
             assertEquals(diceRoll, found)
         }
@@ -68,7 +68,7 @@ class RepositoryDiceRollJdbiTest {
             val match = repoMatches.findAll().first()
             val round = repoRounds.findAllByMatch(match.id).first()
             val turn = repoTurns.findAllByRound(round)!!.first()
-            val diceRoll = repoDiceRolls.createDiceRoll(turn, 2, listOf(DiceFace.ACE, DiceFace.KING,DiceFace.TEN))
+            val diceRoll = repoDiceRolls.createDiceRoll(turn, 2, listOf(DiceFace.ACE, DiceFace.KING, DiceFace.TEN))
             val updatedDiceRoll = diceRoll.copy(rollNumber = 3, faces = listOf(DiceFace.QUEEN, DiceFace.JACK))
             repoDiceRolls.updateDiceRoll(
                 turn = diceRoll.turn,

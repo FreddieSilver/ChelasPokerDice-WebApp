@@ -1,12 +1,14 @@
 package chepd.services
 
-import chepd.domain.DiceFace
-import chepd.services.turn.TurnError
-import chepd.services.turn.TurnServices
-import chepd.services.match.MatchServices
-import chepd.services.lobby.LobbyServices
-import chepd.services.round.RoundServices
-import chepd.services.user.UserServices
+import chepd.domain.pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.services.turn.TurnError
+import pt.isel.chepd.services.turn.TurnServices
+import pt.isel.chepd.services.match.MatchServices
+import chepd.services.pt.isel.chepd.services.Either
+import pt.isel.chepd.services.lobby.LobbyServices
+import chepd.services.pt.isel.chepd.services.Success
+import pt.isel.chepd.services.round.RoundServices
+import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig

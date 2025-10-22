@@ -1,11 +1,10 @@
 package chepd.repositoryJdbi
 
 
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.TokenValidationInfo
-import chepd.domain.*
-import chepd.repositoryJdbi.utils.Environment
-import chepd.repositoryJdbi.utils.configureWithAppRequirements
+import chepd.domain.pt.isel.chepd.domain.*
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.TransactionManagerJdbi
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -72,7 +71,7 @@ class RepositoryUserJdbiTest {
     @Test
     fun `createToken and getTokenByTokenValidationInfo`() {
         trxManager.run {
-            val user = repoUsers.createUser(Name("Carol"),Email("carol@isel.pt"), PasswordValidationInfo("hash3"))
+            val user = repoUsers.createUser(Name("Carol"), Email("carol@isel.pt"), PasswordValidationInfo("hash3"))
             val tokenValidationInfo = TokenValidationInfo("token123")
             val now = Instant.now().truncatedTo(SECONDS)
             val token = Token(tokenValidationInfo, user.id, now, now)

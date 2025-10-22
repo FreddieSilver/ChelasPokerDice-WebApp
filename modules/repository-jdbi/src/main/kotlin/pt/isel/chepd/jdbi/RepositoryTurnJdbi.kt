@@ -1,0 +1,70 @@
+package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+
+import chepd.domain.pt.isel.chepd.domain.Round
+import chepd.domain.pt.isel.chepd.domain.Turn
+import chepd.domain.pt.isel.chepd.domain.User
+import pt.isel.chepd.repository.TurnRepository
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.TurnMapper
+import org.jdbi.v3.core.Handle
+
+class RepositoryTurnJdbi(
+    private val handle: Handle,
+) : TurnRepository {
+    override fun createTurn(
+        round: Round,
+        player: User,
+        turnNumber: Int
+    ): Turn {
+        handle.createUpdate("INSERT INTO dbo.turn (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
+            .bind("rid", round.id)
+            .bind("pid", player.id)
+            .bind("tn", turnNumber)
+            .execute()
+        return Turn(round, player, turnNumber)
+    }
+
+    override fun findByRound(
+        round: Round,
+        turnNumber: Int
+    ): Turn? {
+        return handle.createQuery(
+            """
+                SELECT * FROM dbo.turn 
+                WHERE round_id = :rid AND turn_number = :tn
+                """)
+            .bind("rid", round.id)
+            .bind("tn", turnNumber)
+            .map(TurnMapper(handle))
+            .findOne()
+            .orElse(null)
+
+    }
+
+    override fun findAllByRound(round: Round): List<Turn>? {
+        return handle.createQuery(
+            """
+                SELECT * FROM dbo.turn 
+                WHERE round_id = :rid
+                """)
+            .bind("rid", round.id)
+            .map(TurnMapper(handle))
+            .list()
+    }
+
+    override fun updateTurn(turn: Turn): Turn {
+        handle.createUpdate(
+            """
+                UPDATE dbo.turn 
+                SET turn_number = :tn 
+                WHERE round_id = :rid AND player_id = :pid
+                """
+        )
+            .bind("rid", turn.round.id)
+            .bind("pid", turn.player.id)
+            .bind("tn", turn.turnNumber)
+            .execute()
+        return turn
+    }
+
+
+}

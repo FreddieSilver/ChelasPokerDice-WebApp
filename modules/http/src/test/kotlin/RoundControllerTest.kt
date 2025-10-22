@@ -1,13 +1,15 @@
 package chepd.http
 
-import chepd.domain.AuthenticatedUser
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.User
+import chepd.domain.pt.isel.chepd.domain.AuthenticatedUser
+import chepd.domain.pt.isel.chepd.domain.Email
+import chepd.domain.pt.isel.chepd.domain.Name
+import chepd.domain.pt.isel.chepd.domain.PasswordValidationInfo
+import chepd.domain.pt.isel.chepd.domain.User
 import chepd.http.model.LobbyInput
 import chepd.http.model.UserInput
-import chepd.repository.TransactionManager
+import chepd.http.pt.isel.chepd.http.RoundController
+import chepd.http.pt.isel.chepd.http.UserController
+import pt.isel.chepd.repository.TransactionManager
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -15,6 +17,8 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.http.LobbyController
+import pt.isel.chepd.http.MatchController
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

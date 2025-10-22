@@ -1,0 +1,106 @@
+package chepd.repositoryJdbi.pt.isel.chepd.jdbi
+
+import chepd.domain.pt.isel.chepd.domain.Match
+import chepd.domain.pt.isel.chepd.domain.Round
+import chepd.domain.pt.isel.chepd.domain.User
+import pt.isel.chepd.repository.RoundRepository
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.mapper.RoundMapper
+import org.jdbi.v3.core.Handle
+
+class RepositoryRoundJdbi(
+    private val handle: Handle,
+) : RoundRepository {
+    override fun createRound(
+        match: Match,
+        roundNumber: Int,
+        currentTurn: Int,
+        totalAnte: Int,
+        winner: List<User>,
+    ): Round {
+        val id =
+            handle.createUpdate(
+            """
+            INSERT INTO dbo.round (match_id, round_number, total_Ante)
+            VALUES (:matchId, :roundNumber, :totalAnte)
+            """.trimIndent(),
+        )
+            .bind("matchId", match.id)
+            .bind("roundNumber", roundNumber)
+            .bind("totalAnte", totalAnte)
+            .executeAndReturnGeneratedKeys()
+            .mapTo(Int::class.java)
+            .one()
+        return Round(
+            id = id,
+            match = match,
+            roundNumber = roundNumber,
+            totalAnte = totalAnte,
+            winner = winner,
+            currentTurn = currentTurn,
+        )
+    }
+
+    override fun updateRound(round: Round): Round {
+        handle.createUpdate(
+            """
+        UPDATE dbo.round
+        SET total_Ante = :totalAnte
+        WHERE match_id = :matchId AND round_number = :roundNumber
+        """,
+        )
+            .bind("matchId", round.match.id)
+            .bind("roundNumber", round.roundNumber)
+            .bind("totalAnte", round.totalAnte)
+            .execute()
+        return round
+    }
+
+    override fun findByMatch(
+        matchId: Int,
+        roundNumber: Int,
+    ): Round? {
+        return handle.createQuery(
+            """
+            SELECT * FROM dbo.round
+            WHERE match_id = :matchId AND round_number = :roundNumber
+            """.trimIndent(),
+        )
+            .bind("matchId", matchId)
+            .bind("roundNumber", roundNumber)
+            .map(RoundMapper(handle))
+            .findOne()
+            .orElse(null)
+    }
+
+    override fun findAllByMatch(matchId: Int): List<Round> {
+        return handle.createQuery(
+            """
+            SELECT * FROM dbo.round
+            WHERE match_id = :matchId
+            """.trimIndent(),
+        )
+            .bind("matchId", matchId)
+            .map(RoundMapper(handle))
+            .list()
+    }
+
+    override fun findById(id: Int): Round? {
+        return handle.createQuery(
+            """
+            SELECT * FROM dbo.round
+            WHERE id = :id
+            """.trimIndent(),
+        )
+            .bind("id", id)
+            .map(RoundMapper(handle))
+            .findOne()
+            .orElse(null)
+    }
+
+    override fun clear() {
+        handle
+            .createUpdate("DELETE FROM dbo.round")
+            .execute()
+    }
+
+}

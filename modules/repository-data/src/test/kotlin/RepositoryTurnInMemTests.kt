@@ -1,11 +1,16 @@
 package chepd.repositoryMem
 
-import chepd.domain.Description
-import chepd.domain.Email
-import chepd.domain.Name
-import chepd.domain.PasswordValidationInfo
-import chepd.domain.Status
-import chepd.domain.User
+import chepd.domain.pt.isel.chepd.domain.Description
+import chepd.domain.pt.isel.chepd.domain.Email
+import chepd.domain.pt.isel.chepd.domain.Name
+import chepd.domain.pt.isel.chepd.domain.PasswordValidationInfo
+import chepd.domain.pt.isel.chepd.domain.Status
+import chepd.domain.pt.isel.chepd.domain.User
+import chepd.domain.pt.isel.chepd.domain.Turn
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryLobbyInMem
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryMatchInMem
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryRoundInMem
+import chepd.repositoryMem.pt.isel.chepd.mem.RepositoryTurnInMem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -117,7 +122,7 @@ class RepositoryTurnInMemTests {
         repo.createTurn(round, owner1, 1)
 
         val updated = repo.updateTurn(
-            chepd.domain.Turn(
+            Turn(
                 round = round,
                 player = owner2,
                 turnNumber = 1

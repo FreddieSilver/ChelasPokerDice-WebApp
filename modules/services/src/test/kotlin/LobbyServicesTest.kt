@@ -1,11 +1,12 @@
 package chepd.services
 
-import chepd.services.lobby.LobbyError
-import chepd.services.lobby.LobbyServices
-import chepd.services.user.UserServices
+import chepd.services.pt.isel.chepd.services.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.services.lobby.LobbyError
+import pt.isel.chepd.services.lobby.LobbyServices
+import pt.isel.chepd.services.user.UserServices
 import kotlin.test.*
 
 @SpringJUnitConfig(TestConfiguration::class, LobbyServices::class, UserServices::class)

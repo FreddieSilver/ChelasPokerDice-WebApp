@@ -1,9 +1,9 @@
 package chepd.repositoryJdbi
 
-import chepd.domain.*
-import chepd.repositoryJdbi.RepositoryUserJdbiTest.Companion
-import chepd.repositoryJdbi.utils.Environment
-import chepd.repositoryJdbi.utils.configureWithAppRequirements
+import chepd.domain.pt.isel.chepd.domain.*
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.TransactionManagerJdbi
+import chepd.repositoryJdbi.pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
