@@ -1,6 +1,5 @@
 package pt.isel.chepd.domain
 
-
 data class Turn(
     val round: Round,
     val player: User,

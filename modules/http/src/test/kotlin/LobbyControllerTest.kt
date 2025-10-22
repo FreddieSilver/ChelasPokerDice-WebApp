@@ -40,7 +40,7 @@ class LobbyControllerTest {
     @Test
     fun `createLobby returns 400 when invalid number of users`() {
         // create a user to be the lobby owner
-        val ownerId = userController.createUser(UserInput("Owner", "owner@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner@example.com", "Password123", "invitation")).let { resp ->
             assertEquals(HttpStatus.CREATED, resp.statusCode)
             val location = resp.headers.getFirst(HttpHeaders.LOCATION)
             assertNotNull(location)
@@ -78,7 +78,7 @@ class LobbyControllerTest {
     @Test
     fun `joinLobby returns 404 when user not found`() {
         // create owner and lobby
-        val ownerId = userController.createUser(UserInput("Owner", "owner2@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner2@example.com", "Password123", "invitation")).let { resp ->
             assertEquals(HttpStatus.CREATED, resp.statusCode)
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
@@ -108,10 +108,10 @@ class LobbyControllerTest {
     @Test
     fun `joinLobby returns 200 when user successfully joins`() {
         // create owner and second user
-        val ownerId = userController.createUser(UserInput("Owner", "owner3@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner3@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joinerId = userController.createUser(UserInput("Joiner", "joiner@example.com", "Password123")).let { resp ->
+        val joinerId = userController.createUser(UserInput("Joiner", "joiner@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
@@ -135,7 +135,7 @@ class LobbyControllerTest {
 
     @Test
     fun `createLobby returns 201 and Location header on success`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner4@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner4@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
@@ -159,7 +159,7 @@ class LobbyControllerTest {
 
     @Test
     fun `getLobbies returns ok after creating lobbies`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner5@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner5@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
@@ -180,7 +180,7 @@ class LobbyControllerTest {
 
     @Test
     fun `deleteLobby returns 204 when owner deletes lobby`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner6@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner6@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
@@ -203,10 +203,10 @@ class LobbyControllerTest {
 
     @Test
     fun `joinLobby returns conflict when user already in lobby`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner7@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner7@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joinerId = userController.createUser(UserInput("Joiner", "joiner2@example.com", "Password123")).let { resp ->
+        val joinerId = userController.createUser(UserInput("Joiner", "joiner2@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
@@ -233,13 +233,13 @@ class LobbyControllerTest {
 
     @Test
     fun `joinLobby returns conflict when lobby is full`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner8@example.com", "Password123")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner8@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joiner1 = userController.createUser(UserInput("J1", "j1@example.com", "Password123")).let { resp ->
+        val joiner1 = userController.createUser(UserInput("J1", "j1@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joiner2 = userController.createUser(UserInput("J2", "j2@example.com", "Password123")).let { resp ->
+        val joiner2 = userController.createUser(UserInput("J2", "j2@example.com", "Password123", "invitation")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 

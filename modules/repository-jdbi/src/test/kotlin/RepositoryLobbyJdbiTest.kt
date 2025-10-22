@@ -8,6 +8,7 @@ import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.postgresql.ds.PGSimpleDataSource
+import pt.isel.chepd.domain.Description
 import java.time.Instant
 import kotlin.test.assertEquals
 

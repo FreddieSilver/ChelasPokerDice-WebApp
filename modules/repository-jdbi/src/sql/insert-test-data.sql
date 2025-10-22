@@ -27,9 +27,9 @@ INSERT INTO dbo.match (lobby_id, status, current_round, created_at) VALUES
 (2, 'waiting', 0, NOW());
 
 -- ROUNDS
-INSERT INTO dbo.round (match_id, round_number, total_ante) VALUES
-(1, 1, 50),
-(1, 2, 100);
+INSERT INTO dbo.round (match_id, round_number, total_ante, current_turn) VALUES
+(1, 1, 50, 4),
+(1, 2, 150, 2);
 
 -- TURNS
 INSERT INTO dbo.turn (round_id, player_id, turn_number) VALUES
@@ -44,7 +44,7 @@ INSERT INTO dbo.dice_roll (turn_id, roll_number, faces) VALUES
 (3, 5, 'QUEEN,JACK,ACE,NINE,QUEEN' );
 
 -- INVITATIONS
-INSERT INTO dbo.invitation (code, created_by, created_at, used_by, used_at) VALUES
+INSERT INTO dbo.invitation (code, created_at) VALUES
 ('invite', NOW());
 
 -- PLAYER STATS

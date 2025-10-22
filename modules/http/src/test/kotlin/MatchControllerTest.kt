@@ -131,7 +131,7 @@ class MatchControllerTest {
     // --- Helpers ---
 
     private fun createUserAndGetId(name: String, email: String): Int {
-        val resp = userController.createUser(UserInput(name, email, "Password123"))
+        val resp = userController.createUser(UserInput(name, email, "Password123", "invite"))
         return getIdFromLocation(resp)
     }
 

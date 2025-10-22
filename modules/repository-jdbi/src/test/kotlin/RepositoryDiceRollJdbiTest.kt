@@ -1,14 +1,14 @@
 package chepd.repositoryJdbi
 
-import pt.isel.chepd.domain.*
-import pt.isel.chepd.jdbi.TransactionManagerJdbi
-import pt.isel.chepd.jdbi.utils.Environment
-import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.postgresql.ds.PGSimpleDataSource
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.jdbi.TransactionManagerJdbi
+import pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import java.time.Instant
 import java.time.LocalDateTime
 
@@ -33,8 +33,7 @@ class RepositoryDiceRollJdbiTest {
             val ana = repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt" ), PasswordValidationInfo("ana67"))
             val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco,2,3, 60, Instant.now())
             val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())
-            repoMatches.addRoundPlayer(match.id,ana)
-            val round = repoRounds.createRound(match, 1,1,120, listOf())
+            val round = repoRounds.createRound(match, 1,1,120, listOf(), listOf(marco, ana))
             repoTurns.createTurn(round, marco, 1)
         }
     }

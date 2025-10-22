@@ -1,20 +1,9 @@
 package chepd.repositoryMem
 
-import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.mem.*
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.test.assertFailsWith
 import java.time.LocalDateTime
+import kotlin.test.*
 
 class RepositoryDiceRollInMemTests {
 
@@ -35,7 +24,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)
@@ -47,8 +36,8 @@ class RepositoryDiceRollInMemTests {
         val found = repo.findByTurn(turn)
         assertNotNull(found)
         assertEquals(diceRoll, found)
-        assertEquals(2, found?.faces?.size)
-        assertTrue(found?.faces?.contains(DiceFace.JACK) == true)
+        assertEquals(2, found.faces.size)
+        assertEquals(found.faces.contains(DiceFace.JACK), true)
     }
 
     @Test
@@ -68,7 +57,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)
@@ -80,8 +69,8 @@ class RepositoryDiceRollInMemTests {
 
         val found = repo.findByTurn(turn)
         assertNotNull(found)
-        assertEquals(updated.faces, found?.faces)
-        assertEquals(2, found?.faces?.size)
+        assertEquals(updated.faces, found.faces)
+        assertEquals(2, found.faces.size)
     }
 
     @Test
@@ -101,7 +90,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)
@@ -130,7 +119,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)

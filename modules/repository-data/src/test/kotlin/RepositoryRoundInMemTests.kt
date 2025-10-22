@@ -36,12 +36,12 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        val round1 = repo.createRound(match, 1, 0, 50, listOf(owner))
-        val round2 = repo.createRound(match, 2, 0, 100, listOf(owner))
+        val round1 = repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        val round2 = repo.createRound(match, 2, 0, 100, listOf(owner), listOf(owner))
 
         val all = repo.findAllByMatch(match.id)
         assertNotNull(all)
-        assertEquals(2, all?.size)
+        assertEquals(2, all.size)
         assertTrue(all.contains(round1))
         assertTrue(all.contains(round2))
 
@@ -49,8 +49,10 @@ class RepositoryRoundInMemTests {
         val found2 = repo.findByMatch(match.id, 2)
         assertNotNull(found1)
         assertNotNull(found2)
-        assertEquals(50, found1?.totalAnte)
-        assertEquals(100, found2?.totalAnte)
+        assertEquals(50, found1.totalAnte)
+        assertEquals(100, found2.totalAnte)
+        assertEquals(listOf(owner), found1.roundPlayers)
+        assertEquals(listOf(owner), found2.roundPlayers)
     }
 
     @Test
@@ -72,14 +74,14 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        val round = repo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val updated = round.copy(totalAnte = 999)
         repo.updateRound(updated)
 
         val found = repo.findByMatch(match.id, 1)
         assertNotNull(found)
-        assertEquals(999, found?.totalAnte)
+        assertEquals(999, found.totalAnte)
     }
 
     @Test
@@ -108,13 +110,13 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        repo.createRound(match, 1, 0, 50, listOf(owner))
-        repo.createRound(match, 2, 0, 60, listOf(owner))
+        repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        repo.createRound(match, 2, 0, 60, listOf(owner), listOf(owner))
 
         repo.clear()
 
         val all = repo.findAllByMatch(match.id)
-        assertTrue(all.isNullOrEmpty())
+        assertTrue(all.isEmpty())
 
         val found = repo.findByMatch(match.id, 1)
         assertNull(found)

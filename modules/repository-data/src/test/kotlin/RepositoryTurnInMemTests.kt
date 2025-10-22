@@ -1,22 +1,9 @@
 package chepd.repositoryMem
 
-import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
-import pt.isel.chepd.domain.Turn
-import pt.isel.chepd.mem.RepositoryLobbyInMem
-import pt.isel.chepd.mem.RepositoryRoundInMem
-import pt.isel.chepd.mem.RepositoryTurnInMem
-import pt.isel.chepd.mem.RepositoryMatchInMem
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.mem.*
 import java.time.LocalDateTime
+import kotlin.test.*
 
 class RepositoryTurnInMemTests {
 
@@ -37,7 +24,7 @@ class RepositoryTurnInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val repo = RepositoryTurnInMem()
         val turn = repo.createTurn(round, owner, 1)
@@ -67,7 +54,7 @@ class RepositoryTurnInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val repo = RepositoryTurnInMem()
         val found = repo.findByRound(round, 99)
@@ -91,7 +78,7 @@ class RepositoryTurnInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val repo = RepositoryTurnInMem()
         val all = repo.findAllByRound(round)
@@ -116,7 +103,7 @@ class RepositoryTurnInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner1))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner1), listOf(owner1, owner2))
 
         val repo = RepositoryTurnInMem()
         repo.createTurn(round, owner1, 1)
@@ -131,7 +118,7 @@ class RepositoryTurnInMemTests {
 
         val found = repo.findByRound(round, 1)
         assertNotNull(found)
-        assertEquals(owner2.id, found?.player?.id)
+        assertEquals(owner2.id, found.player.id)
         assertEquals(updated, found)
     }
 
@@ -152,12 +139,13 @@ class RepositoryTurnInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
 
         val repo = RepositoryTurnInMem()
         val turn = repo.createTurn(round, owner, 1)
 
-        val dice = repo.findCurrentDiceRoll(turn)
+        val diceRepo = RepositoryDiceRollInMem()
+        val dice = diceRepo.findByTurn(turn)
         assertNull(dice)
     }
 }

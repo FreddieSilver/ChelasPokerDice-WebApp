@@ -17,7 +17,6 @@ import pt.isel.chepd.http.model.UserHomeOutputModel
 import pt.isel.chepd.http.UserController
 import pt.isel.chepd.http.model.UserInput
 import pt.isel.chepd.repository.TransactionManager
-import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -46,11 +45,12 @@ class UserControllerTest {
         val name = "John Rambo"
         val email = "john@rambo.vcom"
         val password = "Password123"
+        val inviteCode = "invite"
 
         // when: creating an user
         // then: the response is a 201 with a proper Location header
         val userId =
-            controllerUser.createUser(UserInput(name, email, password)).let { resp ->
+            controllerUser.createUser(UserInput(name, email, password, inviteCode)).let { resp ->
                 assertEquals(HttpStatus.CREATED, resp.statusCode)
                 val location = resp.headers.getFirst(HttpHeaders.LOCATION)
                 assertNotNull(location)
@@ -70,14 +70,14 @@ class UserControllerTest {
         // when: getting the user home with a valid token
         // then: the response is a 200 with the proper representation
         val user = User(userId, Name(name), Email(email), PasswordValidationInfo(password))
-        controllerUser.userHome(AuthenticatedUser(user, token, Instant.now())).also { resp ->
+        controllerUser.userHome(AuthenticatedUser(user, token)).also { resp ->
             assertEquals(HttpStatus.OK, resp.statusCode)
             assertEquals(UserHomeOutputModel(userId, name, email), resp.body)
         }
 
         // when: logging out
         // then: no exception is thrown
-        controllerUser.logout(AuthenticatedUser(user, token, Instant.now()) )
+        controllerUser.logout(AuthenticatedUser(user, token))
     }
 
     @Test
@@ -86,11 +86,12 @@ class UserControllerTest {
         val name = "John Rambo"
         val email = "john@rambo.vcom"
         val password = "Password123"
+        val inviteCode = "invite"
 
-        controllerUser.createUser(UserInput(name, email, password))
+        controllerUser.createUser(UserInput(name, email, password, inviteCode))
 
         // when: creating another user with the same email
-        val response = controllerUser.createUser(UserInput("Another User", email, "DifferentPass123"))
+        val response = controllerUser.createUser(UserInput("Another User", email, "DifferentPass123", inviteCode))
 
         // then: the response is a 400 with error message
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
@@ -117,9 +118,10 @@ class UserControllerTest {
         val name = "John Rambo"
         val email = "john@rambo.vcom"
         val weakPassword = "weak"
+        val inviteCode = "invite"
 
         // when: creating a user with weak password
-        val response = controllerUser.createUser(UserInput(name, email, weakPassword))
+        val response = controllerUser.createUser(UserInput(name, email, weakPassword, inviteCode))
 
         // then: the response is a 400 with password requirements message
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)

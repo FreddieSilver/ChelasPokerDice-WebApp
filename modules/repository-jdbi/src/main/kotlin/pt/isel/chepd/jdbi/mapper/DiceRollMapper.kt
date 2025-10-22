@@ -8,8 +8,6 @@ import org.jdbi.v3.core.statement.StatementContext
 import java.sql.ResultSet
 
 
-
-
 class DiceRollMapper(
     handle:Handle
 ):RowMapper<DiceRoll> {

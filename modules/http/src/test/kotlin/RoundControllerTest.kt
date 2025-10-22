@@ -20,7 +20,6 @@ import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
 import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.http.model.UserInput
-import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -272,7 +271,7 @@ class RoundControllerTest {
     // --- Helpers ---
 
     private fun createUserAndGetId(name: String, email: String): Int {
-        val resp = userController.createUser(UserInput(name, email, "Password123"))
+        val resp = userController.createUser(UserInput(name, email, "Password123", "invite"))
         return getIdFromLocation(resp)
     }
 
@@ -314,6 +313,6 @@ class RoundControllerTest {
             id = userId, name = Name("TestUser"), email = Email("test@test.test"),
             passwordValidationInfo = PasswordValidationInfo(validationInfo = "test")
         )
-        return AuthenticatedUser(user, token = "test-token", expiresAt = Instant.now().plusSeconds(3600))
+        return AuthenticatedUser(user, token = "test-token")
     }
 }

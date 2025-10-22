@@ -1,14 +1,13 @@
 package pt.isel.chepd.jdbi
 
-import pt.isel.chepd.domain.*
-import pt.isel.chepd.repository.UserRepository
-import pt.isel.chepd.jdbi.mapper.UserMapper
-import pt.isel.chepd.jdbi.utils.UserAndTokenModel
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
-
 import org.jdbi.v3.core.statement.StatementContext
 import org.slf4j.LoggerFactory
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.jdbi.mapper.UserMapper
+import pt.isel.chepd.jdbi.utils.UserAndTokenModel
+import pt.isel.chepd.repository.UserRepository
 import java.sql.ResultSet
 import java.time.Instant
 
@@ -37,8 +36,8 @@ class RepositoryUserJdbi(
             SET name = :name, email = :email 
             WHERE id = :id
             """,
-            ).bind("name", entity.name)
-            .bind("email", entity.email)
+            ).bind("name", entity.name.name)
+            .bind("email", entity.email.email)
             .bind("id", entity.id)
             .execute()
     }
@@ -67,8 +66,8 @@ class RepositoryUserJdbi(
             VALUES (:name, :email, :password_validation)
             RETURNING id
             """,
-                ).bind("name", name)
-                .bind("email", email)
+                ).bind("name", name.name)
+                .bind("email", email.email)
                 .bind("password_validation", password.validationInfo)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
@@ -95,8 +94,8 @@ class RepositoryUserJdbi(
             WHERE id = :id
             """
             )
-            .bind("name", user.name)
-            .bind("email", user.email)
+            .bind("name", user.name.name)
+            .bind("email", user.email.email)
             .bind("balance", user.balance)
             .bind("id", user.id)
             .execute()

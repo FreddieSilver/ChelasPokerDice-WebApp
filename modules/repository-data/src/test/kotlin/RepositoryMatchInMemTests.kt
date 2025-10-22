@@ -85,7 +85,7 @@ class RepositoryMatchInMemTests {
 
         val found = repo.findByLobbyId(lobby.id)
         assertTrue(found != null)
-        assertEquals(match.id, found?.id)
+        assertEquals(match.id, found.id)
 
         val none = repo.findByLobbyId(9999)
         assertNull(none)
@@ -164,35 +164,5 @@ class RepositoryMatchInMemTests {
 
         val m = repo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
         assertEquals(1, m.id)
-    }
-
-    @Test
-    fun addRoundPlayer_returnsNullWhenUserOrMatchNotFound() {
-        val repo = RepositoryMatchInMem()
-
-        val user = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
-        val resultForMissingMatch = repo.addRoundPlayer(9999, user)
-        assertNull(resultForMissingMatch)
-    }
-
-    @Test
-    fun addRoundPlayer_addsPlayerToMatchRound() {
-        val user = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
-        val lobbyRepo = RepositoryLobbyInMem()
-        val lobby =
-            lobbyRepo.createLobby(
-                Name("L1"),
-                Description("desc"),
-                user,
-                4,
-                2,
-                90,
-                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
-            )
-        val repo = RepositoryMatchInMem()
-        val match = repo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
-        val addedPlayer = repo.addRoundPlayer(match.id, user)
-        assertTrue(addedPlayer != null)
-        assertEquals(user.id, addedPlayer?.id)
     }
 }

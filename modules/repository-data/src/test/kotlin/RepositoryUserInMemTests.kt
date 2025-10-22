@@ -156,7 +156,7 @@ class RepositoryUserInMemTests {
     fun `updateTokenLastUsed updates the last used time`() {
         val repo = RepositoryUserInMem()
         val user = repo.createUser(Name("User1"), Email("User1@gmail.com"), PasswordValidationInfo("Password 1"))
-        var token =
+        val token =
             repo.createToken(
                 Token(TokenValidationInfo("Token1"), userId = user.id, createdAt = Instant.now(), lastUsedAt = Instant.now()),
                 10,

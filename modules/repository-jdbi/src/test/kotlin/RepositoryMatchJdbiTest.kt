@@ -1,16 +1,16 @@
 package chepd.repositoryJdbi
 
+import org.jdbi.v3.core.Jdbi
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.postgresql.ds.PGSimpleDataSource
 import pt.isel.chepd.domain.*
 import pt.isel.chepd.jdbi.TransactionManagerJdbi
 import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
-import org.jdbi.v3.core.Jdbi
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
-import org.postgresql.ds.PGSimpleDataSource
 import java.time.Instant
 import java.time.LocalDateTime
-import org.junit.jupiter.api.Assertions.assertEquals
 
 class RepositoryMatchJdbiTest {
     companion object {
@@ -93,16 +93,4 @@ class RepositoryMatchJdbiTest {
             assertEquals(2, createdCount)
         }
     }
-
-    @Test
-    fun `addRoundPlayer adds a player to the match roundPlayers`() {
-        trxManager.run {
-            val lobby = repoLobbies.findAll().first()
-            val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())
-            val user = repoUsers.findByEmail("ana@isel.pt")!!
-            val updatedMatch = repoMatches.addRoundPlayer(match.id, user)
-            assertEquals(true, updatedMatch!!.roundPlayers.contains(user))
-        }
-    }
-
 }
