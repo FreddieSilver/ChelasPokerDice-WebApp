@@ -7,7 +7,13 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 class RepositoryUserInMem : UserRepository {
-    private val users = mutableListOf<User>()
+    private val users = mutableListOf(User(
+        id = 0,
+        name = Name("admin"),
+        email = Email("admin@admin.com"),
+        passwordValidationInfo = PasswordValidationInfo("$2a$10\$y3zgD0zQvSdTIFWqxnO8uOxdh04h2k3A5YUWNJtHbJOQjOwkK08Hy"),
+        balance = 9999,
+    ))
     private var nextId = 1
     private val tokens = mutableListOf<Token>()
     private val invitations = mutableListOf(Invitation("invite", LocalDateTime.now()))

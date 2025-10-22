@@ -1,0 +1,35 @@
+
+###TEST LOGIN
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "fredws2005@hotmail.com",
+  "password": "qwertY_12"
+}
+
+
+###TEST USER INFO
+GET http://localhost:8080/api/me
+Authorization: bearer fHzcbAss9gwaDOkayjZuv86KDbj_TMel2AUaZY9TQfw=
+Content-Type: application/json
+
+
+###TEST LOGOUT
+
+POST http://localhost:8080/api/logout
+Authorization: bearer fHzcbAss9gwaDOkayjZuv86KDbj_TMel2AUaZY9TQfw=
+Content-Type: application/json
+
+
+###TEST CREATE USER
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "freddie",
+  "email": "fredws2005@hotmail.com",
+  "password": "qwertY_12",
+  "invitationCode": "invite"
+}
