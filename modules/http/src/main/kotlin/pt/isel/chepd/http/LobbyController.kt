@@ -8,12 +8,14 @@ import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.http.model.LobbyInput
 
 @RestController
@@ -22,13 +24,14 @@ class LobbyController(
 ) {
     @PostMapping("api/lobbies")
     fun createLobby(
+        user: AuthenticatedUser,
         @RequestBody lobbyIn: LobbyInput,
     ): ResponseEntity<*> {
         val result =
             lobbyServices.createLobby(
                 name = lobbyIn.name,
                 description = lobbyIn.description,
-                ownerId = lobbyIn.userId,
+                ownerId = user.user.id,
                 nOfUsers = lobbyIn.expectedUsers,
                 rounds = lobbyIn.rounds,
                 timePerRound = lobbyIn.timePerRound,
@@ -85,11 +88,12 @@ class LobbyController(
         }
     }
 
-    @PostMapping("api/lobbies/delete")
+    @DeleteMapping("api/lobbies/delete/{lobbyId}")
     fun deleteLobby(
-        @RequestBody lobbyIn: LobbyDeletion,
+        user:AuthenticatedUser,
+        @PathVariable lobbyId: Int
     ): ResponseEntity<*> {
-        when (val result = lobbyServices.deleteLobby(lobbyIn.lobbyId, lobbyIn.userId)) {
+        when (val result = lobbyServices.deleteLobby(lobbyId, user.user.id)) {
             is Success -> return ResponseEntity.noContent().build<Unit>()
             is Failure ->
                 return when (result.value) {
@@ -137,9 +141,9 @@ class LobbyController(
     }
 
     @GetMapping("api/lobbies")
-    fun getLobbies(): ResponseEntity<Unit> {
+    fun getLobbies(): ResponseEntity<*> {
         val lobbies = lobbyServices.getLobbies()
-        return ResponseEntity.ok(lobbies.forEach { it.players })
+        return ResponseEntity.ok(lobbies)
     }
 
     @GetMapping("api/lobbies/{lobbyId}")
@@ -153,10 +157,10 @@ class LobbyController(
 
     @PutMapping("api/lobbies/{lobbyId}")
     fun joinLobby(
+        user: AuthenticatedUser,
         @PathVariable lobbyId: Int,
-        userId: Int,
     ): ResponseEntity<*> {
-        return when (val result = lobbyServices.joinLobby(lobbyId, userId)) {
+        return when (val result = lobbyServices.joinLobby(lobbyId, user.user.id)) {
             is Success -> ResponseEntity.ok(result.value)
             is Failure ->
                 when (result.value) {

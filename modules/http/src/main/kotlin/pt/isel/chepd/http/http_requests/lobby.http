@@ -1,0 +1,61 @@
+
+###TEST CREATE USER
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "freddie",
+  "email": "fredws2005@hotmail.com",
+  "password": "qwertY_12",
+  "invitationCode": "invite"
+}
+
+###TEST LOGIN FREDDIE
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "fredws2005@hotmail.com",
+  "password": "qwertY_12"
+}
+
+###TEST LOGIN ADMIN
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "admin@admin.com",
+    "password": "admin"
+}
+
+
+
+###TEST CREATE LOBBY
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: bearer orsbrUKqiaY0lY3S-jXHKiVs08WhgcU7OABEj0Y1TvM=
+
+{
+  "expectedUsers" : 4,
+  "rounds" : 5,
+  "timePerRound" : 60,
+  "name" : "lobby1",
+  "description": "description1"
+}
+
+###TEST GET LOBBY INFO
+GET http://localhost:8080/api/lobbies
+
+###TEST GET LOBBY BY ID
+GET http://localhost:8080/api/lobbies/1
+
+###TEST JOIN LOBBY
+PUT http://localhost:8080/api/lobbies/1
+Authorization: bearer S7wNKqObZiGzKrIXWbcAu2lVgsKuiGQY_YFW-wRtQmY=
+
+###TEST DELETE LOBBY
+DELETE http://localhost:8080/api/lobbies/delete/1
+Authorization: bearer JwWinb6ap4U9l42IAGWF4G46sv4nITBUmbtQnSKdpZ0=
+
+
