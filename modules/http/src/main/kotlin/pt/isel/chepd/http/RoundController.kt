@@ -1,19 +1,19 @@
 package pt.isel.chepd.http
 
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.services.Failure
-import pt.isel.chepd.services.Success
-import pt.isel.chepd.services.round.RoundError
-import pt.isel.chepd.services.round.RoundServices
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.round.RoundError
+import pt.isel.chepd.services.round.RoundServices
 
 @RestController
-@RequestMapping("/matches/{matchId}/rounds")
+@RequestMapping("api/matches/{matchId}/rounds")
 class RoundController(
     private val roundServices: RoundServices,
 ) {
