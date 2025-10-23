@@ -1,5 +1,6 @@
 package pt.isel.chepd.services.match
 
+import jakarta.inject.Named
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.Status
@@ -8,7 +9,6 @@ import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
-import jakarta.inject.Named
 import java.time.Duration
 import java.time.Instant
 
@@ -21,10 +21,11 @@ class MatchServices(
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
-    fun startMatch(lobbyId: Int): Either<MatchError, Match> {
+    fun startMatch(lobbyId: Int, ownerId: Int): Either<MatchError, Match> {
         return trxManager.run {
-            val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.MatchNotFound)
+            val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.LobbyNotFound)
 
+            if (repoMatches.findByLobbyId(lobbyId) != null) return@run failure(MatchError.LobbyAlreadyHasMatch)
             val isFull = lobby.players.size == lobby.expectedUsers
             val timerElapsed =
                 Instant.now().isAfter(lobby.createdAt.plus(Duration.ofMinutes(WAIT_TIME_FOR_LOBBY_START_MINUTES)))
@@ -33,12 +34,13 @@ class MatchServices(
             if (!(isFull || (enoughPlayers && timerElapsed))) {
                 return@run failure(MatchError.NotEnoughPlayers)
             }
+            if (lobby.owner.id != ownerId) return@run failure(MatchError.PlayerCannotStartMatch)
 
             val match =
                 repoMatches.createMatch(
                     lobby = lobby,
                     Status.PARTICIPATION,
-                    currentRound = 0,
+                    currentRound = 1,
                     createdAt = java.time.LocalDateTime.now(),
                 )
             repoRounds.createRound(
@@ -55,10 +57,11 @@ class MatchServices(
 
     fun endMatch(matchId: Int): Either<MatchError, Match> {
         return trxManager.run {
-            val match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
+            var match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             val rounds = repoRounds.findAllByMatch(matchId)
 
-            match.status == Status.FINISHED || return@run failure(MatchError.UnauthorizedAction)
+            if (match.status == Status.CLOSED) return@run failure(MatchError.MatchAlreadyEnded)
+            match.status == Status.FINISHED || return@run failure(MatchError.MatchHasNotFinished)
 
             val earnings = mutableMapOf<Int, Int>()
             rounds.forEach { r: Round ->
@@ -84,6 +87,7 @@ class MatchServices(
                     repoUsers.updatePlayerStats(playerStats.copy(gamesPlayed = playerStats.gamesPlayed + 1))
                 }
             }
+            match = repoMatches.updateMatch(match.copy(status = Status.CLOSED))
             success(match)
         }
     }

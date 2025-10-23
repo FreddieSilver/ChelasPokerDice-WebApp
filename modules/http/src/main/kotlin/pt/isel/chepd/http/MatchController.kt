@@ -1,21 +1,26 @@
 package pt.isel.chepd.http
 
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.match.MatchError
 import pt.isel.chepd.services.match.MatchServices
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class MatchController(
     val matchServices: MatchServices,
 ) {
-    @PostMapping("/api/match")
-    fun createMatch(lobbyId: Int): ResponseEntity<*> {
-        val result = matchServices.startMatch(lobbyId)
+    @PostMapping("/api/{lobbyId}/match")
+    fun createMatch(
+        @PathVariable lobbyId: Int,
+        user: AuthenticatedUser
+        ): ResponseEntity<*> {
+        val result = matchServices.startMatch(lobbyId, user.user.id)
 
         return when (result) {
             is Success ->
@@ -26,60 +31,39 @@ class MatchController(
 
             is Failure ->
                 when (result.value) {
-                    MatchError.MatchNotFound ->
+                    MatchError.LobbyNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Match not found")
+                            .body("This lobby id does not exist or can't be found")
 
                     MatchError.NotEnoughPlayers ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body("Not enough players to start the match")
 
-                    MatchError.PlayerNotInMatch ->
+                    MatchError.PlayerCannotStartMatch ->
                         ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Player not in match")
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("Only the lobby owner can start the match")
 
-                    MatchError.PlayerCannotPayAnte ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Player cannot pay ante")
-
-                    MatchError.MatchAlreadyEnded ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Match has already ended")
-
-                    MatchError.InvalidTurn ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Invalid turn")
-
-                    MatchError.UnauthorizedAction ->
+                    MatchError.LobbyAlreadyHasMatch ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("Unauthorized action")
+                            .body("The match for this lobby already exists")
 
-                    MatchError.InvalidDiceRoll ->
+                    else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Invalid dice roll")
-
-                    MatchError.PlayerStatsNotFound ->
-                        ResponseEntity
-                            .status(HttpStatus.NOT_FOUND)
-                            .body("Player stats not found")
-                    MatchError.RoundsNotFound ->
-                        ResponseEntity
-                            .status(HttpStatus.NOT_FOUND)
-                            .body("Rounds not found")
+                            .body("Unable to create match")
                 }
         }
     }
 
-    @PostMapping("/api/match/end")
-    fun endMatch(matchId: Int): ResponseEntity<*> {
+    @PostMapping("/api/match/{matchId}/end")
+    fun endMatch(
+        @PathVariable matchId: Int,
+        user: AuthenticatedUser
+    ): ResponseEntity<*> {
         val result = matchServices.endMatch(matchId)
         return when (result) {
             is Success ->

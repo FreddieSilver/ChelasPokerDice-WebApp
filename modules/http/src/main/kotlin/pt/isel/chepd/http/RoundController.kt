@@ -27,7 +27,37 @@ class RoundController(
         return when (val res = roundServices.startRound(matchId, roundNumber, actorId)) {
             is Success -> ResponseEntity.status(HttpStatus.OK).body(res.value)
             is Failure ->
-                mapError(res.value)
+                when (res.value) {
+                    RoundError.RoundNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Round not found")
+
+                    RoundError.NotEnoughPlayers ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Not enough players with sufficient balance to start the round")
+
+                    RoundError.MatchNotInParticipationState ->
+                        ResponseEntity
+                            .status(HttpStatus.CONFLICT)
+                            .body("Match is not in participation state")
+
+                    RoundError.PlayerCannotStartRound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("Only the lobby owner can start rounds")
+
+                    RoundError.InActiveRound ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Round is not the current active round")
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to create match")
+                }
         }
     }
 
@@ -39,50 +69,37 @@ class RoundController(
         return when (val res = roundServices.endRound(matchId, roundNumber)) {
             is Success -> ResponseEntity.status(HttpStatus.OK).body(res.value)
             is Failure ->
-                mapError(res.value)
-        }
-    }
+                when (res.value) {
+                    RoundError.RoundNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Round number not found for match")
 
-    private fun mapError(err: RoundError): ResponseEntity<*> {
-        val base =
-            mapOf(
-                "error" to err::class.simpleName,
-            )
+                    RoundError.TurnNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("No turns have been played")
 
-        return when (err) {
-            is RoundError.RoundNotFound ->
-                ResponseEntity.status(HttpStatus.NOT_FOUND).body(base + ("message" to "Round not found"))
+                    RoundError.NoValidRolls ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("No valid dice rolls found")
 
-            is RoundError.PlayerNotFound ->
-                ResponseEntity.status(HttpStatus.NOT_FOUND).body(base + ("message" to "Player not found"))
+                    RoundError.PlayerStatsNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("No player records found")
 
-            is RoundError.UnauthorizedAction ->
-                ResponseEntity.status(HttpStatus.FORBIDDEN).body(base + ("message" to "Action not allowed for this user"))
+                    RoundError.CannotEndActiveRound ->
+                        ResponseEntity
+                            .status(HttpStatus.CONFLICT)
+                            .body("Round is still active and cannot be ended yet")
 
-            is RoundError.PlayerNotInMatch ->
-                ResponseEntity.status(HttpStatus.FORBIDDEN).body(base + ("message" to "Player is not part of this match"))
-
-            is RoundError.RoundAlreadyStarted ->
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "Round has already started"))
-
-            is RoundError.PlayerCannotPayAnte ->
-                ResponseEntity.status(
-                    HttpStatus.BAD_REQUEST,
-                ).body(base + ("message" to "Player does not have enough balance to pay the ante"))
-
-            is RoundError.NotEnoughPlayers ->
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "Not enough players to start the round"))
-
-            is RoundError.TurnNotFound ->
-                ResponseEntity.status(HttpStatus.NOT_FOUND).body(base + ("message" to "No turns found for this round"))
-
-            is RoundError.NoValidRolls ->
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).body(base + ("message" to "No valid dice rolls to determine a winner"))
-
-            is RoundError.PlayerStatsNotFound ->
-                ResponseEntity.status(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                ).body(base + ("message" to "Player statistics missing; cannot finalize round"))
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to create match")
+                }
         }
     }
 }

@@ -1,14 +1,15 @@
 package pt.isel.chepd.services.turn
 
 
+import jakarta.inject.Named
 import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.Status
 import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
-import jakarta.inject.Named
-import pt.isel.chepd.repository.TransactionManager
 
 @Named
 class TurnServices(
@@ -29,16 +30,16 @@ class TurnServices(
             println(matchPlayerId)
             println(round.match.status)
 
-            turn.player.id == matchPlayerId || return@run failure(TurnError.UnauthorizedAction)
-            round.currentTurn == turnNumber || return@run failure(TurnError.UnauthorizedAction)
-            round.match.status == Status.ACTIVE || return@run failure(TurnError.UnauthorizedAction)
-            val diceRoll = repoDiceRolls.findByTurn(turn) ?: return@run failure(TurnError.UnauthorizedAction)
+            turn.player.id == matchPlayerId || return@run failure(TurnError.NotPlayerTurn)
+            round.currentTurn == turnNumber || return@run failure(TurnError.InactiveTurn)
+            round.match.status == Status.ACTIVE || return@run failure(TurnError.MatchNotInActiveState)
+            val diceRoll = repoDiceRolls.findByTurn(turn) ?: return@run failure(TurnError.DiceNotFound)
             val currentRollNumber = diceRoll.rollNumber
 
-            var updatedRound = round
+            var updatedRound: Round
             when (currentRollNumber) {
                 1 -> {
-                    if (heldDice.isNotEmpty()) return@run failure(TurnError.UnauthorizedAction)
+                    if (heldDice.isNotEmpty()) return@run failure(TurnError.NoStartingDice)
                     val newDiceRoll = diceRoll.roll()
                     repoDiceRolls.updateDiceRoll(
                         turn = turn,
@@ -49,7 +50,7 @@ class TurnServices(
 
                 2, 3 -> {
                     val available = diceRoll.faces
-                    if (heldDice.any { it !in available }) return@run failure(TurnError.UnauthorizedAction)
+                    if (heldDice.any { it !in available }) return@run failure(TurnError.NotOwnedDice)
 
                     val newDiceRoll = diceRoll.roll(heldDice)
                     repoDiceRolls.updateDiceRoll(
@@ -64,12 +65,11 @@ class TurnServices(
                     }
                 }
 
-                else -> return@run failure(TurnError.UnauthorizedAction)
+                else -> return@run failure(TurnError.TurnsExhausted)
             }
-            val updatedTurn = repoTurns.findByRound(updatedRound, updatedRound.currentTurn) ?: return@run failure(
-                TurnError.TurnNotFound
-            )
-            success(updatedTurn)
+            // fetch the final turn once and return it
+            val finalTurn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
+            success(finalTurn)
         }
     }
 }

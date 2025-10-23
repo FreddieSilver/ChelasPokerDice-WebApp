@@ -2,38 +2,82 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.http.model.PlayerTurn
+import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.turn.TurnError
 import pt.isel.chepd.services.turn.TurnServices
 
 @RestController
-@RequestMapping("api/matches/{matchId}/rounds/{roundId}/turns")
+@RequestMapping("api/matches/{matchId}/rounds/{roundNumber}/turns")
 class TurnController(
     private val turnServices: TurnServices,
 ) {
-    @PostMapping("/{turnId}/start")
-    fun startTurn(
+    @PostMapping("/{turnNumber}/start")
+    fun playerTurn(
         @PathVariable matchId: Int,
-        @PathVariable roundId: Int,
-        @PathVariable turnId: Int,
-        userAuthenticatedUser: AuthenticatedUser,
-        playerTurn: PlayerTurn,
+        @PathVariable roundNumber: Int,
+        @PathVariable turnNumber: Int,
+        @RequestBody heldDice: List<DiceFace>,
+        user: AuthenticatedUser
     ): ResponseEntity<*> {
-        val actorId = userAuthenticatedUser.user.id
-        return when (val res = turnServices.playerTurn(matchId, roundId, turnId, actorId, playerTurn.faces)) {
-            is Success -> ResponseEntity.ok(res.value)
+        val result = turnServices.playerTurn(
+            matchId = matchId,
+            roundNumber = roundNumber,
+            turnNumber = turnNumber,
+            matchPlayerId = user.user.id,
+            heldDice = heldDice
+        )
+        return when (result) {
+            is Success -> ResponseEntity.status(HttpStatus.OK).body(result.value)
             is Failure ->
-                when (res.value) {
-                    TurnError.RoundNotFound -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Round not found")
-                    TurnError.TurnNotFound -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Turn not found")
-                    TurnError.UnauthorizedAction -> ResponseEntity.status(HttpStatus.FORBIDDEN).body("Unauthorized action")
+                when (result.value) {
+                    TurnError.RoundNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Round not found")
+
+                    TurnError.TurnNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Turn not found")
+
+                    TurnError.NotPlayerTurn ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Not player's turn")
+
+                    TurnError.InactiveTurn ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Turn is not active")
+
+                    TurnError.MatchNotInActiveState ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Match is not active")
+
+                    TurnError.DiceNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Dice not found")
+
+                    TurnError.NoStartingDice ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Cannot hold dice on first roll")
+
+                    TurnError.NotOwnedDice ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Player does not own these dice")
+
+                    TurnError.TurnsExhausted ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Maximum rolls exceeded")
                 }
         }
     }

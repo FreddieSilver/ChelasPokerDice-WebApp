@@ -17,7 +17,7 @@ interface TurnRepository {
         turnNumber: Int,
     ): Turn?
 
-    fun findAllByRound(round: Round): List<Turn>?
+    fun findAllByRound(round: Round): List<Turn>
 
     fun updateTurn(turn: Turn): Turn
 

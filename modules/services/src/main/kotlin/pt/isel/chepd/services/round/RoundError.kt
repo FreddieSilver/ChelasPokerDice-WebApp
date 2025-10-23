@@ -3,15 +3,9 @@ package pt.isel.chepd.services.round
 sealed class RoundError {
     data object RoundNotFound : RoundError()
 
-    data object UnauthorizedAction : RoundError()
+    data object PlayerCannotStartRound : RoundError()
 
-    data object PlayerNotFound : RoundError()
-
-    data object PlayerNotInMatch : RoundError()
-
-    data object RoundAlreadyStarted : RoundError()
-
-    data object PlayerCannotPayAnte : RoundError()
+    data object MatchNotInParticipationState : RoundError()
 
     data object NotEnoughPlayers : RoundError()
 
@@ -20,4 +14,8 @@ sealed class RoundError {
     data object NoValidRolls : RoundError()
 
     data object PlayerStatsNotFound : RoundError()
+
+    data object CannotEndActiveRound : RoundError()
+
+    data object InActiveRound : RoundError()
 }

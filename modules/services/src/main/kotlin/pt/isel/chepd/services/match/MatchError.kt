@@ -5,19 +5,15 @@ sealed class MatchError {
 
     data object NotEnoughPlayers : MatchError()
 
-    data object PlayerCannotPayAnte : MatchError()
-
-    data object InvalidTurn : MatchError()
-
     data object MatchAlreadyEnded : MatchError()
 
-    data object UnauthorizedAction : MatchError()
-
-    data object InvalidDiceRoll : MatchError()
-
-    data object PlayerNotInMatch : MatchError()
-
-    data object RoundsNotFound : MatchError()
-
     data object PlayerStatsNotFound : MatchError()
+
+    data object LobbyNotFound : MatchError()
+
+    data object LobbyAlreadyHasMatch : MatchError()
+
+    data object MatchHasNotFinished : MatchError()
+
+    data object PlayerCannotStartMatch : MatchError()
 }

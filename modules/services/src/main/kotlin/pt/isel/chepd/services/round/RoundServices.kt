@@ -1,17 +1,11 @@
 package pt.isel.chepd.services.round
 
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.domain.PlayerHand
-import pt.isel.chepd.domain.Round
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.Turn
-import pt.isel.chepd.domain.User
+import jakarta.inject.Named
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
-import jakarta.inject.Named
-import pt.isel.chepd.repository.TransactionManager
-import kotlin.collections.emptyList
 
 @Named
 class RoundServices(
@@ -32,21 +26,23 @@ class RoundServices(
             var match = round.match
 
             var totalAnte = round.totalAnte
-            for (player in match.lobby.players) {
-                if (player.balance >= MINIMUM_ANTE_AMOUNT) {
-                    val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
-                    totalAnte += MINIMUM_ANTE_AMOUNT
-                    round = repoRounds.updateRound(round.copy(roundPlayers = round.roundPlayers + updatedPlayer))
-                }
+            val eligiblePlayers = match.lobby.players.filter { it.balance >= MINIMUM_ANTE_AMOUNT }
+
+            if (eligiblePlayers.size < MINIMUM_PLAYERS_TO_START) return@run failure(RoundError.NotEnoughPlayers)
+            match.currentRound == roundNumber || return@run failure(RoundError.InActiveRound)
+            match.status == Status.PARTICIPATION || return@run failure(RoundError.MatchNotInParticipationState)
+            match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.PlayerCannotStartRound)
+
+            val randomizedPlayers = eligiblePlayers.shuffled()
+
+            for (player in randomizedPlayers) {
+                val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
+                totalAnte += MINIMUM_ANTE_AMOUNT
+                round = repoRounds.updateRound(round.copy(roundPlayers = round.roundPlayers + updatedPlayer))
             }
-            round =repoRounds.updateRound(round.copy(totalAnte = totalAnte))
+            round = repoRounds.updateRound(round.copy(totalAnte = totalAnte))
             match = round.match
 
-            round.roundPlayers.size >= MINIMUM_PLAYERS_TO_START || return@run failure(RoundError.NotEnoughPlayers)
-            match.status == Status.PARTICIPATION || return@run failure(RoundError.UnauthorizedAction)
-            match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.UnauthorizedAction)
-
-            val randomizedPlayers = round.roundPlayers.shuffled()
             randomizedPlayers.forEachIndexed { index: Int, player: User ->
                 val turn = repoTurns.createTurn(round = round, player = player, turnNumber = index + 1)
                 repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = List(5) { DiceFace.NONE })
@@ -66,7 +62,9 @@ class RoundServices(
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             val match = round.match
-            val turns = repoTurns.findAllByRound(round) ?: return@run failure(RoundError.TurnNotFound)
+            val turns = repoTurns.findAllByRound(round)
+
+            if (turns.any { it.turnNumber != 4 }) return@run failure(RoundError.CannotEndActiveRound)
 
             if (turns.isEmpty()) return@run failure(RoundError.TurnNotFound)
 
@@ -77,10 +75,8 @@ class RoundServices(
                     PlayerHand(turn.player, score)
                 }
 
-            val best = playerHands.maxByOrNull { it.score } ?: return@run failure(RoundError.NoValidRolls)
+            val best = playerHands.maxBy { it.score }
             val winners = playerHands.filter { it.score == best.score }.map { it.player }
-
-            if (winners.isEmpty()) return@run failure(RoundError.NoValidRolls)
 
             val pot = round.totalAnte
             val share = pot / winners.size

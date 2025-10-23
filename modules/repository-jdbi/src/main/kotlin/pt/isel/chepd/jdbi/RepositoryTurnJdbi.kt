@@ -1,11 +1,11 @@
 package pt.isel.chepd.jdbi
 
+import org.jdbi.v3.core.Handle
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.domain.User
-import pt.isel.chepd.repository.TurnRepository
 import pt.isel.chepd.jdbi.mapper.TurnMapper
-import org.jdbi.v3.core.Handle
+import pt.isel.chepd.repository.TurnRepository
 
 class RepositoryTurnJdbi(
     private val handle: Handle,
@@ -40,7 +40,7 @@ class RepositoryTurnJdbi(
 
     }
 
-    override fun findAllByRound(round: Round): List<Turn>? {
+    override fun findAllByRound(round: Round): List<Turn> {
         return handle.createQuery(
             """
                 SELECT * FROM dbo.turn 
