@@ -1,12 +1,12 @@
 package pt.isel.chepd.jdbi
 
 
-import pt.isel.chepd.repository.DiceRollRepository
-import pt.isel.chepd.jdbi.mapper.DiceRollMapper
 import org.jdbi.v3.core.Handle
 import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.domain.DiceRoll
 import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.jdbi.mapper.DiceRollMapper
+import pt.isel.chepd.repository.DiceRollRepository
 
 class RepositoryDiceRollJdbi(
     private val handle: Handle,
@@ -16,7 +16,7 @@ class RepositoryDiceRollJdbi(
         rollNumber: Int,
         faces: List<DiceFace>,
     ): DiceRoll {
-        handle.createUpdate(
+        val id = handle.createUpdate(
             """
             INSERT INTO dbo.dice_roll (turn_id, roll_number, faces)
             VALUES (:turnId, :rollNumber, :faces)
@@ -25,8 +25,11 @@ class RepositoryDiceRollJdbi(
             .bind("turnId", turn.turnNumber)
             .bind("rollNumber", rollNumber)
             .bind("faces", faces.joinToString(",") { it.name })
-            .execute()
+            .executeAndReturnGeneratedKeys()
+            .mapTo(Int::class.java)
+            .one()
         return DiceRoll(
+            id = id,
             turn = turn,
             rollNumber = rollNumber,
             faces = faces,
@@ -34,9 +37,7 @@ class RepositoryDiceRollJdbi(
     }
 
     override fun updateDiceRoll(
-        turn: Turn,
-        rollNumber: Int,
-        faces: List<DiceFace>,
+        diceRoll: DiceRoll,
     ): DiceRoll {
         handle.createUpdate(
             """
@@ -45,14 +46,15 @@ class RepositoryDiceRollJdbi(
             WHERE turn_id = :turnId
             """.trimIndent(),
         )
-            .bind("faces", faces.joinToString(",") { it.name })
-            .bind("turnId", turn.turnNumber)
-            .bind("newRollNumber", rollNumber)
+            .bind("faces", diceRoll.faces.joinToString(",") { it.name })
+            .bind("turnId", diceRoll.turn.turnNumber)
+            .bind("newRollNumber", diceRoll.rollNumber)
             .execute()
         return DiceRoll(
-            turn = turn,
-            rollNumber = rollNumber,
-            faces = faces,
+            id = diceRoll.id,
+            turn = diceRoll.turn,
+            rollNumber = diceRoll.rollNumber,
+            faces = diceRoll.faces,
         )
     }
 

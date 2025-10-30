@@ -1,6 +1,7 @@
 package pt.isel.chepd.domain
 
 data class DiceRoll(
+    val id: Int,
     val turn: Turn,
     val rollNumber: Int,
     val faces: List<DiceFace>,

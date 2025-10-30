@@ -15,6 +15,14 @@ import pt.isel.chepd.services.turn.TurnServices
 class TurnController(
     private val turnServices: TurnServices,
 ) {
+    @GetMapping("")
+    fun getTurns(
+        @PathVariable matchId: Int,
+        @PathVariable roundNumber: Int,
+    ): ResponseEntity<*> {
+        val turns = turnServices.getTurns(matchId, roundNumber)
+        return ResponseEntity.ok(turns)
+    }
     @PostMapping("/{turnNumber}/start")
     fun playerTurn(
         @PathVariable matchId: Int,

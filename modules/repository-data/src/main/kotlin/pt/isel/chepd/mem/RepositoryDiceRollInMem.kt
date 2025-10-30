@@ -8,6 +8,7 @@ import pt.isel.chepd.repository.DiceRollRepository
 
 class RepositoryDiceRollInMem : DiceRollRepository {
     private val diceRolls = mutableListOf<DiceRoll>()
+    private var nextId = 1
 
     override fun createDiceRoll(
         turn: Turn,
@@ -16,6 +17,7 @@ class RepositoryDiceRollInMem : DiceRollRepository {
     ): DiceRoll {
         val diceRoll =
             DiceRoll(
+                id = nextId++,
                 turn = turn,
                 rollNumber = rollNumber,
                 faces = faces,
@@ -25,18 +27,11 @@ class RepositoryDiceRollInMem : DiceRollRepository {
     }
 
     override fun updateDiceRoll(
-        turn: Turn,
-        rollNumber: Int,
-        faces: List<DiceFace>,
+        diceRoll: DiceRoll
     ): DiceRoll {
-        val dice = diceRolls.firstOrNull { it.turn == turn && it.rollNumber == rollNumber }
-        val updatedDice =
-            dice?.copy(
-                faces = faces,
-            ) ?: throw IllegalArgumentException("DiceRoll for turn $turn and roll number $rollNumber not found")
-        diceRolls.remove(dice)
-        diceRolls.add(updatedDice)
-        return updatedDice
+        diceRolls.removeIf { it.id == diceRoll.id }
+        diceRolls.add(diceRoll)
+        return diceRoll
     }
 
     override fun findByTurn(turn: Turn): DiceRoll? {

@@ -13,9 +13,7 @@ interface DiceRollRepository {
     ): DiceRoll
 
     fun updateDiceRoll(
-        turn: Turn,
-        rollNumber: Int,
-        faces: List<DiceFace>,
+        diceRoll: DiceRoll
     ): DiceRoll
 
     fun findByTurn(turn: Turn): DiceRoll?

@@ -41,11 +41,7 @@ class TurnServices(
                 1 -> {
                     if (heldDice.isNotEmpty()) return@run failure(TurnError.NoStartingDice)
                     val newDiceRoll = diceRoll.roll()
-                    repoDiceRolls.updateDiceRoll(
-                        turn = turn,
-                        rollNumber = newDiceRoll.rollNumber,
-                        faces = newDiceRoll.faces
-                    )
+                    repoDiceRolls.updateDiceRoll(newDiceRoll)
                 }
 
                 2, 3 -> {
@@ -53,11 +49,7 @@ class TurnServices(
                     if (heldDice.any { it !in available }) return@run failure(TurnError.NotOwnedDice)
 
                     val newDiceRoll = diceRoll.roll(heldDice)
-                    repoDiceRolls.updateDiceRoll(
-                        turn = turn,
-                        rollNumber = newDiceRoll.rollNumber,
-                        faces = newDiceRoll.faces
-                    )
+                    repoDiceRolls.updateDiceRoll(newDiceRoll)
 
                     if (currentRollNumber == 3) {
                         updatedRound = round.copy(currentTurn = round.currentTurn + 1)
@@ -70,6 +62,12 @@ class TurnServices(
             // fetch the final turn once and return it
             val finalTurn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
             success(finalTurn)
+        }
+    }
+    fun getTurns(matchId : Int, roundNumber: Int): List<Turn> {
+        return trxManager.run {
+            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
+            repoTurns.findAllByRound(round)
         }
     }
 }

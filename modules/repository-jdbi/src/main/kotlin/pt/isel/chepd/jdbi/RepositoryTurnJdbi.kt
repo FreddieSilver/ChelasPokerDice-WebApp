@@ -15,12 +15,14 @@ class RepositoryTurnJdbi(
         player: User,
         turnNumber: Int
     ): Turn {
-        handle.createUpdate("INSERT INTO dbo.turn (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
+        val id = handle.createUpdate("INSERT INTO dbo.turn (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
             .bind("rid", round.id)
             .bind("pid", player.id)
             .bind("tn", turnNumber)
-            .execute()
-        return Turn(round, player, turnNumber)
+            .executeAndReturnGeneratedKeys()
+            .mapTo(Int::class.java)
+            .one()
+        return Turn(id, round, player, turnNumber)
     }
 
     override fun findByRound(

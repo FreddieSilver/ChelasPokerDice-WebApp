@@ -1,13 +1,13 @@
 package pt.isel.chepd.jdbi.mapper
 
 
-import pt.isel.chepd.jdbi.RepositoryRoundJdbi
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.domain.User
+import pt.isel.chepd.jdbi.RepositoryRoundJdbi
 import pt.isel.chepd.jdbi.RepositoryUserJdbi
 import java.sql.ResultSet
 
@@ -19,7 +19,8 @@ class TurnMapper(private val handle: Handle) : RowMapper<Turn> {
         val round: Round = RepositoryRoundJdbi(handle).findById(roundId) ?: return null
         val player: User = RepositoryUserJdbi(handle).findById(playerId) ?: return null
 
+        val id = rs.getInt("id")
         val turnNumber = rs.getInt("turn_number")
-        return Turn(round, player, turnNumber)
+        return Turn(id, round, player, turnNumber)
     }
 }

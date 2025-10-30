@@ -8,6 +8,7 @@ import pt.isel.chepd.repository.TurnRepository
 
 class RepositoryTurnInMem() : TurnRepository {
     private val turns = mutableListOf<Turn>()
+    private var nextId = 1
 
     override fun createTurn(
         round: Round,
@@ -16,6 +17,7 @@ class RepositoryTurnInMem() : TurnRepository {
     ): Turn {
         val turn =
             Turn(
+                id = nextId++,
                 round = round,
                 player = player,
                 turnNumber = turnNumber,
@@ -28,15 +30,15 @@ class RepositoryTurnInMem() : TurnRepository {
         round: Round,
         turnNumber: Int,
     ): Turn? {
-        return turns.firstOrNull { it.round == round && it.turnNumber == turnNumber }
+        return turns.firstOrNull { it.round.id == round.id && it.turnNumber == turnNumber }
     }
 
     override fun findAllByRound(round: Round): List<Turn> {
-        return turns.filter { it.round == round }
+        return turns.filter { it.round.id == round.id }
     }
 
     override fun updateTurn(turn: Turn): Turn {
-        turns.removeIf { it.round == turn.round && it.turnNumber == turn.turnNumber }
+        turns.removeIf { it.id == turn.id }
         turns.add(turn)
         return turn
     }

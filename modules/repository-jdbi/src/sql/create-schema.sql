@@ -82,6 +82,7 @@ CREATE TABLE dbo.turn (
 );
 
 CREATE TABLE dbo.dice_roll (
+    id SERIAL PRIMARY KEY,
     turn_id INT NOT NULL REFERENCES dbo.turn(id),
     roll_number INT NOT NULL,
     faces VARCHAR(255) NOT NULL
