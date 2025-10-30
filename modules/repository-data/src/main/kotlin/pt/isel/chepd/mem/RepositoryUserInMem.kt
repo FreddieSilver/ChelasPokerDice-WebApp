@@ -28,7 +28,7 @@ class RepositoryUserInMem : UserRepository {
                 name = name,
                 email = email,
                 passwordValidationInfo = password,
-            ).also { users.add(it) }
+            ).also { users.add(it); createPlayerStats(it) }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }
 
@@ -74,6 +74,19 @@ class RepositoryUserInMem : UserRepository {
         val count = tokens.count { it.tokenValidationInfo == tokenValidationInfo }
         tokens.removeAll { it.tokenValidationInfo == tokenValidationInfo }
         return count
+    }
+
+    private fun createPlayerStats(user: User): PlayerStats {
+        val stats = PlayerStats(
+            player = user,
+            gamesPlayed = 0,
+            gamesWon = 0,
+            roundsPlayed = 0,
+            roundsWon = 0,
+            totalEarnings = 0,
+        )
+        playerStats.add(stats)
+        return stats
     }
 
     override fun findPlayerStats(userId: Int): PlayerStats? {

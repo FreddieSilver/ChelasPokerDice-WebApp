@@ -35,6 +35,6 @@ class RepositoryDiceRollInMem : DiceRollRepository {
     }
 
     override fun findByTurn(turn: Turn): DiceRoll? {
-        return diceRolls.firstOrNull { it.turn == turn }
+        return diceRolls.firstOrNull { it.turn.id == turn.id }
     }
 }

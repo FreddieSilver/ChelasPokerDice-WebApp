@@ -23,10 +23,6 @@ class TurnServices(
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.RoundNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
 
-            println(turn.player.id)
-            println(matchPlayerId)
-            println(round.match.status)
-
             turn.player.id == matchPlayerId || return@run failure(TurnError.NotPlayerTurn)
             round.currentTurn == turnNumber || return@run failure(TurnError.InactiveTurn)
             round.match.status == Status.ACTIVE || return@run failure(TurnError.MatchNotInActiveState)
@@ -50,9 +46,12 @@ class TurnServices(
 
                     if (currentRollNumber == 3) {
                         val nextPlayer = getNextPlayer(round.roundPlayers, turn.player)
-                        repoTurns.updateTurn(turn.copy(player = nextPlayer))
-                        val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
-                        repoRounds.updateRound(round = updatedRound)
+                        if (nextPlayer.id != turn.player.id) {
+                            repoTurns.updateTurn(turn.copy(player = nextPlayer))
+                            val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
+                            repoRounds.updateRound(round = updatedRound)
+                        }
+                        val updatedRound = round.copy()
                     }
                 }
 
