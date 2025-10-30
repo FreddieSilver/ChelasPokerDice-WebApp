@@ -2,10 +2,7 @@ package pt.isel.chepd.services.turn
 
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.domain.Round
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
@@ -21,7 +18,7 @@ class TurnServices(
         turnNumber: Int,
         matchPlayerId: Int,
         heldDice: List<DiceFace>,
-    ): Either<TurnError, Turn> {
+    ): Either<TurnError, DiceRoll> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.RoundNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
@@ -36,11 +33,11 @@ class TurnServices(
             val diceRoll = repoDiceRolls.findByTurn(turn) ?: return@run failure(TurnError.DiceNotFound)
             val currentRollNumber = diceRoll.rollNumber
 
-            var updatedRound: Round
+            val newDiceRoll: DiceRoll
             when (currentRollNumber) {
                 1 -> {
                     if (heldDice.isNotEmpty()) return@run failure(TurnError.NoStartingDice)
-                    val newDiceRoll = diceRoll.roll()
+                    newDiceRoll = diceRoll.roll()
                     repoDiceRolls.updateDiceRoll(newDiceRoll)
                 }
 
@@ -48,20 +45,20 @@ class TurnServices(
                     val available = diceRoll.faces
                     if (heldDice.any { it !in available }) return@run failure(TurnError.NotOwnedDice)
 
-                    val newDiceRoll = diceRoll.roll(heldDice)
+                    newDiceRoll = diceRoll.roll(heldDice)
                     repoDiceRolls.updateDiceRoll(newDiceRoll)
 
                     if (currentRollNumber == 3) {
-                        updatedRound = round.copy(currentTurn = round.currentTurn + 1)
+                        val nextPlayer = getNextPlayer(round.roundPlayers, turn.player)
+                        repoTurns.updateTurn(turn.copy(player = nextPlayer))
+                        val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
                         repoRounds.updateRound(round = updatedRound)
                     }
                 }
 
                 else -> return@run failure(TurnError.TurnsExhausted)
             }
-            // fetch the final turn once and return it
-            val finalTurn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
-            success(finalTurn)
+            success(newDiceRoll)
         }
     }
     fun getTurns(matchId : Int, roundNumber: Int): List<Turn> {
@@ -69,5 +66,10 @@ class TurnServices(
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
             repoTurns.findAllByRound(round)
         }
+    }
+
+    private fun getNextPlayer(roundPlayers: List<User>, currentUser: User): User {
+        val idx = roundPlayers.indexOfFirst { it.id == currentUser.id }
+        return roundPlayers[(idx + 1) % roundPlayers.size]
     }
 }
