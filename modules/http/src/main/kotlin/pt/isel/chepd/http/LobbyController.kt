@@ -1,22 +1,14 @@
 package pt.isel.chepd.http
 
-import pt.isel.chepd.http.model.LobbyDeletion
-
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RestController
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.http.model.LobbyInput
 
 @RestController
 class LobbyController(
@@ -84,6 +76,11 @@ class LobbyController(
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
                             .body("User already in lobby")
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Bad request")
                 }
         }
     }
@@ -136,6 +133,11 @@ class LobbyController(
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
                             .body("User already in lobby")
+
+                    LobbyError.LobbyHasMatch ->
+                        ResponseEntity
+                            .status(HttpStatus.CONFLICT)
+                            .body("Lobby has an ongoing match")
                 }
         }
     }

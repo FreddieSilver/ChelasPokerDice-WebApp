@@ -13,7 +13,7 @@ import pt.isel.chepd.services.round.RoundError
 import pt.isel.chepd.services.round.RoundServices
 
 @RestController
-@RequestMapping("api/matches/{matchId}/rounds")
+@RequestMapping("api/match/{matchId}/rounds")
 class RoundController(
     private val roundServices: RoundServices,
 ) {
