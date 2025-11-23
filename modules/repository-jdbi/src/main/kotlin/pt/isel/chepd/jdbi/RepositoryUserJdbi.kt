@@ -235,7 +235,7 @@ class RepositoryUserJdbi(
         handle
             .createUpdate(
                 """
-            INSERT INTO dbo.invitation (code, created_at)
+            INSERT INTO dbo.invitations (code, created_at)
             VALUES (:code, :created_at)
             """.trimIndent(),
             )
@@ -247,7 +247,7 @@ class RepositoryUserJdbi(
 
 override fun findInvitationByCode(code: String): Invitation? =
     handle
-        .createQuery("SELECT code, created_at FROM dbo.invitation WHERE code = :code")
+        .createQuery("SELECT code, created_at FROM dbo.invitations WHERE code = :code")
         .bind("code", code)
         .map { rs: ResultSet, _: StatementContext ->
             val ts = rs.getTimestamp("created_at")

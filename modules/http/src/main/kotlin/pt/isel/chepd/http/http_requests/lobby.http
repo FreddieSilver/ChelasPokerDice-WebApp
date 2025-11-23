@@ -34,10 +34,10 @@ Content-Type: application/json
 ###TEST CREATE LOBBY
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
-Authorization: bearer orsbrUKqiaY0lY3S-jXHKiVs08WhgcU7OABEj0Y1TvM=
+Authorization: bearer 8UKJd_npk329EYGjT2FzQ07whwgNEzSx99R2UhdmyTE=
 
 {
-  "expectedUsers" : 4,
+  "expectedUsers" : 2,
   "rounds" : 5,
   "timePerRound" : 60,
   "name" : "lobby1",
@@ -52,7 +52,7 @@ GET http://localhost:8080/api/lobbies/1
 
 ###TEST JOIN LOBBY
 PUT http://localhost:8080/api/lobbies/1
-Authorization: bearer S7wNKqObZiGzKrIXWbcAu2lVgsKuiGQY_YFW-wRtQmY=
+Authorization: bearer DWrd3mHN3vd6p-nAdPvd8JfKg1lHqJfwO5PA4HNoUpE=
 
 ###TEST DELETE LOBBY
 DELETE http://localhost:8080/api/lobbies/delete/1

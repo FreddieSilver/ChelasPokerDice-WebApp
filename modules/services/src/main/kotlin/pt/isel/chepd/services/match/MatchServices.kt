@@ -27,11 +27,11 @@ class MatchServices(
 
             if (repoMatches.findByLobbyId(lobbyId) != null) return@run failure(MatchError.LobbyAlreadyHasMatch)
             val isFull = lobby.players.size == lobby.expectedUsers
-            val timerElapsed =
+            val tooLate =
                 Instant.now().isAfter(lobby.createdAt.plus(Duration.ofMinutes(WAIT_TIME_FOR_LOBBY_START_MINUTES)))
-            val enoughPlayers = lobby.players.size >= MINIMUM_PLAYERS_TO_START
+            val notEnoughPlayers = lobby.players.size < MINIMUM_PLAYERS_TO_START
 
-            if (!(isFull || (enoughPlayers && timerElapsed))) {
+            if ((!isFull && (notEnoughPlayers || tooLate))) {
                 return@run failure(MatchError.NotEnoughPlayers)
             }
             if (lobby.owner.id != ownerId) return@run failure(MatchError.PlayerCannotStartMatch)

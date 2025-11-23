@@ -51,7 +51,6 @@ class LobbyControllerTest {
         val input = LobbyInput(
             name = "room",
             description = "desc",
-            userId = ownerId,
             expectedUsers = 10, // Invalid number of users
             rounds = 1,
             timePerRound = 60
