@@ -1,0 +1,48 @@
+services:
+  ubuntu:
+    container_name: ubuntu
+    build:
+      context: .
+      dockerfile: Dockerfile-ubuntu
+    tty: true
+
+  chepd-postgres:
+    container_name: chepd-postgres
+    build:
+      context: .
+      dockerfile: Dockerfile-postgres
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mysecret
+      - POSTGRES_DB=mydb
+    ports:
+      - "5432:5432"
+
+  chepd-jvm:
+    container_name: chepd-jvm
+    hostname: chepd-jvm
+    build:
+      context: .
+      dockerfile: Dockerfile-jvm
+    environment:
+      PORT: "8080"
+      DB_URL: "jdbc:postgresql://chepd-postgres:5432/mydb"
+      DB_USER: myuser
+      DB_PASSWORD: mysecret
+    ports:
+      - "8080:8080"
+    depends_on:
+      - chepd-postgres
+
+  nginx:
+    container_name: chepd-nginx
+    build:
+      context: .
+      dockerfile: Dockerfile-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - chepd-jvm
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
