@@ -1,10 +1,4 @@
 services:
-  # Just a machine running ubuntu, with 'dig' installed so that we can observe the docker compose environment.
-  ubuntu:
-    container_name: ubuntu
-    image: agenda-ubuntu
-    tty: true
-
   agenda-postgres:
     container_name: agenda-postgres
     image: agenda-postgres
@@ -14,13 +8,3 @@ services:
       - POSTGRES_DB=mydb
     ports:
       - 5432:5432
-
-  agenda-jvm:
-    container_name: agenda-jvm
-    hostname: agenda-jvm
-    image: agenda-jvm
-    environment:
-      PORT: 8080
-      DB_URL: "jdbc:postgresql://localhost:5432/mydb"
-    ports:
-      - 8080:8080

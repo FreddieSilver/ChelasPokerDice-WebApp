@@ -1,7 +1,5 @@
 package pt.isel.chepd.http
 
-import pt.isel.chepd.http.model.LobbyDeletion
-
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.lobby.LobbyError

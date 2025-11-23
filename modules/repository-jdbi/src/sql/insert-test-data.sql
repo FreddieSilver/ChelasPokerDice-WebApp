@@ -6,13 +6,8 @@ INSERT INTO dbo.users (name, email, password_validation, balance) VALUES
 ('Charlie', 'charlie@example.com', 'hashed_pwd_3', 100),
 ('Diana',   'diana@example.com',   'hashed_pwd_4', 100);
 
--- TOKEN VALIDATION INFO
-INSERT INTO dbo.token_validation_info (validation_info) VALUES
-('session_token'),
-('refresh_token');
-
 -- TOKENS
-INSERT INTO dbo.token (token_validation_info_id, user_id, created_at, last_used_at, expires_at) VALUES
+INSERT INTO dbo.tokens (token_validation, user_id, created_at, last_used_at, expires_at) VALUES
 (1, 1, NOW(), NOW(), NOW() + INTERVAL '7 days'),
 (2, 2, NOW(), NOW(), NOW() + INTERVAL '30 days');
 

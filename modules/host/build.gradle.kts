@@ -10,6 +10,9 @@ dependencies {
     implementation(project(":http"))
     implementation(project(":services"))
     implementation(project(":repository-jdbi"))
+    implementation(project(":domain"))
+    implementation(project(":repository-data"))
+    implementation(project(":repository"))
 
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
@@ -32,10 +35,9 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
-tasks.test {
-    useJUnitPlatform()
+tasks.bootRun {
     if (System.getenv("DB_URL") == null) {
-        environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
+        environment("DB_URL", "jdbc:postgresql://localhost:5432/mydb?user=myuser&password=mysecret")
     }
     dependsOn(":repository-jdbi:dbTestsWait")
     finalizedBy(":repository-jdbi:dbTestsDown")

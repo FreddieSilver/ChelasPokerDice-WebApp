@@ -5,7 +5,7 @@ DROP SCHEMA IF EXISTS dbo CASCADE;
 CREATE SCHEMA IF NOT EXISTS dbo;
 
 -- Create table for users in the dbo schema
-CREATE TABLE dbo.users
+CREATE TABLE dbo.user
 (
     id                  SERIAL PRIMARY KEY,
     name                VARCHAR(255)        NOT NULL,
@@ -14,16 +14,15 @@ CREATE TABLE dbo.users
     balance             INT                DEFAULT 100
 );
 
-create table dbo.Tokens
+create table dbo.token
 (
     token_validation VARCHAR(256) primary key,
-    user_id          int references dbo.Users (id),
-    created_at       bigint not null,
-    last_used_at     bigint not null
+    user_id          int references dbo.user (id),
+    created_at       timestamp not null,
+    last_used_at     timestamp not null
 );
 
--- Create table for lobbies in the dbo schema
-CREATE TABLE dbo.lobbies
+CREATE TABLE dbo.lobby
 (
     id             SERIAL PRIMARY KEY,
     name           VARCHAR(255) NOT NULL,
@@ -36,14 +35,13 @@ CREATE TABLE dbo.lobbies
     FOREIGN KEY (owner_id) REFERENCES dbo.users (id)
 );
 
-CREATE TABLE dbo.lobby_players
+CREATE TABLE dbo.lobby_player
 (
     lobby_id INT NOT NULL REFERENCES dbo.lobbies(id) ON DELETE CASCADE,
     player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
     PRIMARY KEY (lobby_id, player_id)
 );
 
--- Create table for time slots in the dbo schema
 CREATE TABLE dbo.match
 (
     id                  SERIAL PRIMARY KEY,
@@ -61,7 +59,7 @@ CREATE TABLE dbo.round (
     current_turn INT NOT NULL
 );
 
-CREATE TABLE dbo.round_players
+CREATE TABLE dbo.round_player
 (
     round_id INT NOT NULL REFERENCES dbo.round(id) ON DELETE CASCADE,
     player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
