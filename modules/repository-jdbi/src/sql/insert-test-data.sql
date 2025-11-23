@@ -1,6 +1,6 @@
 -- USERS
 INSERT INTO dbo.users (name, email, password_validation, balance) VALUES
-    ('admin',   'admin@admin.com',     'admin',  9999),
+    ('admin',   'admin@admin.com',     '$2a$10$y3zgD0zQvSdTIFWqxnO8uOxdh04h2k3A5YUWNJtHbJOQjOwkK08Hy',  9999),
     ('Alice',   'alice@example.com',   'hashed_pwd_1', 200),
     ('Bob',     'bob@example.com',     'hashed_pwd_2', 150),
     ('Charlie', 'charlie@example.com', 'hashed_pwd_3', 100),

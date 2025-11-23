@@ -29,8 +29,8 @@ class RepositoryLobbyJdbi(
             VALUES (:name, :description, :owner_id, :expected_users, :rounds, :time_per_round, :created_at)
             """.trimIndent(),
             )
-            .bind("name", name)
-            .bind("description", description)
+            .bind("name", name.name)
+            .bind("description", description.description)
             .bind("owner_id", owner.id)
             .bind("expected_users", expectedUsers)
             .bind("rounds", rounds)
@@ -97,8 +97,8 @@ class RepositoryLobbyJdbi(
                 """.trimIndent(),
             )
             .bind("id", entity.id)
-            .bind("name", entity.name)
-            .bind("description", entity.description)
+            .bind("name", entity.name.name)
+            .bind("description", entity.description.description)
             .bind("owner_id", entity.owner.id)
             .bind("expected_users", entity.expectedUsers)
             .bind("rounds", entity.rounds)

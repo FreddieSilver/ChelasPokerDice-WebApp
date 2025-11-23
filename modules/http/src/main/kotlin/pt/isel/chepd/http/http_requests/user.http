@@ -11,14 +11,14 @@ Content-Type: application/json
 
 ###TEST USER INFO
 GET http://localhost:8080/api/me
-Authorization: bearer Nkj3a09gm45h4Azkya8RI_D_xrZ606KXYhrEM8fXC3M=
+Authorization: bearer MVevR5LusV6ejN-xIL1SKhKTx4QPMFCYO79SOlM56mE=
 Content-Type: application/json
 
 
 ###TEST LOGOUT
 
 POST http://localhost:8080/api/logout
-Authorization: bearer Nkj3a09gm45h4Azkya8RI_D_xrZ606KXYhrEM8fXC3M=
+Authorization: bearer MVevR5LusV6ejN-xIL1SKhKTx4QPMFCYO79SOlM56mE=
 Content-Type: application/json
 
 

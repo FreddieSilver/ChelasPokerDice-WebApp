@@ -147,8 +147,8 @@ class RepositoryUserJdbi(
                 """.trimIndent(),
             ).bind("user_id", token.userId)
             .bind("token_validation", token.tokenValidationInfo.validationInfo)
-            .bind("created_at", token.createdAt.epochSecond)
-            .bind("last_used_at", token.lastUsedAt.epochSecond)
+            .bind("created_at", token.createdAt)
+            .bind("last_used_at", token.lastUsedAt)
             .execute()
 
         return token
@@ -165,7 +165,7 @@ class RepositoryUserJdbi(
                 set last_used_at = :last_used_at
                 where token_validation = :validation_information
                 """.trimIndent(),
-            ).bind("last_used_at", now.epochSecond)
+            ).bind("last_used_at", now)
             .bind("validation_information", token.tokenValidationInfo.validationInfo)
             .execute()
     }
@@ -251,13 +251,7 @@ override fun findInvitationByCode(code: String): Invitation? =
         .bind("code", code)
         .map { rs: ResultSet, _: StatementContext ->
             val ts = rs.getTimestamp("created_at")
-            val createdAt = if (ts != null) {
-                ts.toLocalDateTime()
-            } else {
-                Instant.ofEpochSecond(rs.getLong("created_at"))
-                    .atZone(java.time.ZoneId.systemDefault())
-                    .toLocalDateTime()
-            }
+            val createdAt = ts.toLocalDateTime()
             Invitation(
                 code = rs.getString("code"),
                 createdAt = createdAt

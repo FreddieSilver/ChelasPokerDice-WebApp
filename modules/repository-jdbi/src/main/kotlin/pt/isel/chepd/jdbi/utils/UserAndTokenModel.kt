@@ -3,6 +3,7 @@ package pt.isel.chepd.jdbi.utils
 
 import org.jdbi.v3.core.mapper.reflect.ColumnName
 import pt.isel.chepd.domain.*
+import java.sql.Timestamp
 import java.time.Instant
 
 data class UserAndTokenModel(
@@ -14,9 +15,9 @@ data class UserAndTokenModel(
     @ColumnName("token_validation")
     val tokenValidation: String,
     @ColumnName("created_at")
-    val createdAt: Long,
+    val createdAt: Instant,
     @ColumnName("last_used_at")
-    val lastUsedAt: Long,
+    val lastUsedAt: Instant,
 ) {
     val userAndToken: Pair<User, Token>
         get() = Pair(
@@ -24,8 +25,8 @@ data class UserAndTokenModel(
             Token(
                 TokenValidationInfo(tokenValidation),
                 id,
-                Instant.ofEpochSecond(createdAt),
-                Instant.ofEpochSecond(lastUsedAt),
+                createdAt,
+                lastUsedAt,
             )
         )
 }
