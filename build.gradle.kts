@@ -10,6 +10,10 @@ subprojects {
 		mavenCentral()
 	}
 }
+tasks.bootJar {
+    mainClass.set("chepd.host.ChepdApplicationKt")
+}
+
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter")
 	implementation(kotlin("stdlib-jdk8"))
