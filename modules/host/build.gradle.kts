@@ -31,6 +31,15 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-webflux")
     testImplementation(kotlin("test"))
 }
+tasks.bootRun {
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/mydb?user=myuser&password=mysecret")
+}
+
+tasks.register<Copy>("unpack") {
+    dependsOn(tasks.bootJar)
+    from(zipTree(tasks.bootJar.get().outputs.files.singleFile))
+    into("build/dependency")
+}
 
 tasks.test {
     useJUnitPlatform()
