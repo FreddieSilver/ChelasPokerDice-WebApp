@@ -34,7 +34,7 @@ Content-Type: application/json
 ###TEST CREATE LOBBY
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
-Authorization: bearer -4X9KNI84Iy1DW8emuSI6DEGJxQZOWhlqqrTODo63xI=
+Authorization: bearer fEod6a0EuJM0vnnkpFTWxOT9FY-x50DDgg7hh2RKMSM=
 
 {
   "expectedUsers" : 2,
@@ -51,8 +51,8 @@ GET http://localhost:8080/api/lobbies
 GET http://localhost:8080/api/lobbies/1
 
 ###TEST JOIN LOBBY
-PUT http://localhost:8080/api/lobbies/1
-Authorization: bearer H0fhMFe2vLuCA0RmuOIl_uKFZk5a1PYnHU-9D2ms3pU=
+PUT http://localhost:8080/api/lobbies/3
+Authorization: bearer McanDrARDFDWT6la-DanaBg2n5rD702PgNKPy5XFd6U=
 
 ###TEST DELETE LOBBY
 DELETE http://localhost:8080/api/lobbies/delete/1

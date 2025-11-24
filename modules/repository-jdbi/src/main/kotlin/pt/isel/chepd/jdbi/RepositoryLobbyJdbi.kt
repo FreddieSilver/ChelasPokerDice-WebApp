@@ -88,22 +88,56 @@ class RepositoryLobbyJdbi(
     }
 
     override fun update(entity: Lobby) {
-        handle
+        val updatedRows = handle
             .createUpdate(
                 """
-                UPDATE dbo.lobbies 
-                SET name = :name, description = :description, owner_id = :owner_id, expected_users = :expected_users, rounds = :rounds, time_per_round = :time_per_round
+                UPDATE dbo.lobbies
+                SET name = :name,
+                    description = :description,
+                    owner_id = :owner_id,
+                    expected_users = :expected_users,
+                    rounds = :rounds,
+                    time_per_round = :time_per_round,
+                    created_at = :created_at
                 WHERE id = :id
-                """.trimIndent(),
+                """.trimIndent()
             )
-            .bind("id", entity.id)
             .bind("name", entity.name.name)
             .bind("description", entity.description.description)
             .bind("owner_id", entity.owner.id)
             .bind("expected_users", entity.expectedUsers)
             .bind("rounds", entity.rounds)
             .bind("time_per_round", entity.timePerRound)
+            .bind("created_at", entity.createdAt)
+            .bind("id", entity.id)
             .execute()
+
+        if (updatedRows == 0) return
+
+        handle
+            .createUpdate(
+                """
+                DELETE FROM dbo.lobby_players
+                WHERE lobby_id = :lobbyId
+                """.trimIndent()
+            )
+            .bind("lobbyId", entity.id)
+            .execute()
+
+        val insert = handle.createUpdate(
+            """
+            INSERT INTO dbo.lobby_players (lobby_id, player_id)
+            VALUES (:lobby_id, :player_id)
+            """.trimIndent()
+        )
+
+        entity.players.forEach { player ->
+            insert
+                .bind("lobby_id", entity.id)
+                .bind("player_id", player.id)
+                .execute()
+
+        }
     }
 
     override fun clear() {

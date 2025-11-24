@@ -109,23 +109,29 @@ class RepositoryLobbyJdbiTest {
         }
     }
 
-    @Test
-    fun `update modifies existing lobby`() {
-        trxManager.run {
-            val marco = repoUsers.findByEmail("marco@gmail.com")
-            val lobby = repoLobbies.createLobby(Name("Initial Lobby"), Description("Initial description"), marco!!, 4, 5, 60, Instant.now())
-            val updatedLobby = lobby.copy(
-                name = Name("Updated Lobby"),
-                description = Description("Updated description"),
-                expectedUsers = 6,
-                rounds = 7,
-                timePerRound = 90
-            )
-            repoLobbies.update(updatedLobby)
-            val found = repoLobbies.findById(lobby.id)
-            assertEquals(updatedLobby, found)
+   @Test
+        fun `update modifies existing lobby`() {
+            trxManager.run {
+                val marco = repoUsers.findByEmail("marco@gmail.com")
+                val ana = repoUsers.findByEmail("ana@isel.pt")
+                val lobby = repoLobbies.createLobby(Name("Initial Lobby"), Description("Initial description"), marco!!, 4, 5, 60, Instant.now())
+                val updatedLobby = lobby.copy(
+                    name = Name("Updated Lobby"),
+                    description = Description("Updated description"),
+                    players = listOf(marco, ana!!),
+                    expectedUsers = 6,
+                    rounds = 7,
+                    timePerRound = 90
+                )
+                repoLobbies.update(updatedLobby)
+                val found = repoLobbies.findById(lobby.id)
+                assertEquals(updatedLobby, found)
+                // check players table was updated too
+                assertEquals(2, found!!.players.size)
+                assert(found.players.contains(marco))
+                assert(found.players.contains(ana))
+            }
         }
-    }
 
     @Test
     fun `update does not modify non-existent lobby`() {

@@ -1,6 +1,6 @@
 ###TEST CREATE MATCH
-POST http://localhost:8080/api/1/match
-Authorization: bearer YF_Dqzb-SLbiGjm7JBzC4QaThtGCwFjWD0kqnNmw9v4=
+POST http://localhost:8080/api/3/match
+Authorization: bearer fEod6a0EuJM0vnnkpFTWxOT9FY-x50DDgg7hh2RKMSM=
 
 ###TEST END MATCH
 POST http://localhost:8080/api/match/1/end
