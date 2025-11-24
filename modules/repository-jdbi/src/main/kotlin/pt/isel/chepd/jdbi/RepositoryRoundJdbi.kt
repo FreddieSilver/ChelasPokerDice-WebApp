@@ -22,7 +22,7 @@ class RepositoryRoundJdbi(
         val id =
             handle.createUpdate(
             """
-            INSERT INTO dbo.round (match_id, round_number, total_ante, current_turn)
+            INSERT INTO dbo.rounds (match_id, round_number, total_ante, current_turn)
             VALUES (:matchId, :roundNumber, :totalAnte, :currentTurn)
             """.trimIndent(),
         )
@@ -37,7 +37,7 @@ class RepositoryRoundJdbi(
         if (winner.isNotEmpty()) {
             val winInsert = handle.createUpdate(
                 """
-                INSERT INTO dbo.winner (round_id, player_id)
+                INSERT INTO dbo.round_winners (round_id, player_id)
                 VALUES (:roundId, :playerId)
                 """.trimIndent()
             )
@@ -75,7 +75,7 @@ class RepositoryRoundJdbi(
     override fun updateRound(round: Round): Round {
         handle.createUpdate(
             """
-        UPDATE dbo.round
+        UPDATE dbo.rounds
         SET total_ante = :totalAnte, current_turn = :currentTurn
         WHERE id = :id
         """
@@ -85,13 +85,13 @@ class RepositoryRoundJdbi(
             .bind("currentTurn", round.currentTurn)
             .execute()
 
-        handle.createUpdate("DELETE FROM dbo.winner WHERE round_id = :roundId")
+        handle.createUpdate("DELETE FROM dbo.round_winners WHERE round_id = :roundId")
             .bind("roundId", round.id)
             .execute()
         if (round.winner.isNotEmpty()) {
             val winInsert = handle.createUpdate(
                 """
-                INSERT INTO dbo.winner (round_id, player_id)
+                INSERT INTO dbo.round_winners (round_id, player_id)
                 VALUES (:roundId, :playerId)
                 """.trimIndent()
             )
@@ -129,7 +129,7 @@ class RepositoryRoundJdbi(
     ): Round? {
         return handle.createQuery(
             """
-            SELECT * FROM dbo.round
+            SELECT * FROM dbo.rounds
             WHERE match_id = :matchId AND round_number = :roundNumber
             """.trimIndent(),
         )
@@ -143,7 +143,7 @@ class RepositoryRoundJdbi(
     override fun findAllByMatch(matchId: Int): List<Round> {
         return handle.createQuery(
             """
-            SELECT * FROM dbo.round
+            SELECT * FROM dbo.rounds
             WHERE match_id = :matchId
             """.trimIndent(),
         )
@@ -155,7 +155,7 @@ class RepositoryRoundJdbi(
     override fun findById(id: Int): Round? {
         return handle.createQuery(
             """
-            SELECT * FROM dbo.round
+            SELECT * FROM dbo.rounds
             WHERE id = :id
             """.trimIndent(),
         )
@@ -167,13 +167,13 @@ class RepositoryRoundJdbi(
 
     override fun clear() {
         handle
-            .createUpdate("DELETE FROM dbo.winner")
+            .createUpdate("DELETE FROM dbo.round_winners")
             .execute()
         handle
             .createUpdate("DELETE FROM dbo.round_players")
             .execute()
         handle
-            .createUpdate("DELETE FROM dbo.round")
+            .createUpdate("DELETE FROM dbo.rounds")
             .execute()
     }
 

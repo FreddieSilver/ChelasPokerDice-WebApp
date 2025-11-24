@@ -15,12 +15,14 @@ class DiceRollMapper(
     override fun map(
         rs: ResultSet,
         ctx: StatementContext
-    ): DiceRoll =
-        DiceRoll(
+    ): DiceRoll {
+        val arr = rs.getArray("faces")?.array as? Array<*>
+        val faces = arr?.map { DiceFace.valueOf(it.toString()) } ?: emptyList()
+        return DiceRoll(
             id = rs.getInt("id"),
             turn = turnMapper.map(rs, ctx)!!,
             rollNumber = rs.getInt("roll_number"),
-            faces = rs.getString("faces").split(",").map { DiceFace.valueOf(it) }
+            faces = faces
         )
-
+    }
 }

@@ -70,10 +70,9 @@ class RepositoryDiceRollJdbiTest {
             val diceRoll = repoDiceRolls.createDiceRoll(turn, 2, listOf(DiceFace.ACE, DiceFace.KING, DiceFace.TEN))
             val updatedDiceRoll = diceRoll.copy(rollNumber = 3, faces = listOf(DiceFace.QUEEN, DiceFace.JACK))
             repoDiceRolls.updateDiceRoll(
-                turn = diceRoll.turn,
-                rollNumber = 3,
-                faces = listOf(DiceFace.QUEEN, DiceFace.JACK)
+                updatedDiceRoll
             )
+
             val found = repoDiceRolls.findByTurn(turn)
             assertEquals(updatedDiceRoll, found)
         }

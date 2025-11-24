@@ -16,15 +16,16 @@ class RepositoryDiceRollJdbi(
         rollNumber: Int,
         faces: List<DiceFace>,
     ): DiceRoll {
+        val facesArray = handle.connection.createArrayOf("text", faces.map { it.name }.toTypedArray())
         val id = handle.createUpdate(
             """
-            INSERT INTO dbo.dice_roll (turn_id, roll_number, faces)
+            INSERT INTO dbo.dice_rolls (turn_id, roll_number, faces)
             VALUES (:turnId, :rollNumber, :faces)
             """.trimIndent(),
         )
             .bind("turnId", turn.turnNumber)
             .bind("rollNumber", rollNumber)
-            .bind("faces", faces.joinToString(",") { it.name })
+            .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
             .executeAndReturnGeneratedKeys()
             .mapTo(Int::class.java)
             .one()
@@ -39,14 +40,15 @@ class RepositoryDiceRollJdbi(
     override fun updateDiceRoll(
         diceRoll: DiceRoll,
     ): DiceRoll {
+        val facesArray = handle.connection.createArrayOf("text", diceRoll.faces.map { it.name }.toTypedArray())
         handle.createUpdate(
             """
-            UPDATE dbo.dice_roll
+            UPDATE dbo.dice_rolls
             SET faces = :faces, roll_number = :newRollNumber
             WHERE turn_id = :turnId
             """.trimIndent(),
         )
-            .bind("faces", diceRoll.faces.joinToString(",") { it.name })
+            .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
             .bind("turnId", diceRoll.turn.turnNumber)
             .bind("newRollNumber", diceRoll.rollNumber)
             .execute()
@@ -63,14 +65,15 @@ class RepositoryDiceRollJdbi(
             handle.createQuery(
                 """
                 SELECT
+                    dr.id,
                     dr.roll_number,
                     dr.faces,
                     t.round_id,
                     t.player_id,
                     t.turn_number
-                FROM dbo.dice_roll dr
-                JOIN dbo.turn t ON dr.turn_id = t.id
-                WHERE turn_id = :turnId
+                    FROM dbo.dice_rolls dr
+                    JOIN dbo.turns t ON dr.turn_id = t.id
+                    WHERE turn_id = :turnId
                 """.trimIndent(),
             )
                 .bind("turnId", turn.turnNumber)

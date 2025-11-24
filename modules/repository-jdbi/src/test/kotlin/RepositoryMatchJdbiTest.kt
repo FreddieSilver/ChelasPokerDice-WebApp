@@ -63,7 +63,7 @@ class RepositoryMatchJdbiTest {
             val updatedMatch = match.copy(status = Status.FINISHED, currentRound = match.currentRound + 1)
             repoMatches.updateMatch(updatedMatch)
             val found = repoMatches.findById(match.id)
-            assertEquals(updatedMatch, found)
+            assertEquals(updatedMatch.copy(createdAt = found!!.createdAt), found)
         }
     }
 

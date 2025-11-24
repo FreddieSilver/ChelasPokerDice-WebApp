@@ -52,7 +52,7 @@ GET http://localhost:8080/api/lobbies/1
 
 ###TEST JOIN LOBBY
 PUT http://localhost:8080/api/lobbies/1
-Authorization: bearer dWH_Fx4P5ZCBgrE0Xc9EW3XW7kzlDAJznoct28hIH0Y=
+Authorization: bearer H0fhMFe2vLuCA0RmuOIl_uKFZk5a1PYnHU-9D2ms3pU=
 
 ###TEST DELETE LOBBY
 DELETE http://localhost:8080/api/lobbies/delete/1

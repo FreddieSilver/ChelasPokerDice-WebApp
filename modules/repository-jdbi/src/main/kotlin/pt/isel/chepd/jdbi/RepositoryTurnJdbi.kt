@@ -15,7 +15,7 @@ class RepositoryTurnJdbi(
         player: User,
         turnNumber: Int
     ): Turn {
-        val id = handle.createUpdate("INSERT INTO dbo.turn (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
+        val id = handle.createUpdate("INSERT INTO dbo.turns (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
             .bind("rid", round.id)
             .bind("pid", player.id)
             .bind("tn", turnNumber)
@@ -31,7 +31,7 @@ class RepositoryTurnJdbi(
     ): Turn? {
         return handle.createQuery(
             """
-                SELECT * FROM dbo.turn 
+                SELECT * FROM dbo.turns 
                 WHERE round_id = :rid AND turn_number = :tn
                 """)
             .bind("rid", round.id)
@@ -45,7 +45,7 @@ class RepositoryTurnJdbi(
     override fun findAllByRound(round: Round): List<Turn> {
         return handle.createQuery(
             """
-                SELECT * FROM dbo.turn 
+                SELECT * FROM dbo.turns 
                 WHERE round_id = :rid
                 """)
             .bind("rid", round.id)
@@ -56,7 +56,7 @@ class RepositoryTurnJdbi(
     override fun updateTurn(turn: Turn): Turn {
         handle.createUpdate(
             """
-                UPDATE dbo.turn 
+                UPDATE dbo.turns 
                 SET turn_number = :tn 
                 WHERE round_id = :rid AND player_id = :pid
                 """

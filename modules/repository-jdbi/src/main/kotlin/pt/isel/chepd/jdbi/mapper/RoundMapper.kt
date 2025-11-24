@@ -39,7 +39,7 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
         val currentTurn = getIntAny("current_turn", "currentTurn", "currentturn", "current")
 
         val winners: List<User> =
-            handle.createQuery("SELECT player_id FROM dbo.winner WHERE round_id = :rid")
+            handle.createQuery("SELECT player_id FROM dbo.round_winners WHERE round_id = :rid")
                 .bind("rid", id)
                 .mapTo(Int::class.java)
                 .list()

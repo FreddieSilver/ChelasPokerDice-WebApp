@@ -23,7 +23,7 @@ class RepositoryMatchJdbi(
             handle
                 .createUpdate(
                     """
-                    INSERT INTO dbo.match (lobby_id, status, current_round, created_at)
+                    INSERT INTO dbo.matches (lobby_id, status, current_round, created_at)
                     VALUES (:lobbyId, :status, :currentRound, :createdAt)
                     """.trimIndent(),
                 )
@@ -46,7 +46,7 @@ class RepositoryMatchJdbi(
     override fun updateMatch(match: Match): Match {
         handle.createUpdate(
             """
-        UPDATE dbo.match
+        UPDATE dbo.matches
         SET status = :status,
             current_round = :currentRound
         WHERE id = :id
@@ -65,7 +65,7 @@ class RepositoryMatchJdbi(
             .createQuery(
                 """
             SELECT m.*, l.*, u.*
-            FROM dbo.match m
+            FROM dbo.matches m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
             WHERE m.id = :id
@@ -79,7 +79,7 @@ class RepositoryMatchJdbi(
 
     override fun findAll(): List<Match> {
         return handle
-            .createQuery("SELECT * FROM dbo.match")
+            .createQuery("SELECT * FROM dbo.matches")
             .map(MatchMapper(handle))
             .list()
     }
@@ -88,7 +88,7 @@ class RepositoryMatchJdbi(
         handle
             .createUpdate(
                 """
-                UPDATE dbo.match
+                UPDATE dbo.matches
                 SET lobby_id = :lobbyId, 
                     status = :status, 
                     current_round = :currentRound,
@@ -106,14 +106,14 @@ class RepositoryMatchJdbi(
 
     override fun deleteById(id: Int) {
         handle
-            .createUpdate("DELETE FROM dbo.match WHERE id = :id")
+            .createUpdate("DELETE FROM dbo.matches WHERE id = :id")
             .bind("id", id)
             .execute()
     }
 
     override fun clear() {
         handle
-            .createUpdate("DELETE FROM dbo.match")
+            .createUpdate("DELETE FROM dbo.matches")
             .execute()
     }
 
@@ -122,7 +122,7 @@ class RepositoryMatchJdbi(
             .createQuery(
                 """
             SELECT m.*, l.*, u.*
-            FROM dbo.match m
+            FROM dbo.matches m
             JOIN dbo.lobbies l ON m.lobby_id = l.id
             JOIN dbo.users u ON l.owner_id = u.id
             WHERE m.lobby_id = :lobbyId
