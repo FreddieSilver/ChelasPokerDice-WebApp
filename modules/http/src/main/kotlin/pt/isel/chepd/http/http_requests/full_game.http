@@ -1,0 +1,83 @@
+###TEST CREATE USER1
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "user1",
+  "email": "user1@gmail.com",
+  "password": "Pass1_781",
+  "invitationCode": "invite"
+}
+
+###TEST CREATE USER2
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "user2",
+  "email": "user2@gmail.com",
+  "password": "Pass2_781",
+  "invitationCode": "invite"
+}
+
+###TEST LOGIN USER1
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "user1@gmail.com",
+  "password": "Pass1_781"
+}
+
+> {% client.global.set("user1Token", response.body.token) %}
+
+###TEST LOGIN USER2
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "user2@gmail.com",
+  "password": "Pass2_781"
+}
+
+> {% client.global.set("user2Token", response.body.token) %}
+
+###TEST CREATE LOBBY
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{user1Token}}
+
+{
+  "expectedUsers" : 2,
+  "rounds" : 5,
+  "timePerRound" : 60,
+  "name" : "lobby1",
+  "description": "description1"
+}
+
+> {% client.global.set("lobbyId", response.body.id) %}
+
+###TEST JOIN LOBBY
+PUT http://localhost:8080/api/lobbies/{{lobbyId}}
+Authorization: Bearer {{user2Token}}
+
+###TEST CREATE MATCH
+POST http://localhost:8080/api/{{lobbyId}}/match
+Authorization: Bearer {{user1Token}}
+
+> {% client.global.set("matchId", response.body.id) %}
+
+###TEST CREATE ROUND USER1
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/start
+Authorization: Bearer {{user1Token}}
+
+
+###TEST CREATE TURN USER1
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/1/start
+Content-Type: application/json
+Authorization: Bearer {{user1Token}}
+
+[]
+
+
+

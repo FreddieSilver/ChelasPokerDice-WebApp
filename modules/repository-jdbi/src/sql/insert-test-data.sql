@@ -6,6 +6,10 @@ INSERT INTO dbo.users (name, email, password_validation, balance) VALUES
     ('Charlie', 'charlie@example.com', 'hashed_pwd_3', 100),
     ('Diana',   'diana@example.com',   'hashed_pwd_4', 100);
 
+-- INVITATIONS
+INSERT INTO dbo.invitations (code, created_at) VALUES
+    ('invite', NOW());
+
 -- TOKENS
 -- Removed 'expires_at' to match the Token.kt class and Schema
 INSERT INTO dbo.tokens (token_validation, user_id, created_at, last_used_at) VALUES
@@ -49,11 +53,6 @@ INSERT INTO dbo.dice_rolls (turn_id, roll_number, faces) VALUES
     (1, 3, '{QUEEN,JACK,ACE,NINE,QUEEN}'),
     (2, 3, '{QUEEN,JACK,TEN,NINE,QUEEN}'),
     (3, 1, '{QUEEN,JACK,ACE,NINE,QUEEN}');
-
--- INVITATIONS
--- Changed table 'invitation' -> 'invitations'
-INSERT INTO dbo.invitations (code, created_at) VALUES
-    ('invite', NOW());
 
 -- PLAYER STATS
 INSERT INTO dbo.player_stats (player_id, games_played, games_won, rounds_played, rounds_won, total_earnings) VALUES

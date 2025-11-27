@@ -76,7 +76,7 @@ class RepositoryDiceRollJdbi(
                     WHERE turn_id = :turnId
                 """.trimIndent(),
             )
-                .bind("turnId", turn.turnNumber)
+                .bind("turnId", turn.id)
                 .map (DiceRollMapper(handle))
                 .firstOrNull()
         return result
