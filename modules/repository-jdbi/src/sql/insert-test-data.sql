@@ -32,23 +32,23 @@ INSERT INTO dbo.matches (lobby_id, status, current_round, created_at) VALUES
 -- ROUNDS
 -- Changed table 'round' -> 'rounds'
 INSERT INTO dbo.rounds (match_id, round_number, total_ante, current_turn) VALUES
-    (1, 1, 50, 4),
-    (1, 2, 150, 2);
+    (1, 1, 50, 3),
+    (1, 2, 150, 1);
 
 -- TURNS
 -- Changed table 'turn' -> 'turns'
 INSERT INTO dbo.turns (round_id, player_id, turn_number) VALUES
     (1, 1, 1),
     (1, 2, 2),
-    (2, 3, 1);
+    (2, 1, 1);
 
 -- DICE ROLLS
 -- Changed table 'dice_roll' -> 'dice_rolls'
 -- Changed string 'QUEEN,JACK' -> Array format '{QUEEN,JACK}'
 INSERT INTO dbo.dice_rolls (turn_id, roll_number, faces) VALUES
-    (1, 6, '{QUEEN,JACK,ACE,NINE,QUEEN}'),
-    (2, 4, '{QUEEN,JACK,ACE,NINE,QUEEN}'),
-    (3, 5, '{QUEEN,JACK,ACE,NINE,QUEEN}');
+    (1, 3, '{QUEEN,JACK,ACE,NINE,QUEEN}'),
+    (2, 3, '{QUEEN,JACK,TEN,NINE,QUEEN}'),
+    (3, 1, '{QUEEN,JACK,ACE,NINE,QUEEN}');
 
 -- INVITATIONS
 -- Changed table 'invitation' -> 'invitations'

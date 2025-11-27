@@ -23,7 +23,7 @@ class RepositoryDiceRollJdbi(
             VALUES (:turnId, :rollNumber, :faces)
             """.trimIndent(),
         )
-            .bind("turnId", turn.turnNumber)
+            .bind("turnId", turn.id)
             .bind("rollNumber", rollNumber)
             .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
             .executeAndReturnGeneratedKeys()
