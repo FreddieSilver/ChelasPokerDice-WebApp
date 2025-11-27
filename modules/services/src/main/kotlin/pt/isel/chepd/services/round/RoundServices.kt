@@ -43,9 +43,11 @@ class RoundServices(
             round = repoRounds.updateRound(round.copy(totalAnte = totalAnte))
             match = round.match
 
-            randomizedPlayers.forEachIndexed { index: Int, player: User ->
-                val turn = repoTurns.createTurn(round = round, player = player, turnNumber = index + 1)
+            var turnNumber = 1
+            randomizedPlayers.forEach { player: User ->
+                val turn = repoTurns.createTurn(round = round, player = player, turnNumber = turnNumber)
                 repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = List(5) { DiceFace.NONE })
+                turnNumber++
             }
             match = repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
             repoRounds.updateRound(round.copy(match = match))
@@ -91,7 +93,7 @@ class RoundServices(
                     repoUsers.updatePlayerStats(
                         playerStats.copy(
                             roundsPlayed = playerStats.roundsPlayed + 1,
-                            gamesWon = playerStats.gamesWon + 1,
+                            roundsWon = playerStats.roundsWon + 1,
                             totalEarnings = playerStats.totalEarnings + share,
                         ),
                     )

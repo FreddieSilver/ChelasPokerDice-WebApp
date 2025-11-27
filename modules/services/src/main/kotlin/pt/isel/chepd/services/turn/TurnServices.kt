@@ -2,7 +2,10 @@ package pt.isel.chepd.services.turn
 
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceRoll
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
@@ -45,13 +48,8 @@ class TurnServices(
                     repoDiceRolls.updateDiceRoll(newDiceRoll)
 
                     if (currentRollNumber == 3) {
-                        val nextPlayer = getNextPlayer(round.roundPlayers, turn.player)
-                        if (nextPlayer.id != turn.player.id) {
-                            repoTurns.updateTurn(turn.copy(player = nextPlayer))
-                            val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
-                            repoRounds.updateRound(round = updatedRound)
-                        }
-                        val updatedRound = round.copy()
+                        val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
+                        repoRounds.updateRound(round = updatedRound)
                     }
                 }
 
@@ -60,15 +58,11 @@ class TurnServices(
             success(newDiceRoll)
         }
     }
-    fun getTurns(matchId : Int, roundNumber: Int): List<Turn> {
+
+    fun getTurns(matchId: Int, roundNumber: Int): List<Turn> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
             repoTurns.findAllByRound(round)
         }
-    }
-
-    private fun getNextPlayer(roundPlayers: List<User>, currentUser: User): User {
-        val idx = roundPlayers.indexOfFirst { it.id == currentUser.id }
-        return roundPlayers[(idx + 1) % roundPlayers.size]
     }
 }

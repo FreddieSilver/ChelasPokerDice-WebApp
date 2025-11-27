@@ -72,7 +72,7 @@ class RepositoryUserJdbi(
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
-
+        createPlayerStats(id)
         return User(id, name, email, password)
     }
 
@@ -180,11 +180,23 @@ class RepositoryUserJdbi(
             ).bind("validation_information", tokenValidationInfo.validationInfo)
             .execute()
 
+    private fun createPlayerStats(playerId: Int) {
+        handle
+            .createUpdate(
+                """
+            INSERT INTO dbo.player_stats (player_id, games_played, games_won, total_earnings, rounds_won, rounds_played)
+            VALUES (:playerId, 0, 0, 0, 0, 0)
+            """.trimIndent(),
+            )
+            .bind("playerId", playerId)
+            .execute()
+    }
+
     override fun findPlayerStats(userId: Int): PlayerStats? {
         return handle
             .createQuery(
                 """
-                SELECT ps.player_id, ps.games_played, ps.games_won, ps.total_earnings
+                SELECT ps.player_id, ps.games_played, ps.games_won, ps.rounds_played, ps.rounds_won, ps.total_earnings
                 FROM dbo.player_stats ps
                 WHERE ps.player_id = :userId
                 """.trimIndent(),
@@ -198,9 +210,9 @@ class RepositoryUserJdbi(
                     player = player,
                     gamesPlayed = rs.getInt("games_played"),
                     gamesWon = rs.getInt("games_won"),
-                    totalEarnings = rs.getInt("total_earnings"),
                     roundsWon = rs.getInt("rounds_won"),
                     roundsPlayed = rs.getInt("rounds_played"),
+                    totalEarnings = rs.getInt("total_earnings"),
                 )
             }
             .findOne()

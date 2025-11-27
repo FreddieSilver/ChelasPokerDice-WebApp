@@ -1,13 +1,12 @@
 package pt.isel.chepd.services.user
 
+import jakarta.inject.Named
+import org.springframework.security.crypto.password.PasswordEncoder
 import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
-import jakarta.inject.Named
-import org.springframework.security.crypto.password.PasswordEncoder
-import pt.isel.chepd.domain.AuthenticatedUser
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Duration
@@ -89,6 +88,7 @@ class UserServices(
                     tokenExpiration = getTokenExpiration(newToken),
                 )
             repoUsers.createToken(newToken, config.maxTokensPerUser)
+
             success(
                 AuthenticatedUser(
                     user = participant,

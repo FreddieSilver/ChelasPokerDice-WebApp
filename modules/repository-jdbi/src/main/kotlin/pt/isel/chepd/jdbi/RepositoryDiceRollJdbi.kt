@@ -49,7 +49,7 @@ class RepositoryDiceRollJdbi(
             """.trimIndent(),
         )
             .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
-            .bind("turnId", diceRoll.turn.turnNumber)
+            .bind("turnId", diceRoll.turn.id)
             .bind("newRollNumber", diceRoll.rollNumber)
             .execute()
         return DiceRoll(
@@ -73,10 +73,10 @@ class RepositoryDiceRollJdbi(
                     t.turn_number
                     FROM dbo.dice_rolls dr
                     JOIN dbo.turns t ON dr.turn_id = t.id
-                    WHERE turn_id = :turnId
+                    WHERE dr.turn_id = :turnId
                 """.trimIndent(),
             )
-                .bind("turnId", turn.turnNumber)
+                .bind("turnId", turn.id)
                 .map (DiceRollMapper(handle))
                 .firstOrNull()
         return result
