@@ -70,7 +70,7 @@ class LobbyServices(
 
     fun getLobbies(): List<Lobby> {
         return trxManager.run {
-            repoLobbies.findAll()
+             repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }
         }
     }
 
