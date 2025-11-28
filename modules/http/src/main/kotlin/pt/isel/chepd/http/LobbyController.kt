@@ -98,13 +98,14 @@ class LobbyController(
     }
 
     @GetMapping("api/lobbies")
-    fun getLobbies(): ResponseEntity<*> {
+    fun getLobbies(user: AuthenticatedUser): ResponseEntity<*> {
         val lobbies = lobbyServices.getLobbies()
         return ResponseEntity.ok(lobbies)
     }
 
     @GetMapping("api/lobbies/{lobbyId}")
     fun getLobby(
+        user: AuthenticatedUser,
         @PathVariable lobbyId: Int,
     ): ResponseEntity<*> =
         when (val lobby = lobbyServices.getLobby(lobbyId)) {
