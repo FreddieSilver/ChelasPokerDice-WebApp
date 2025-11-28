@@ -20,9 +20,7 @@ class MatchController(
         @PathVariable lobbyId: Int,
         user: AuthenticatedUser
         ): ResponseEntity<*> {
-        val result = matchServices.startMatch(lobbyId, user.user.id)
-
-        return when (result) {
+        return when (val result = matchServices.startMatch(lobbyId, user.user.id)) {
             is Success ->
                 ResponseEntity
                     .status(201)
@@ -64,8 +62,7 @@ class MatchController(
         @PathVariable matchId: Int,
         user: AuthenticatedUser
     ): ResponseEntity<*> {
-        val result = matchServices.endMatch(matchId)
-        return when (result) {
+        return when (val result = matchServices.endMatch(matchId)) {
             is Success ->
                 ResponseEntity
                     .status(200)

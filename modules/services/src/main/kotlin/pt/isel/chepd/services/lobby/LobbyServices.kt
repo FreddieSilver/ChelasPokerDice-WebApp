@@ -82,6 +82,10 @@ class LobbyServices(
             if (lobby.owner.id != owner) {
                 return@run failure(LobbyError.UnauthorizedAction)
             }
+            val match = repoMatches.findByLobbyId(lobbyId)
+            if (match != null && match.status != Status.CLOSED) {
+                return@run failure(LobbyError.LobbyHasMatch)
+            }
             repoLobbies.deleteById(lobby.id)
             success(Unit)
         }

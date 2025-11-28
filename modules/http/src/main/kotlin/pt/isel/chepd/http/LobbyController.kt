@@ -1,20 +1,14 @@
 package pt.isel.chepd.http
 
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
 import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RestController
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.http.model.LobbyInput
 
 @RestController
 class LobbyController(
@@ -63,25 +57,10 @@ class LobbyController(
                             .status(HttpStatus.NOT_FOUND)
                             .body("User not found")
 
-                    LobbyError.LobbyNotFound ->
+                    else ->
                         ResponseEntity
-                            .status(HttpStatus.NOT_FOUND)
-                            .body("Lobby not found")
-
-                    LobbyError.LobbyFull ->
-                        ResponseEntity
-                            .status(HttpStatus.CONFLICT)
-                            .body("Lobby is full")
-
-                    LobbyError.UnauthorizedAction ->
-                        ResponseEntity
-                            .status(HttpStatus.UNAUTHORIZED)
-                            .body("Unauthorized action")
-
-                    LobbyError.UserAlreadyInLobby ->
-                        ResponseEntity
-                            .status(HttpStatus.CONFLICT)
-                            .body("User already in lobby")
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Couldn't create lobby")
                 }
         }
     }
@@ -91,49 +70,29 @@ class LobbyController(
         user:AuthenticatedUser,
         @PathVariable lobbyId: Int
     ): ResponseEntity<*> {
-        when (val result = lobbyServices.deleteLobby(lobbyId, user.user.id)) {
+        return when (val result = lobbyServices.deleteLobby(lobbyId, user.user.id)) {
             is Success -> return ResponseEntity.noContent().build<Unit>()
             is Failure ->
-                return when (result.value) {
-                    LobbyError.InvalidNumberOfUsers ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Number of users must be between 2 and 6")
-
-                    LobbyError.InvalidNumberOfRounds ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Number of rounds must be between 1 and 10")
-
-                    LobbyError.InvalidTimePerRound ->
-                        ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Time per round must be between 10 and 300 seconds")
-
-                    LobbyError.UserNotFound ->
-                        ResponseEntity
-                            .status(HttpStatus.NOT_FOUND)
-                            .body("User not found")
-
+                when (result.value) {
                     LobbyError.LobbyNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
                             .body("Lobby not found")
-
-                    LobbyError.LobbyFull ->
-                        ResponseEntity
-                            .status(HttpStatus.CONFLICT)
-                            .body("Lobby is full")
 
                     LobbyError.UnauthorizedAction ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
                             .body("Unauthorized action")
 
-                    LobbyError.UserAlreadyInLobby ->
+                    LobbyError.LobbyHasMatch ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("User already in lobby")
+                            .body("Lobby has an ongoing match")
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Couldn't delete lobby")
                 }
         }
     }
@@ -184,8 +143,8 @@ class LobbyController(
 
                     else ->
                         ResponseEntity
-                            .status(HttpStatus.BAD_REQUEST)
-                            .body("Bad request")
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Couldn't join lobby")
                 }
         }
     }
