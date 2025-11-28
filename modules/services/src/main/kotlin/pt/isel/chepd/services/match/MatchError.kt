@@ -16,4 +16,6 @@ sealed class MatchError {
     data object MatchHasNotFinished : MatchError()
 
     data object PlayerCannotStartMatch : MatchError()
+
+    data object PlayerCannotEndMatch : MatchError()
 }

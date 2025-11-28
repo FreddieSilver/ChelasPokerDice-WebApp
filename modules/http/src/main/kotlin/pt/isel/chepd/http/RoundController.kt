@@ -63,10 +63,11 @@ class RoundController(
 
     @PostMapping("/{roundNumber}/end")
     fun endRound(
+        user: AuthenticatedUser,
         @PathVariable matchId: Int,
         @PathVariable roundNumber: Int,
     ): ResponseEntity<*> {
-        return when (val res = roundServices.endRound(matchId, roundNumber)) {
+        return when (val res = roundServices.endRound(matchId, roundNumber, user.user.id)) {
             is Success -> ResponseEntity.status(HttpStatus.OK).body(res.value)
             is Failure ->
                 when (res.value) {
@@ -94,6 +95,11 @@ class RoundController(
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
                             .body("Round is still active and cannot be ended yet")
+
+                    RoundError.PlayerCannotEndRound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("Only the lobby owner can end rounds")
 
                     else ->
                         ResponseEntity
