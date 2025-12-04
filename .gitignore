@@ -5,6 +5,9 @@ build/
 !**/src/main/**/build/
 !modules/http/src/main/test/**/build/
 
+### Package-lock files ###
+package-lock.json
+
 ### STS ###
 .apt_generated
 .classpath
