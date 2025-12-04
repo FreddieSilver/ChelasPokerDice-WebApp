@@ -1,24 +1,22 @@
 package pt.isel.chepd.http
 
-import pt.isel.chepd.domain.AuthenticatedUser
-
-import pt.isel.chepd.http.model.UserCreateTokenOutputModel
-import pt.isel.chepd.http.model.UserHomeOutputModel
-
-import pt.isel.chepd.services.Either
-import pt.isel.chepd.services.Failure
-import pt.isel.chepd.services.Success
-import pt.isel.chepd.services.user.TokenError
-import pt.isel.chepd.services.user.UserError
-import pt.isel.chepd.services.user.UserServices
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.http.model.UserCreateTokenInputModel
+import pt.isel.chepd.http.model.UserCreateTokenOutputModel
+import pt.isel.chepd.http.model.UserHomeOutputModel
 import pt.isel.chepd.http.model.UserInput
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Failure
+import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.user.TokenError
+import pt.isel.chepd.services.user.UserError
+import pt.isel.chepd.services.user.UserServices
 
 @RestController
 class UserController(
@@ -77,8 +75,7 @@ class UserController(
     fun login(
         @RequestBody input: UserCreateTokenInputModel,
     ): ResponseEntity<*> {
-        val res = userService.createToken(input.email, input.password)
-        return when (res) {
+        return when (val res = userService.createToken(input.email, input.password)) {
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.OK)
@@ -97,6 +94,30 @@ class UserController(
     @PostMapping("api/logout")
     fun logout(user: AuthenticatedUser) {
         userService.revokeToken(user.token)
+    }
+
+    @GetMapping("/api/users/about")
+    fun about(user: AuthenticatedUser):
+            ResponseEntity<*> {
+        return when (val res = userService.getInfo(user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(res.value)
+            is Failure ->
+                when (res.value) {
+                    UserError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("User not found")
+
+                    else -> {
+                        ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Couldn't retrieve user info")
+                    }
+                }
+                }
     }
 
     @GetMapping("/api/me")

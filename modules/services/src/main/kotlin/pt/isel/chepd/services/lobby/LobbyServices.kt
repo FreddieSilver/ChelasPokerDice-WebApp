@@ -1,13 +1,14 @@
 package pt.isel.chepd.services.lobby
 
+import jakarta.inject.Named
 import pt.isel.chepd.domain.Description
 import pt.isel.chepd.domain.Lobby
 import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.Status
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
-import jakarta.inject.Named
 import java.time.Clock
 
 @Named
@@ -69,7 +70,7 @@ class LobbyServices(
 
     fun getLobbies(): List<Lobby> {
         return trxManager.run {
-            repoLobbies.findAll()
+             repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }
         }
     }
 
@@ -81,6 +82,10 @@ class LobbyServices(
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(LobbyError.LobbyNotFound)
             if (lobby.owner.id != owner) {
                 return@run failure(LobbyError.UnauthorizedAction)
+            }
+            val match = repoMatches.findByLobbyId(lobbyId)
+            if (match != null && match.status != Status.CLOSED) {
+                return@run failure(LobbyError.LobbyHasMatch)
             }
             repoLobbies.deleteById(lobby.id)
             success(Unit)

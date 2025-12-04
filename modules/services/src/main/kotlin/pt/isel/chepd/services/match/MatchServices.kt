@@ -55,23 +55,16 @@ class MatchServices(
         }
     }
 
-    fun endMatch(matchId: Int): Either<MatchError, Match> {
+    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, Match> {
         return trxManager.run {
             var match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             val rounds = repoRounds.findAllByMatch(matchId)
 
             if (match.status == Status.CLOSED) return@run failure(MatchError.MatchAlreadyEnded)
             match.status == Status.FINISHED || return@run failure(MatchError.MatchHasNotFinished)
+            match.lobby.owner.id == ownerId || return@run failure(MatchError.PlayerCannotEndMatch)
 
-            val earnings = mutableMapOf<Int, Int>()
-            rounds.forEach { r: Round ->
-                if (r.winner.isNotEmpty()) {
-                    val share = if (r.totalAnte > 0) r.totalAnte / r.winner.size else 0
-                    r.winner.forEach { w ->
-                        earnings[w.id] = earnings.getOrDefault(w.id, 0) + share
-                    }
-                }
-            }
+            val earnings = computeEarnings(rounds)
             val maxEarnings = earnings.values.maxOrNull() ?: 0
             val winnersByEarnings = earnings.filter { it.value == maxEarnings && maxEarnings > 0 }.keys
             match.lobby.players.forEach { p: User ->
@@ -91,4 +84,17 @@ class MatchServices(
             success(match)
         }
     }
+    private fun computeEarnings(rounds: List<Round>): Map<Int, Int> {
+        val earnings = mutableMapOf<Int, Int>()
+        rounds.forEach { r ->
+            if (r.winner.isNotEmpty()) {
+                val share = if (r.totalAnte > 0) r.totalAnte / r.winner.size else 0
+                r.winner.forEach { w ->
+                    earnings[w.id] = earnings.getOrDefault(w.id, 0) + share
+                }
+            }
+        }
+        return earnings
+    }
+
 }

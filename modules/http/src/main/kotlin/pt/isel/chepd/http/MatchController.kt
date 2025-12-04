@@ -20,9 +20,7 @@ class MatchController(
         @PathVariable lobbyId: Int,
         user: AuthenticatedUser
         ): ResponseEntity<*> {
-        val result = matchServices.startMatch(lobbyId, user.user.id)
-
-        return when (result) {
+        return when (val result = matchServices.startMatch(lobbyId, user.user.id)) {
             is Success ->
                 ResponseEntity
                     .status(201)
@@ -64,8 +62,7 @@ class MatchController(
         @PathVariable matchId: Int,
         user: AuthenticatedUser
     ): ResponseEntity<*> {
-        val result = matchServices.endMatch(matchId)
-        return when (result) {
+        return when (val result = matchServices.endMatch(matchId, user.user.id)) {
             is Success ->
                 ResponseEntity
                     .status(200)
@@ -83,6 +80,20 @@ class MatchController(
                             .status(HttpStatus.BAD_REQUEST)
                             .body("Match has already ended")
 
+                    MatchError.MatchHasNotFinished ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Match has not finished yet")
+
+                    MatchError.PlayerCannotEndMatch ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("Only the lobby owner can end the match")
+
+                    MatchError.PlayerStatsNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Player statistics not found")
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)

@@ -60,6 +60,7 @@ class RoundServices(
     fun endRound(
         matchId: Int,
         roundNumber: Int,
+        ownerId: Int,
     ): Either<RoundError, Round> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
@@ -67,7 +68,7 @@ class RoundServices(
             val turns = repoTurns.findAllByRound(round)
 
             if (round.currentTurn <= round.roundPlayers.size) return@run failure(RoundError.CannotEndActiveRound)
-
+            if (match.lobby.owner.id != ownerId) return@run failure(RoundError.PlayerCannotEndRound)
             if (turns.isEmpty()) return@run failure(RoundError.TurnNotFound)
 
             val playerHands =
