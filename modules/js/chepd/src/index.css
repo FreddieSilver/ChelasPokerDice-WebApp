@@ -12,7 +12,12 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
+#root {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    text-align: center;
+}
 a {
   font-weight: 500;
   color: #646cff;
@@ -64,5 +69,79 @@ button:focus-visible {
   }
   button {
     background-color: #f9f9f9;
+  }
+}
+.about-container {
+  max-width: 600px;
+  margin: 16px auto;
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.about-card {
+  width: 100%;
+  border-radius: 12px;
+  padding: 0 0 24px 0;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.about-info {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-field {
+  font-size: 1.1em;
+}
+
+.logo {
+    height: 6em;
+    padding: 0.5em;
+    will-change: filter;
+    transition: filter 300ms;
+    border-radius: 72px;
+    margin: 0.5em;
+    background: #fff;
+}
+
+.logo:hover {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+button.logo-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: none;
+  outline: none;
+}
+
+button.logo-btn:focus,
+button.logo-btn:active {
+  outline: none;
+  box-shadow: none;
+}
+.about-logos {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0;
+}
+@media (max-width: 700px) {
+  .about-container {
+    padding: 16px 4px;
+    max-width: 98vw;
+  }
+  .about-card {
+    padding: 14px 6px;
   }
 }
