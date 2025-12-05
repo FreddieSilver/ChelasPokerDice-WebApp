@@ -1,7 +1,7 @@
 import type {
-  EventInput,
+  LobbyInput,
   TimeSlot,
-  TimeSlotInput, UserLoginInput, TokenOutput,
+  UserLoginInput, TokenOutput,
   UserRegisterInput,
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
@@ -105,20 +105,8 @@ export const api = {
     return fetchApi<any>(`/events/${eventId}/details`);
   },
 
-  async createEvent(input: EventInput): Promise<number> {
-    return fetchApi<number>("/events", {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(input),
-    });
-  },
-
-  // TimeSlots
-  async createFreeTimeSlot(
-    eventId: number,
-    input: TimeSlotInput
-  ): Promise<TimeSlot> {
-    return fetchApi<TimeSlot>(`/events/${eventId}/timeslots`, {
+  async createLobby(input: LobbyInput): Promise<number> {
+    return fetchApi<number>("/lobbies", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify(input),

@@ -33,12 +33,11 @@ class UserServices(
         validationInfo: PasswordValidationInfo,
     ) = passwordEncoder.matches(password, validationInfo.validationInfo)
 
-    fun isSafePassword(password: String) =
-        password.length > 8 &&
+    private fun isSafePassword(password: String) =
+        password.length >= 4 &&
             password.any { it.isDigit() } &&
             password.any { it.isUpperCase() } &&
             password.any { it.isLowerCase() } &&
-            password.all { it.isLetterOrDigit() || it in "_-!@#\$%&*()" } &&
             password.isNotBlank()
 
     private fun verifyPassword(password: String) =
