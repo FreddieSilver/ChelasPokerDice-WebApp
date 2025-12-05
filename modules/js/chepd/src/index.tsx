@@ -6,8 +6,7 @@ import { Layout } from "./components/Layout";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
 import { UserProfile } from "./components/UserProfile";
-import { EventsList } from "./components/EventsList";
-import { EventDetails } from "./components/EventDetails";
+import { LobbyList } from "./components/LobbyList.tsx";
 import { CreateEvent } from "./components/CreateEvent";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
@@ -18,7 +17,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <EventsList />,
+        element: <LobbyList />,
       },
       {
         path: "login",
@@ -43,10 +42,6 @@ const router = createBrowserRouter([
             <CreateEvent />
           </ProtectedRoute>
         ),
-      },
-      {
-        path: "events/:eventId",
-        element: <EventDetails />,
       },
     ],
   },

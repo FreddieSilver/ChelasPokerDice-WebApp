@@ -5,12 +5,16 @@ export interface User {
   email: string;
 }
 
-export interface Event {
+export interface Lobby {
   id: number;
-  title: string;
+  name: string;
   description: string;
-  organizer: User;
-  selectionType: "SINGLE" | "MULTIPLE";
+  owner: User;
+  expectedUsers: number;
+  players: User[];
+  rounds: number;
+  timePerRound: number;
+  createdAt: string;
 }
 
 export interface TimeSlot {
@@ -37,15 +41,10 @@ export interface UserRegisterInput {
 
 
 
-export interface EventInput {
+export interface LobbyInput {
   title: string;
   description: string;
   selectionType: "SINGLE" | "MULTIPLE";
-}
-
-export interface TimeSlotInput {
-  startTime: string;
-  durationInMinutes: number;
 }
 
 export interface UserLoginInput {
@@ -62,10 +61,4 @@ export interface Problem {
   title: string;
   status: number;
   detail: string;
-}
-
-export interface EventDetails {
-  event: Event;
-  timeSlots: TimeSlot[];
-  participantsBySlot: { [key: number]: Participant[] };
 }

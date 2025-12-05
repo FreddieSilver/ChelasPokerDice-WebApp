@@ -19,26 +19,28 @@ export default defineConfig({
 
         // Advanced proxy configuration to handle connection lifecycle
         // This ensures proper cleanup of connections and error handling
-        configure: (proxy) => {
-          proxy.on("error", (err, req, res) => {
-            console.log("error connection upstream")
-            res.writeHead(502)
-            res.end()
-          })
-          proxy.on("proxyRes", (proxyRes, _, res) => {
-            const upstreamSocket = proxyRes.socket
-            console.log("upstream connected")
-            if(upstreamSocket) {
-              upstreamSocket.once('close', () => {
-                console.log("upstream closed")
-                if(!res.writableFinished) {
-                  console.log("destroying downstream")
-                  res.destroy()
-                }
-              })
-            }
-          })
-        },
+        //
+        // configure: (proxy) => {
+        //   proxy.on("error", (err, req, res) => {
+        //     console.log("error connection upstream")
+        //     res.writeHead(502)
+        //     res.end()
+        //   })
+        //   proxy.on("proxyRes", (proxyRes, _, res) => {
+        //     const upstreamSocket = proxyRes.socket
+        //     console.log("upstream connected")
+        //     if(upstreamSocket) {
+        //       upstreamSocket.once('close', () => {
+        //         console.log("upstream closed")
+        //         if(!res.writableFinished) {
+        //           console.log("destroying downstream")
+        //           res.destroy()
+        //         }
+        //       })
+        //     }
+        //   })
+        // },
+
       },
     },
   },

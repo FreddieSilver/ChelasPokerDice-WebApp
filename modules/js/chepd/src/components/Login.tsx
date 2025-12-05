@@ -2,7 +2,7 @@ import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api";
 import { useAuth } from "../AuthContext";
-import "../styles/App.css";
+import "../index.css";
 
 // State type
 type State = {

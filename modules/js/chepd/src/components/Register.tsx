@@ -1,7 +1,7 @@
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api";
-import "../styles/App.css";
+import "../index.css";
 
 type State = {
   name: string;
