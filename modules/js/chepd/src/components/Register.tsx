@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { api, ApiError } from "../api";
 import "../styles/App.css";
 
-// State type
 type State = {
   name: string;
   email: string;
@@ -13,14 +12,12 @@ type State = {
   stage: "editing" | "posting" | "succeed" | "failed";
 };
 
-// Action types
 type Action =
-  | { type: "input-change"; name: string; email: string; password: string }
-  | { type: "post" }
-  | { type: "success" }
-  | { type: "error"; message: string };
+    | { type: "input-change"; name: string; email: string; password: string; invitation: string }
+    | { type: "post" }
+    | { type: "success" }
+    | { type: "error"; message: string };
 
-// Reducer function
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "input-change":
@@ -29,6 +26,7 @@ function reducer(state: State, action: Action): State {
         name: action.name,
         email: action.email,
         password: action.password,
+        invitation: action.invitation
       };
     case "post":
       return {
@@ -56,7 +54,6 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-// Initial state
 const initialState: State = {
   name: "",
   email: "",
@@ -96,77 +93,101 @@ export function Register() {
   };
 
   return (
-    <div className="register-container">
-      <div className="register-card">
-        <h2>Register</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Name:
-              <input
-                type="text"
-                value={state.name}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: e.target.value,
-                    email: state.email,
-                    password: state.password,
-                  })
-                }
-                required
-                className="register-form-input"
-              />
-            </label>
-          </div>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Email:
-              <input
-                type="email"
-                value={state.email}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: state.name,
-                    email: e.target.value,
-                    password: state.password,
-                  })
-                }
-                required
-                className="register-form-input"
-              />
-            </label>
-          </div>
-          <div className="register-form-group">
-            <label className="register-form-label">
-              Password:
-              <input
-                type="password"
-                value={state.password}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    name: state.name,
-                    email: state.email,
-                    password: e.target.value,
-                  })
-                }
-                required
-                className="register-form-input"
-              />
-            </label>
-          </div>
-          {state.error && <div className="register-error">{state.error}</div>}
-          <button
-            type="submit"
-            disabled={state.stage === "posting"}
-            className="register-submit-btn"
-          >
-            {state.stage === "posting" ? "Registering..." : "Register"}
-          </button>
-        </form>
+      <div className="register-container">
+        <div className="register-card">
+          <h2>Register</h2>
+          <form onSubmit={handleSubmit}>
+            <div className="register-form-group">
+              <label className="register-form-label">
+                Name:
+                <input
+                    type="text"
+                    value={state.name}
+                    onChange={(e) =>
+                        dispatch({
+                          type: "input-change",
+                          name: e.target.value,
+                          email: state.email,
+                          password: state.password,
+                          invitation: state.invitation
+                        })
+                    }
+                    required
+                    className="register-form-input"
+                />
+              </label>
+            </div>
+            <div className="register-form-group">
+              <label className="register-form-label">
+                Email:
+                <input
+                    type="email"
+                    value={state.email}
+                    onChange={(e) =>
+                        dispatch({
+                          type: "input-change",
+                          name: state.name,
+                          email: e.target.value,
+                          password: state.password,
+                          invitation: state.invitation
+                        })
+                    }
+                    required
+                    className="register-form-input"
+                />
+              </label>
+            </div>
+            <div className="register-form-group">
+              <label className="register-form-label">
+                Password:
+                <input
+                    type="password"
+                    value={state.password}
+                    onChange={(e) =>
+                        dispatch({
+                          type: "input-change",
+                          name: state.name,
+                          email: state.email,
+                          password: e.target.value,
+                          invitation: state.invitation
+                        })
+                    }
+                    required
+                    className="register-form-input"
+                />
+              </label>
+            </div>
+            <div className="register-form-group">
+              <label className="register-form-label">
+                Invitation Code:
+                <input
+                    type="text"
+                    value={state.invitation}
+                    onChange={(e) =>
+                        dispatch({
+                          type: "input-change",
+                          name: state.name,
+                          email: state.email,
+                          password: state.password,
+                          invitation: e.target.value
+                        })
+                    }
+                    required
+                    className="register-form-input"
+                />
+              </label>
+            </div>
+
+            {state.error && <div className="register-error">{state.error}</div>}
+            <button
+                type="submit"
+                disabled={state.stage === "posting"}
+                className="register-submit-btn"
+            >
+              {state.stage === "posting" ? "Registering..." : "Register"}
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
   );
 }

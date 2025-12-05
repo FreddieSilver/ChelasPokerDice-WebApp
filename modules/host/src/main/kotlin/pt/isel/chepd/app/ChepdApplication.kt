@@ -13,12 +13,14 @@ import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.web.bind.annotation.CrossOrigin
 import pt.isel.chepd.domain.Sha256TokenEncoder
 import pt.isel.chepd.domain.UsersDomainConfig
 import java.time.Clock
 import java.time.Duration
 
 @SpringBootApplication(scanBasePackages = ["pt.isel.chepd"])
+@CrossOrigin(origins = ["http://localhost:5173"])
 class ChepdApplication {
     @Bean
     fun jdbi() =

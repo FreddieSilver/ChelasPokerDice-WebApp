@@ -6,7 +6,7 @@ import type {
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL = "/api";
 
 class ApiError extends Error {
   public status: number;

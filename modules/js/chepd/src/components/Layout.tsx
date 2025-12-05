@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate } from "react-router";
+import { NavLink, Outlet, useNavigate, Link } from "react-router";
 import { useAuth } from "../AuthContext";
 import "../styles/App.css";
 
@@ -12,44 +12,60 @@ export function Layout() {
   };
 
   return (
-    <div className="layout-container">
-      <nav className="layout-nav">
-        <div className="layout-nav-left">
-          <h1 className="layout-nav-title">Agenda App</h1>
-          <div className="layout-nav-links">
-            <Link to="/" className="layout-nav-link">
-              Events
+      <div className="layout-wrapper">
+        <header className="navbar">
+          <div className="navbar-container">
+            <Link to="/" className="navbar-logo">
+              Chelas Poker Dice
             </Link>
-            <Link to="/create-event" className="layout-nav-link">
-              Create Event
-            </Link>
+
+            <nav className="navbar-links">
+              <NavLink
+                  to="/"
+                  className={({ isActive }) =>
+                      `nav-link ${isActive ? "active" : ""}`
+                  }
+                  end
+              >
+                Lobbies
+              </NavLink>
+            </nav>
+
+            <div className="navbar-auth">
+              {user ? (
+                  <>
+                    <NavLink
+                        to="/me"
+                        className={({ isActive }) =>
+                            `nav-link ${isActive ? "active" : ""}`
+                        }
+                    >
+                      {user.name}
+                    </NavLink>
+                    <button
+                        onClick={handleLogout}
+                        className="btn-logout"
+                    >
+                      Logout
+                    </button>
+                  </>
+              ) : (
+                  <div className="auth-buttons">
+                    <Link to="/login" className="nav-link">
+                      Login
+                    </Link>
+                    <Link to="/register" className="btn-primary-outline">
+                      Register
+                    </Link>
+                  </div>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="layout-nav-right">
-          {user ? (
-            <>
-              <Link to="/me" className="layout-nav-link">
-                {user.name}
-              </Link>
-              <button onClick={handleLogout} className="layout-logout-btn">
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="layout-nav-link">
-                Login
-              </Link>
-              <Link to="/register" className="layout-nav-link">
-                Register
-              </Link>
-            </>
-          )}
-        </div>
-      </nav>
-      <main className="layout-main">
-        <Outlet />
-      </main>
-    </div>
+        </header>
+
+        <main className="main-content">
+          <Outlet />
+        </main>
+      </div>
   );
 }

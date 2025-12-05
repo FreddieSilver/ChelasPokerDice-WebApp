@@ -1,3 +1,4 @@
+import "./index.css";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AuthProvider } from "./AuthContext";
@@ -52,10 +53,10 @@ const router = createBrowserRouter([
 ]);
 
 const container =
-    document.getElementById("container") ??
+    document.getElementById("root") ??
     (() => {
       const el = document.createElement("div");
-      el.id = "container";
+      el.id = "root";
       document.body.appendChild(el);
       return el;
     })();
