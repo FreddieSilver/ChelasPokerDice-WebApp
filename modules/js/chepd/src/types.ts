@@ -1,14 +1,20 @@
 // API Types
 export interface User {
   id: number;
-  name: string;
-  email: string;
+  name: Name;
+  email: Email;
+}
+
+export interface UserAuth{
+    id: number;
+    name: string;
+    email: string;
 }
 
 export interface Lobby {
   id: number;
-  name: string;
-  description: string;
+  name: Name;
+  description: Description;
   owner: User;
   expectedUsers: number;
   players: User[];
@@ -16,6 +22,19 @@ export interface Lobby {
   timePerRound: number;
   createdAt: string;
 }
+
+export interface Name{
+    name: string;
+}
+
+export interface Email{
+    email: string;
+}
+
+export interface Description{
+    description: string;
+}
+
 
 export interface TimeSlot {
   id: number;
@@ -35,16 +54,18 @@ export interface UserRegisterInput {
   name: string;
   email: string;
   password: string;
-  invitation: string;
+  invitationCode: string;
 }
 
 
 
 
 export interface LobbyInput {
-  title: string;
+  name: string;
   description: string;
-  selectionType: "SINGLE" | "MULTIPLE";
+  timePerRound: number;
+  rounds: number;
+  expectedUsers: number;
 }
 
 export interface UserLoginInput {

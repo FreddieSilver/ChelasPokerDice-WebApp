@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-@RestController
+//@RestController
 class SSEController {
     // Important: mutable state on a singleton service
     private val listeners = mutableListOf<() -> Unit>()

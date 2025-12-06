@@ -90,22 +90,18 @@ export const api = {
     });
   },
 
-  async getMe(): Promise<any> {
-    return fetchApi<any>("/me", {
+  // Lobbies
+  async getAllLobbies(): Promise<any[]> {
+    return fetchApi<any[]>("/lobbies",{
       headers: getAuthHeaders(),
     });
   },
 
-  // Events
-  async getAllEvents(): Promise<any[]> {
-    return fetchApi<any[]>("/events");
+  async getLobbyDetails(lobbyId: number): Promise<any> {
+    return fetchApi<any>(`/lobbies/${lobbyId}`);
   },
 
-  async getEventDetails(eventId: number): Promise<any> {
-    return fetchApi<any>(`/events/${eventId}/details`);
-  },
-
-  async createLobby(input: LobbyInput): Promise<number> {
+  async createLobby(input: LobbyInput): Promise<any> {
     return fetchApi<number>("/lobbies", {
       method: "POST",
       headers: getAuthHeaders(),

@@ -1,4 +1,4 @@
-import "./index.css";
+import "./styles/App.css";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AuthProvider } from "./AuthContext";
@@ -6,9 +6,11 @@ import { Layout } from "./components/Layout";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
 import { UserProfile } from "./components/UserProfile";
-import { LobbyList } from "./components/LobbyList.tsx";
-import { CreateEvent } from "./components/CreateEvent";
+import { LobbyList } from "./components/LobbyList";
+import { AboutPage } from "./components/AboutPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import {CreateLobby} from "./components/CreateLobby.tsx";
+
 
 const router = createBrowserRouter([
   {
@@ -16,8 +18,17 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       {
-        index: true,
-        element: <LobbyList />,
+        path: "lobbies",
+        element:
+          <LobbyList />
+      },
+      {
+        path: "/lobbies/create",
+        element: (
+            <ProtectedRoute>
+                <CreateLobby/>
+            </ProtectedRoute>
+        )
       },
       {
         path: "login",
@@ -35,14 +46,12 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      {
-        path: "create-event",
-        element: (
-          <ProtectedRoute>
-            <CreateEvent />
-          </ProtectedRoute>
-        ),
-      },
+        {
+         path: "about",
+         element: (
+             <AboutPage/>
+         )
+        }
     ],
   },
 ]);
