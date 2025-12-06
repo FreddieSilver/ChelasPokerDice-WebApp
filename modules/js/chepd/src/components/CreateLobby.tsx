@@ -85,7 +85,7 @@ export function CreateLobby() {
         dispatch({ type: "post" });
 
         try{
-            await api.createLobby(
+            const newLobby = await api.createLobby(
                 {
                     name: state.name,
                     description: state.description,
@@ -95,7 +95,7 @@ export function CreateLobby() {
                 }
             );
             dispatch({ type: "success" });
-            navigate("/lobbies");
+            navigate(`/lobbies/${newLobby.id}`);
         } catch (error) {
             if (error instanceof ApiError) {
                 dispatch({ type: "error", message: error.message });

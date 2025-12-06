@@ -6,54 +6,64 @@ import { Layout } from "./components/Layout";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
 import { UserProfile } from "./components/UserProfile";
-import { LobbyList } from "./components/LobbyList";
+import LobbyList from "./components/LobbyList";
+import Lobby from  "./components/Lobby";
 import { AboutPage } from "./components/AboutPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import {CreateLobby} from "./components/CreateLobby.tsx";
 
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Layout />,
-    children: [
-      {
-        path: "lobbies",
-        element:
-          <LobbyList />
-      },
-      {
-        path: "/lobbies/create",
-        element: (
-            <ProtectedRoute>
-                <CreateLobby/>
-            </ProtectedRoute>
-        )
-      },
-      {
-        path: "login",
-        element: <Login />,
-      },
-      {
-        path: "register",
-        element: <Register />,
-      },
-      {
-        path: "me",
-        element: (
-          <ProtectedRoute>
-            <UserProfile />
-          </ProtectedRoute>
-        ),
-      },
-        {
-         path: "about",
-         element: (
-             <AboutPage/>
-         )
-        }
-    ],
-  },
+    {
+        path: "/",
+        element: <Layout />,
+        children: [
+          {
+            path: "lobbies",
+            element:
+              <LobbyList />
+          },
+          {
+            path: "/lobbies/create",
+            element: (
+                <ProtectedRoute>
+                    <CreateLobby/>
+                </ProtectedRoute>
+            )
+          },
+          {
+            path: "/lobbies/:id",
+              element: (
+                  <ProtectedRoute>
+                      <Lobby />
+                  </ProtectedRoute>
+              )
+
+          },
+          {
+            path: "login",
+            element: <Login />,
+          },
+          {
+            path: "register",
+            element: <Register />,
+          },
+          {
+            path: "me",
+            element: (
+              <ProtectedRoute>
+                <UserProfile />
+              </ProtectedRoute>
+            ),
+          },
+            {
+             path: "about",
+             element: (
+                 <AboutPage/>
+             )
+            }
+        ],
+    },
 ]);
 
 const container =
