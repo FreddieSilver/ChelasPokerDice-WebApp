@@ -7,6 +7,9 @@ import pt.isel.chepd.domain.Name
 import pt.isel.chepd.domain.Status
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.event.Event
+import pt.isel.chepd.services.event.EventNotificationsService
+import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
 import java.time.Clock
@@ -14,6 +17,7 @@ import java.time.Clock
 @Named
 class LobbyServices(
     private val trxManager : TransactionManager,
+    private val eventService: EventNotificationsService
 ) {
     private val clock: Clock = Clock.systemUTC()
     fun createLobby(
@@ -64,6 +68,22 @@ class LobbyServices(
             }
             val updated = lobby.copy(players = lobby.players + user)
             repoLobbies.update(updated)
+
+            // Notify listeners that a player joined
+            try {
+                eventService.notifyLobby(
+                    lobbyId,
+                    Event(
+                        type = EventType.PLAYER_JOINED,
+                        id = lobbyId,
+                        message = "Player joined",
+                        data = mapOf("player" to user)
+                    )
+                )
+            } catch (_: Throwable) {
+                // non-fatal
+            }
+
             success(updated)
         }
     }
@@ -87,6 +107,29 @@ class LobbyServices(
             if (match != null && match.status != Status.CLOSED) {
                 return@run failure(LobbyError.LobbyHasMatch)
             }
+
+            // Notify remaining users that the lobby is closed (players left)
+            try {
+                eventService.notifyLobby(
+                    lobbyId,
+                    Event(
+                        type = EventType.PLAYER_LEFT,
+                        id = lobbyId,
+                        message = "Lobby closed",
+                        data = mapOf("lobbyClosed" to true)
+                    )
+                )
+            } catch (_: Throwable) {
+                // swallow
+            }
+
+            // close SSE connections related to this lobby
+            try {
+                eventService.closeGameConnections(lobbyId)
+            } catch (_: Throwable) {
+                // swallow
+            }
+
             repoLobbies.deleteById(lobby.id)
             success(Unit)
         }

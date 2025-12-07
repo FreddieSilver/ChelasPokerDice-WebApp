@@ -1,18 +1,22 @@
 package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.event.EventNotificationsService
 import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
 
 @RestController
 class LobbyController(
     val lobbyServices: LobbyServices,
+    val eventService: EventNotificationsService,
 ) {
     @PostMapping("api/lobbies")
     fun createLobby(
@@ -147,6 +151,23 @@ class LobbyController(
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
                             .body("Couldn't join lobby")
                 }
+        }
+    }
+
+    @GetMapping("api/lobbies/{lobbyId}/events", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    fun subscribeLobbyEvents(
+        user: AuthenticatedUser,
+        @PathVariable lobbyId: Int,
+    ): ResponseEntity<*> {
+        // ensure lobby exists
+        when (val lobbyResult = lobbyServices.getLobby(lobbyId)) {
+            is Success -> {
+                val emitter = SseEmitter(Long.MAX_VALUE)
+                eventService.subscribe(user.user.id, lobbyId, emitter)
+                return ResponseEntity.ok().body(emitter)
+            }
+            is Failure ->
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found")
         }
     }
 }

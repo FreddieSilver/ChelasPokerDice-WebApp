@@ -20,6 +20,9 @@ dependencies {
     testImplementation("org.springframework:spring-test:6.2.11")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.springframework:spring-webmvc:6.2.11")
+    implementation("org.slf4j:slf4j-api:2.0.7")
+    implementation("jakarta.annotation:jakarta.annotation-api:2.1.1")
 }
 
 kotlin {
