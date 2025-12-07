@@ -3,6 +3,7 @@ import {useEffect,useReducer} from "react";
 import { useParams, Link } from "react-router";
 import type { Lobby } from "../types";
 import "../styles/App.css";
+import {useAuth} from "../AuthContext.tsx";
 
 type State = {
     lobby: Lobby | null;
@@ -48,6 +49,7 @@ const initialState: State = {
 }
 
 export default function Lobby() {
+    const { user } = useAuth();
     const { id } = useParams();
     const [state, dispatch] = useReducer(reducer, initialState);
 
@@ -82,6 +84,11 @@ export default function Lobby() {
         </div>);
 
     }
+
+    const isOwner = user?.id === state.lobby.owner.id;
+    const isJoined = state.lobby.players.some((p) => p.id === user?.id);
+
+
     return (
         <div className="card-container">
             <div style={{ marginBottom: "1rem" }}>
@@ -122,16 +129,46 @@ export default function Lobby() {
                                     }}
                                 >
                                     <span>{player.name.name}</span>
-                                    {player.id === state.lobby?.owner.id && <span style={{fontSize: '0.8em', color: 'var(--color-primary)'}}>HOST</span>}
+                                    {player.id === state.lobby?.owner.id &&
+                                        <span style={{fontSize: '0.8em', color: 'var(--color-primary)'}}>
+                                            HOST
+                                        </span>}
                                 </div>
                             ))}
                         </div>
                     </div>
                 </div>
-                <div style={{ display: "flex", gap: "1rem" }}>
-                    <button className="primary" style={{ flex: 1 }}>
-                        Join Game
+                <div style={{display: "flex", gap: "1rem"}}>
+                    {isOwner ? (
+                        <button
+                            className="primary"
+                            style={{flex: 1}}
+                            onClick={() => {}}
+                            >
+                            Start Game
+                        </button>
+                    ): isJoined ? (
+                    <button
+                        disabled
+                        style={{
+                            flex: 1,
+                            backgroundColor: "#555",
+                            color: "#aaa",
+                            cursor: "default",
+                            borderColor: "#555"
+                        }}
+                    >
+                        Joined
                     </button>
+                    ) : (
+                    <button
+                        className="primary"
+                        style={{flex: 1}}
+                        onClick={() => {}}
+                    >
+                        Join Lobby
+                    </button>
+                    )}
                 </div>
             </div>
         </div>
