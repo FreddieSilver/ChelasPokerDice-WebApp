@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useState, useMemo } from "react";
-import type { User } from "./types";
+import type { UserAuth } from "./types";
 import { api, getAuthHeaders } from "./api";
 import { useFetch } from "./hooks/useFetch";
 
 interface AuthContextType {
-  user: User | null;
+  user: UserAuth | null;
   token: string | null;
   login: (token: string) => Promise<void>;
   logout: () => void;
@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const authHeaders = useMemo(() => getAuthHeaders(), [token]);
-  const userState = useFetch<User>(token ? "/me" : undefined, {
+  const userState = useFetch<UserAuth>(token ? "/me" : undefined, {
     headers: authHeaders,
   });
 

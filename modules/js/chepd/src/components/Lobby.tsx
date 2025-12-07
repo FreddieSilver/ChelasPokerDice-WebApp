@@ -1,0 +1,177 @@
+import { api } from "../api";
+import {useEffect,useReducer} from "react";
+import { useParams, Link } from "react-router";
+import type { Lobby } from "../types";
+import "../styles/App.css";
+import {useAuth} from "../AuthContext.tsx";
+
+type State = {
+    lobby: Lobby | null;
+    loading: boolean;
+    error: string | null;
+}
+
+type Action =
+    | { type: "fetching" }
+    | { type: "fetch-success"; lobby: Lobby }
+    | { type: "fetch-error"; message: string };
+
+function reducer(state: State, action: Action): State {
+    switch (action.type) {
+        case "fetching":
+            return {
+                ...state,
+                loading: true,
+                error: null,
+            };
+        case "fetch-success":
+            return {
+                ...state,
+                lobby: action.lobby,
+                loading: false,
+                error: null,
+            }
+        case "fetch-error":
+            return {
+                ...state,
+                loading: false,
+                error: action.message,
+            }
+        default:
+            return state;
+            }
+}
+
+const initialState: State = {
+    lobby: null,
+    loading: true,
+    error: null,
+}
+
+export default function Lobby() {
+    const { user } = useAuth();
+    const { id } = useParams();
+    const [state, dispatch] = useReducer(reducer, initialState);
+
+    useEffect(() => {
+        const fetchLobby = async () => {
+            dispatch({ type: "fetching" });
+            try {
+                if (id) {
+                    const data = await api.getLobbyDetails(Number(id));
+                    dispatch({ type: "fetch-success", lobby: data });
+                } else {
+                    dispatch({ type: "fetch-error", message: "Invalid lobby ID" });
+                }
+            } catch (err) {
+                console.error("Failed to fetch lobby:", err);
+                dispatch({ type: "fetch-error", message: "Failed to fetch lobby" });
+            }
+        };
+        fetchLobby();
+    }, [id]);
+
+    if (state.loading) {
+        return <div className="lobby-list-loading">Loading Lobby...</div>;
+    }
+
+    if (state.error || !state.lobby) {
+        return(
+        <div className="lobby-list-error">
+            {state.error || "Lobby not found"}
+            <br />
+            <Link to="/lobbies">Return to List</Link>
+        </div>);
+
+    }
+
+    const isOwner = user?.id === state.lobby.owner.id;
+    const isJoined = state.lobby.players.some((p) => p.id === user?.id);
+
+
+    return (
+        <div className="card-container">
+            <div style={{ marginBottom: "1rem" }}>
+                <Link to="/lobbies" className="nav-link">
+                    ← Back to Lobbies
+                </Link>
+            </div>
+
+            <div className="card">
+                <div style={{ borderBottom: "1px solid var(--color-border)", paddingBottom: "1rem", marginBottom: "1rem" }}>
+                    <h1 style={{ marginBottom: "0.5rem" }}>{state.lobby.name.name}</h1>
+                    <p style={{ color: "var(--color-text-muted)" }}>{state.lobby.description.description}</p>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginBottom: "2rem" }}>
+                    <div>
+                        <h3>Game Settings</h3>
+                        <ul style={{ listStyle: "none", padding: 0, lineHeight: "2" }}>
+                            <li><strong>Rounds:</strong> {state.lobby.rounds}</li>
+                            <li><strong>Time per Round:</strong> {state.lobby.timePerRound}s</li>
+                            <li><strong>Max Players:</strong> {state.lobby.expectedUsers}</li>
+                            <li><strong>Host:</strong> {state.lobby.owner.name.name}</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3>Players ({state.lobby.players.length}/{state.lobby.expectedUsers})</h3>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                            {state.lobby.players.map((player) => (
+                                <div
+                                    key={player.id}
+                                    style={{
+                                        padding: "0.5rem",
+                                        backgroundColor: "var(--color-bg)",
+                                        borderRadius: "var(--radius-sm)",
+                                        border: "1px solid var(--color-border)",
+                                        display: "flex",
+                                        justifyContent: "space-between"
+                                    }}
+                                >
+                                    <span>{player.name.name}</span>
+                                    {player.id === state.lobby?.owner.id &&
+                                        <span style={{fontSize: '0.8em', color: 'var(--color-primary)'}}>
+                                            HOST
+                                        </span>}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div style={{display: "flex", gap: "1rem"}}>
+                    {isOwner ? (
+                        <button
+                            className="primary"
+                            style={{flex: 1}}
+                            onClick={() => {}}
+                            >
+                            Start Game
+                        </button>
+                    ): isJoined ? (
+                    <button
+                        disabled
+                        style={{
+                            flex: 1,
+                            backgroundColor: "#555",
+                            color: "#aaa",
+                            cursor: "default",
+                            borderColor: "#555"
+                        }}
+                    >
+                        Joined
+                    </button>
+                    ) : (
+                    <button
+                        className="primary"
+                        style={{flex: 1}}
+                        onClick={() => {}}
+                    >
+                        Join Lobby
+                    </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+
+}

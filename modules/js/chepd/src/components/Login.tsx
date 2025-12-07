@@ -2,7 +2,7 @@ import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api";
 import { useAuth } from "../AuthContext";
-import "../index.css";
+import "../styles/App.css";
 
 // State type
 type State = {
@@ -52,7 +52,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-// Initial state
+// initial state
 const initialState: State = {
   email: "",
   password: "",

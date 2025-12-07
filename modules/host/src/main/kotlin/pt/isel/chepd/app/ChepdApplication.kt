@@ -20,7 +20,6 @@ import java.time.Clock
 import java.time.Duration
 
 @SpringBootApplication(scanBasePackages = ["pt.isel.chepd"])
-@CrossOrigin(origins = ["http://localhost:5173"])
 class ChepdApplication {
     @Bean
     fun jdbi() =

@@ -1,19 +1,19 @@
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api";
-import "../index.css";
+import "../styles/App.css";
 
 type State = {
   name: string;
   email: string;
   password: string;
-  invitation: string;
+  invitationCode: string;
   error: string | undefined;
   stage: "editing" | "posting" | "succeed" | "failed";
 };
 
 type Action =
-    | { type: "input-change"; name: string; email: string; password: string; invitation: string }
+    | { type: "input-change"; name: string; email: string; password: string; invitationCode: string }
     | { type: "post" }
     | { type: "success" }
     | { type: "error"; message: string };
@@ -26,7 +26,7 @@ function reducer(state: State, action: Action): State {
         name: action.name,
         email: action.email,
         password: action.password,
-        invitation: action.invitation
+        invitationCode: action.invitationCode
       };
     case "post":
       return {
@@ -39,7 +39,7 @@ function reducer(state: State, action: Action): State {
         name: "",
         email: "",
         password: "",
-        invitation: "",
+        invitationCode: "",
         error: undefined,
         stage: "succeed",
       };
@@ -58,7 +58,7 @@ const initialState: State = {
   name: "",
   email: "",
   password: "",
-  invitation: "",
+  invitationCode: "",
   error: undefined,
   stage: "editing",
 };
@@ -76,7 +76,7 @@ export function Register() {
         name: state.name,
         email: state.email,
         password: state.password,
-        invitation: state.invitation
+        invitationCode: state.invitationCode,
       });
       dispatch({ type: "success" });
       navigate("/login");
@@ -109,7 +109,7 @@ export function Register() {
                           name: e.target.value,
                           email: state.email,
                           password: state.password,
-                          invitation: state.invitation
+                          invitationCode: state.invitationCode
                         })
                     }
                     required
@@ -129,7 +129,7 @@ export function Register() {
                           name: state.name,
                           email: e.target.value,
                           password: state.password,
-                          invitation: state.invitation
+                          invitationCode: state.invitationCode
                         })
                     }
                     required
@@ -149,7 +149,7 @@ export function Register() {
                           name: state.name,
                           email: state.email,
                           password: e.target.value,
-                          invitation: state.invitation
+                          invitationCode: state.invitationCode
                         })
                     }
                     required
@@ -162,14 +162,14 @@ export function Register() {
                 Invitation Code:
                 <input
                     type="text"
-                    value={state.invitation}
+                    value={state.invitationCode}
                     onChange={(e) =>
                         dispatch({
                           type: "input-change",
                           name: state.name,
                           email: state.email,
                           password: state.password,
-                          invitation: e.target.value
+                          invitationCode: e.target.value
                         })
                     }
                     required

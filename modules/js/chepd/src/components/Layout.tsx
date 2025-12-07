@@ -21,7 +21,7 @@ export function Layout() {
 
             <nav className="navbar-links">
               <NavLink
-                  to="/"
+                  to="/lobbies"
                   className={({ isActive }) =>
                       `nav-link ${isActive ? "active" : ""}`
                   }
@@ -29,6 +29,15 @@ export function Layout() {
               >
                 Lobbies
               </NavLink>
+                <NavLink
+                    to="/about"
+                    className={({ isActive }) =>
+                        `nav-link ${isActive ? "active" : ""}`
+                    }
+                    end
+                >
+                    About
+                </NavLink>
             </nav>
 
             <div className="navbar-auth">
