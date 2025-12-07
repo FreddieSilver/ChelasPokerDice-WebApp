@@ -159,7 +159,7 @@ class LobbyController(
         @PathVariable lobbyId: Int,
     ): ResponseEntity<*> {
         // ensure lobby exists
-        when (val lobbyResult = lobbyServices.getLobby(lobbyId)) {
+        when (lobbyServices.getLobby(lobbyId)) {
             is Success -> {
                 val emitter = SseEmitter(Long.MAX_VALUE)
                 eventService.subscribe(user.user.id, lobbyId, emitter)

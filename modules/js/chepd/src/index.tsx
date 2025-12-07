@@ -8,6 +8,7 @@ import { Register } from "./components/Register";
 import { UserProfile } from "./components/UserProfile";
 import LobbyList from "./components/LobbyList";
 import Lobby from  "./components/Lobby";
+import TitleScreen from "./components/TitleScreen.tsx";
 import { AboutPage } from "./components/AboutPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import {CreateLobby} from "./components/CreateLobby.tsx";
@@ -18,11 +19,15 @@ const router = createBrowserRouter([
         path: "/",
         element: <Layout />,
         children: [
-          {
-            path: "lobbies",
-            element:
-              <LobbyList />
-          },
+            {
+                path: "",
+                element: <TitleScreen/>
+            },
+            {
+                path: "lobbies",
+                element:
+                  <LobbyList />
+            },
           {
             path: "/lobbies/create",
             element: (
