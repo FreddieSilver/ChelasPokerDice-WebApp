@@ -88,6 +88,46 @@ class LobbyServices(
         }
     }
 
+    // new: allow a user to leave a lobby
+    fun leaveLobby(
+        lobbyId: Int,
+        userId: Int,
+    ): Either<LobbyError, Lobby> {
+        return trxManager.run {
+            val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(LobbyError.LobbyNotFound)
+            val user = repoUsers.findById(userId) ?: return@run failure(LobbyError.UserNotFound)
+
+            // owner cannot "leave" the lobby; they must delete it instead
+            if (lobby.owner.id == userId) {
+                return@run failure(LobbyError.UnauthorizedAction)
+            }
+
+            if (lobby.players.none { it.id == userId }) {
+                return@run failure(LobbyError.UserNotInLobby)
+            }
+
+            val updated = lobby.copy(players = lobby.players.filter { it.id != userId })
+            repoLobbies.update(updated)
+
+            // Notify listeners that a player left
+            try {
+                eventService.notifyLobby(
+                    lobbyId,
+                    Event(
+                        type = EventType.PLAYER_LEFT,
+                        id = lobbyId,
+                        message = "Player left",
+                        data = mapOf("player" to user)
+                    )
+                )
+            } catch (_: Throwable) {
+                // non-fatal
+            }
+
+            success(updated)
+        }
+    }
+
     fun getLobbies(): List<Lobby> {
         return trxManager.run {
              repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }
@@ -113,23 +153,16 @@ class LobbyServices(
                 eventService.notifyLobby(
                     lobbyId,
                     Event(
-                        type = EventType.PLAYER_LEFT,
+                        type = EventType.LOBBY_DELETED,
                         id = lobbyId,
                         message = "Lobby closed",
                         data = mapOf("lobbyClosed" to true)
                     )
                 )
+                eventService.closeMatchConnections(lobbyId)
             } catch (_: Throwable) {
                 // swallow
             }
-
-            // close SSE connections related to this lobby
-            try {
-                eventService.closeGameConnections(lobbyId)
-            } catch (_: Throwable) {
-                // swallow
-            }
-
             repoLobbies.deleteById(lobby.id)
             success(Unit)
         }

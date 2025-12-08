@@ -153,6 +153,43 @@ class LobbyController(
         }
     }
 
+    @PatchMapping("api/lobbies/{lobbyId}/leave")
+    fun leaveLobby(
+        user: AuthenticatedUser,
+        @PathVariable lobbyId: Int,
+    ): ResponseEntity<*> {
+        return when (val result = lobbyServices.leaveLobby(lobbyId, user.user.id)) {
+            is Success -> ResponseEntity.ok(result.value)
+            is Failure ->
+                when (result.value) {
+                    LobbyError.LobbyNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Lobby not found")
+
+                    LobbyError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("User not found")
+
+                    LobbyError.UserNotInLobby ->
+                        ResponseEntity
+                            .status(HttpStatus.CONFLICT)
+                            .body("User is not in the lobby")
+
+                    LobbyError.UnauthorizedAction ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("Owner cannot leave the lobby; delete the lobby instead")
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Couldn't leave lobby")
+                }
+        }
+    }
+
     @GetMapping("api/lobbies/{lobbyId}/events", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun subscribeLobbyEvents(
         user: AuthenticatedUser,

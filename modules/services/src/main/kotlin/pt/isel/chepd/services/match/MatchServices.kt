@@ -95,17 +95,18 @@ class MatchServices(
                 }
             }
             match = repoMatches.updateMatch(match.copy(status = Status.CLOSED))
-
+            val lobbyId = match.lobby.id
             try {
                 eventService.notifyLobby(
-                    match.lobby.id,
+                    lobbyId,
                     Event(
                         type = EventType.MATCH_ENDED,
-                        id = match.lobby.id,
+                        id = lobbyId,
                         message = "Match Ended",
                         data = mapOf("match result" to buildMatchResult(match, earnings))
                     )
                 )
+                eventService.closeMatchConnections(lobbyId)
             } catch (_: Throwable) {
                 // non-fatal
             }

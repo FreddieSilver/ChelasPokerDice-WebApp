@@ -18,4 +18,6 @@ sealed class LobbyError {
     data object InvalidTimePerRound : LobbyError()
 
     data object LobbyHasMatch : LobbyError()
+
+    data object UserNotInLobby : LobbyError()
 }

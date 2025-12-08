@@ -21,6 +21,7 @@ data class Event(
 enum class EventType {
     PLAYER_JOINED,
     PLAYER_LEFT,
+    LOBBY_DELETED,
     MATCH_STARTED,
     ROUND_STARTED,
     PLAYER_ROLLED,
@@ -159,7 +160,7 @@ class EventNotificationsService {
         }
     }
 
-    fun closeGameConnections(lobbyId: Int) {
+    fun closeMatchConnections(lobbyId: Int) {
         lock.withLock {
             val userIds = lobbyUsers[lobbyId]?.toList() ?: return
             logger.info("Closing {} connections for game {}", userIds.size, lobbyId)
