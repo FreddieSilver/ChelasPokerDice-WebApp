@@ -144,6 +144,9 @@ export function Login() {
           </button>
         </form>
       </div>
+      <div className="create-account-link" style={{textAlign: "center", marginTop: '2rem'}}>
+        Don't have an account? <a href="/register">Register here</a>
+      </div>
     </div>
   );
 }

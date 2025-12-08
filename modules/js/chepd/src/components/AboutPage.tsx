@@ -19,7 +19,7 @@ export function AboutPage() {
             <h2>Welcome to Poker Dice!</h2>
             <div className="about-card">
                 <div>
-                    <strong>Crafted by group 26 for the PDM subject at ISEL in 2025/2026</strong>
+                    <strong>Crafted by group 26 for the DAW subject at ISEL in 2025/2026</strong>
                 </div>
                 <div className="about-info">
                     <div className="about-field">
