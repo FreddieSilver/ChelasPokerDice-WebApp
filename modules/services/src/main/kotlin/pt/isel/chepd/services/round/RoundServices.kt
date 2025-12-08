@@ -13,7 +13,7 @@ import pt.isel.chepd.services.success
 @Named
 class RoundServices(
     private val trxManager: TransactionManager,
-    private val eventNotificationsService: EventNotificationsService
+    private val eventService: EventNotificationsService
 ) {
     companion object {
         const val MINIMUM_ANTE_AMOUNT = 10
@@ -58,7 +58,7 @@ class RoundServices(
             val updatedRound = repoRounds.findByMatch(matchId, roundNumber)?.copy(match = match) ?: return@run failure(RoundError.RoundNotFound)
 
             try {
-                eventNotificationsService.notifyLobby(
+                eventService.notifyLobby(
                     match.lobby.id,
                     Event(
                         type = EventType.ROUND_STARTED,
@@ -147,7 +147,7 @@ class RoundServices(
                         roundPlayers = emptyList()
                     )
                 try {
-                    eventNotificationsService.notifyLobby(
+                    eventService.notifyLobby(
                         match.lobby.id,
                         Event(
                             type = EventType.ROUND_ENDED,

@@ -15,7 +15,7 @@ data class Event(
     val type: EventType,
     val id: Int,
     val message: String,
-    val data: Map<String, Any> = emptyMap(),
+    val data: Map<String, Any?> = emptyMap(),
 )
 
 enum class EventType {

@@ -8,12 +8,16 @@ import pt.isel.chepd.domain.Status
 import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.event.Event
+import pt.isel.chepd.services.event.EventNotificationsService
+import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
 
 @Named
 class TurnServices(
-    private val trxManager: TransactionManager
+    private val trxManager: TransactionManager,
+    private val eventService: EventNotificationsService
 ) {
     fun playerTurn(
         matchId: Int,
@@ -33,10 +37,12 @@ class TurnServices(
             val currentRollNumber = diceRoll.rollNumber
 
             val newDiceRoll: DiceRoll
+            val lobbyId = round.match.lobby.id
             when (currentRollNumber) {
                 1 -> {
                     if (heldDice.isNotEmpty()) return@run failure(TurnError.NoStartingDice)
                     newDiceRoll = diceRoll.roll()
+                    eventThrower(lobbyId, newDiceRoll)
                     repoDiceRolls.updateDiceRoll(newDiceRoll)
                 }
 
@@ -46,10 +52,13 @@ class TurnServices(
 
                     newDiceRoll = diceRoll.roll(heldDice)
                     repoDiceRolls.updateDiceRoll(newDiceRoll)
-
+                    eventThrower(lobbyId, newDiceRoll)
                     if (currentRollNumber == 3) {
-                        val updatedRound = round.copy(currentTurn = round.currentTurn + 1)
+                        val nextTurnNumber = round.currentTurn + 1
+                        val updatedRound = round.copy(currentTurn = nextTurnNumber)
                         repoRounds.updateRound(round = updatedRound)
+                        val nextTurn = repoTurns.findByRound(updatedRound, nextTurnNumber)
+                        nextTurnEvent(lobbyId, nextTurn)
                     }
                 }
 
@@ -63,6 +72,37 @@ class TurnServices(
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
             repoTurns.findAllByRound(round)
+        }
+    }
+
+    private fun eventThrower(lobbyId: Int, diceRoll: DiceRoll) {
+        try {
+            eventService.notifyLobby(
+                lobbyId,
+                Event(
+                    type = EventType.PLAYER_ROLLED,
+                    id = lobbyId,
+                    message = "Player Rolled",
+                    data = mapOf("DiceRoll" to diceRoll)
+                )
+            )
+        } catch (_: Throwable) {
+            // non-fatal
+        }
+    }
+    private fun nextTurnEvent(lobbyId: Int, nextTurn: Turn?) {
+        try {
+            eventService.notifyLobby(
+                lobbyId,
+                Event(
+                    type = EventType.PLAYER_FINISHED_TURN,
+                    id = lobbyId,
+                    message = "Player Finished Turn",
+                    data = mapOf("Next Turn" to nextTurn)
+                )
+            )
+        } catch (_: Throwable) {
+            // non-fatal
         }
     }
 }
