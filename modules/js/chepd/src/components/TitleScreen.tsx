@@ -10,7 +10,7 @@ export default function TitleScreen() {
             <div className="hero-section">
                 <h1 className="hero-title">Chelas Poker Dice</h1>
                 <p className="hero-subtitle">
-                    Crafted by group 26 for the DAW subject at ISEL in 2025/2026
+                    Crafted by group 5 for the DAW subject at ISEL in 2025/2026
                 </p>
 
                 <div className="hero-actions">

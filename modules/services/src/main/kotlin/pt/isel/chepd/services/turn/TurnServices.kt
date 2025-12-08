@@ -2,10 +2,7 @@ package pt.isel.chepd.services.turn
 
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.domain.DiceRoll
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.Turn
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.event.Event
@@ -25,7 +22,7 @@ class TurnServices(
         turnNumber: Int,
         matchPlayerId: Int,
         heldDice: List<DiceFace>,
-    ): Either<TurnError, DiceRoll> {
+    ): Either<TurnError, DiceRollDTO> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.RoundNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
@@ -64,14 +61,14 @@ class TurnServices(
 
                 else -> return@run failure(TurnError.TurnsExhausted)
             }
-            success(newDiceRoll)
+            success(DiceRollDTO.from(newDiceRoll))
         }
     }
 
-    fun getTurns(matchId: Int, roundNumber: Int): List<Turn> {
+    fun getTurns(matchId: Int, roundNumber: Int): List<TurnDTO> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
-            repoTurns.findAllByRound(round)
+            repoTurns.findAllByRound(round).map { TurnDTO.from(it) }
         }
     }
 
@@ -83,7 +80,7 @@ class TurnServices(
                     type = EventType.PLAYER_ROLLED,
                     id = lobbyId,
                     message = "Player Rolled",
-                    data = mapOf("DiceRoll" to diceRoll)
+                    data = mapOf("DiceRoll" to DiceRollDTO.from(diceRoll))
                 )
             )
         } catch (_: Throwable) {
@@ -98,7 +95,7 @@ class TurnServices(
                     type = EventType.PLAYER_FINISHED_TURN,
                     id = lobbyId,
                     message = "Player Finished Turn",
-                    data = mapOf("Next Turn" to nextTurn)
+                    data = mapOf("Next Turn" to (nextTurn?.let { TurnDTO.from(it) }))
                 )
             )
         } catch (_: Throwable) {

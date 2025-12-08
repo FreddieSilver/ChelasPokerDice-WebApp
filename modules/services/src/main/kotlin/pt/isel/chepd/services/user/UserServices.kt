@@ -190,11 +190,11 @@ class UserServices(
 
     }
 
-    fun getInfo(userId: Int): Either<UserError, PlayerStats> {
+    fun getInfo(userId: Int): Either<UserError, PlayerStatsDTO> {
         return trxManager.run {
             val aboutInfo = repoUsers.findPlayerStats(userId = userId) ?:
                 return@run failure(UserError.UserNotFound)
-            success(aboutInfo)
+            success(PlayerStatsDTO.from(aboutInfo))
         }
     }
 }

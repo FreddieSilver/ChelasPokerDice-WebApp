@@ -2,7 +2,7 @@ package pt.isel.chepd.services.lobby
 
 import jakarta.inject.Named
 import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.Lobby
+import pt.isel.chepd.domain.LobbyDTO
 import pt.isel.chepd.domain.Name
 import pt.isel.chepd.domain.Status
 import pt.isel.chepd.repository.TransactionManager
@@ -27,7 +27,7 @@ class LobbyServices(
         nOfUsers: Int,
         rounds: Int,
         timePerRound: Int,
-    ): Either<LobbyError, Lobby> {
+    ): Either<LobbyError, LobbyDTO> {
         return trxManager.run {
             if (nOfUsers !in 2..5) {
                 return@run failure(LobbyError.InvalidNumberOfUsers)
@@ -40,15 +40,17 @@ class LobbyServices(
             }
             val user = repoUsers.findById(ownerId) ?: return@run failure(LobbyError.UserNotFound)
             success(
-                repoLobbies.createLobby(
-                    name = Name(name),
-                    description = Description(description),
-                    owner = user,
-                    expectedUsers = nOfUsers,
-                    rounds = rounds,
-                    timePerRound = timePerRound,
-                    createdAt = clock.instant(),
-                ),
+                LobbyDTO.from(
+                    repoLobbies.createLobby(
+                        name = Name(name),
+                        description = Description(description),
+                        owner = user,
+                        expectedUsers = nOfUsers,
+                        rounds = rounds,
+                        timePerRound = timePerRound,
+                        createdAt = clock.instant(),
+                    ),
+                )
             )
         }
     }
@@ -56,7 +58,7 @@ class LobbyServices(
     fun joinLobby(
         lobbyId: Int,
         userId: Int,
-    ): Either<LobbyError, Lobby> {
+    ): Either<LobbyError, LobbyDTO> {
         return trxManager.run {
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(LobbyError.LobbyNotFound)
             val user = repoUsers.findById(userId) ?: return@run failure(LobbyError.UserNotFound)
@@ -77,14 +79,14 @@ class LobbyServices(
                         type = EventType.PLAYER_JOINED,
                         id = lobbyId,
                         message = "Player joined",
-                        data = mapOf("player" to user)
+                        data = mapOf("Lobby" to LobbyDTO.from(updated))
                     )
                 )
             } catch (_: Throwable) {
                 // non-fatal
             }
 
-            success(updated)
+            success(LobbyDTO.from(updated))
         }
     }
 
@@ -92,7 +94,7 @@ class LobbyServices(
     fun leaveLobby(
         lobbyId: Int,
         userId: Int,
-    ): Either<LobbyError, Lobby> {
+    ): Either<LobbyError, LobbyDTO> {
         return trxManager.run {
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(LobbyError.LobbyNotFound)
             val user = repoUsers.findById(userId) ?: return@run failure(LobbyError.UserNotFound)
@@ -117,7 +119,7 @@ class LobbyServices(
                         type = EventType.PLAYER_LEFT,
                         id = lobbyId,
                         message = "Player left",
-                        data = mapOf("player" to user)
+                        data = mapOf("Lobby" to LobbyDTO.from(updated))
                     )
                 )
                 eventService.removeUserConnection(userId, lobbyId)
@@ -125,13 +127,13 @@ class LobbyServices(
                 // non-fatal
             }
 
-            success(updated)
+            success(LobbyDTO.from(updated))
         }
     }
 
-    fun getLobbies(): List<Lobby> {
+    fun getLobbies(): List<LobbyDTO> {
         return trxManager.run {
-             repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }
+             repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }.map { lobby -> LobbyDTO.from(lobby)}
         }
     }
 
@@ -169,10 +171,10 @@ class LobbyServices(
         }
     }
 
-    fun getLobby(lobbyId: Int): Either<LobbyError, Lobby> {
+    fun getLobby(lobbyId: Int): Either<LobbyError, LobbyDTO> {
         return trxManager.run {
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(LobbyError.LobbyNotFound)
-            success(lobby)
+            success(LobbyDTO.from(lobby))
         }
     }
 }

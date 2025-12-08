@@ -19,7 +19,7 @@ export function AboutPage() {
             <h2>Welcome to Poker Dice!</h2>
             <div className="about-card">
                 <div>
-                    <strong>Crafted by group 26 for the DAW subject at ISEL in 2025/2026</strong>
+                    <strong>Crafted by group 5 for the DAW subject at ISEL in 2025/2026</strong>
                 </div>
                 <div className="about-info">
                     <div className="about-field">
@@ -43,10 +43,10 @@ export function AboutPage() {
             </div>
             <div className="about-logos">
                 <a href="https://en.wikipedia.org/wiki/Poker_dice" target="_blank">
-                    <img src={wikipediaLogo} className="logo" alt="Wikipedia logo" />
+                    <img src={wikipediaLogo} className="logo-about" alt="Wikipedia logo" />
                 </a>
                 <button className="logo-btn" onClick={handleSendEmail}>
-                    <img src={gmailLogo} className="logo" alt="Gmail logo" />
+                    <img src={gmailLogo} className="logo-about" alt="Gmail logo" />
                 </button>
                 </div>
         </div>

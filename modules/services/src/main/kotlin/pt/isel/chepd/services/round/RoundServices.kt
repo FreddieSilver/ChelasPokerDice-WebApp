@@ -24,7 +24,7 @@ class RoundServices(
         matchId: Int,
         roundNumber: Int,
         lobbyOwnerId: Int,
-    ): Either<RoundError, Round> {
+    ): Either<RoundError, RoundDTO> {
         return trxManager.run {
             var round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             var match = round.match
@@ -64,13 +64,13 @@ class RoundServices(
                         type = EventType.ROUND_STARTED,
                         id = match.lobby.id,
                         message = "Round Started",
-                        data = mapOf("Round" to updatedRound)
+                        data = mapOf("Round" to RoundDTO.from(updatedRound))
                     )
                 )
             } catch (_: Throwable) {
                 // non-fatal
             }
-            success(updatedRound)
+            success(RoundDTO.from(updatedRound))
         }
     }
 
@@ -78,7 +78,7 @@ class RoundServices(
         matchId: Int,
         roundNumber: Int,
         ownerId: Int,
-    ): Either<RoundError, Round> {
+    ): Either<RoundError, RoundDTO> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             val match = round.match
@@ -127,7 +127,7 @@ class RoundServices(
                     repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(
                         RoundError.RoundNotFound
                     )
-                success(finishedRound)
+                success(RoundDTO.from(finishedRound))
             } else {
                 val nextRoundNumber = match.currentRound + 1
                 val newMatch =
@@ -153,13 +153,13 @@ class RoundServices(
                             type = EventType.ROUND_ENDED,
                             id = match.lobby.id,
                             message = "Round Ended",
-                            data = mapOf("Round" to newRound)
+                            data = mapOf("Round" to RoundDTO.from(newRound))
                         )
                     )
                 } catch (_: Throwable) {
                     // non-fatal
                 }
-                success(newRound)
+                success(RoundDTO.from(newRound))
             }
         }
     }

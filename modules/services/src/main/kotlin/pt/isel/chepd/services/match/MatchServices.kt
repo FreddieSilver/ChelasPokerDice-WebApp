@@ -22,7 +22,7 @@ class MatchServices(
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
-    fun startMatch(lobbyId: Int, ownerId: Int): Either<MatchError, Match> {
+    fun startMatch(lobbyId: Int, ownerId: Int): Either<MatchError, MatchDTO> {
         return trxManager.run {
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.LobbyNotFound)
 
@@ -59,17 +59,17 @@ class MatchServices(
                         type = EventType.MATCH_STARTED,
                         id = lobbyId,
                         message = "Match Started",
-                        data = mapOf("match" to match)
+                        data = mapOf("match" to MatchDTO.from(match))
                     )
                 )
             } catch (_: Throwable) {
                 // non-fatal
             }
-            success(match)
+            success(MatchDTO.from(match))
         }
     }
 
-    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, Match> {
+    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, MatchDTO> {
         return trxManager.run {
             var match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             val rounds = repoRounds.findAllByMatch(matchId)
@@ -110,7 +110,7 @@ class MatchServices(
             } catch (_: Throwable) {
                 // non-fatal
             }
-            success(match)
+            success(MatchDTO.from(match))
         }
     }
     private fun computeEarnings(rounds: List<Round>): Map<Int, Int> {
@@ -141,11 +141,11 @@ class MatchServices(
                 position = playersSeen
                 lastEarnings = earn
             }
-            playerPositions.add(PlayerResults(player = player, position = position, earnings = earn))
+            playerPositions.add(PlayerResults(player = UserDTO.from(player), position = position, earnings = earn))
         }
 
         return MatchResult(
-            match = match,
+            match = MatchDTO.from(match),
             playerPositions = playerPositions
         )
     }
