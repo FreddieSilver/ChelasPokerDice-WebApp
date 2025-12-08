@@ -196,14 +196,16 @@ class LobbyController(
         @PathVariable lobbyId: Int,
     ): ResponseEntity<*> {
         // ensure lobby exists
-        when (lobbyServices.getLobby(lobbyId)) {
-            is Success -> {
-                val emitter = SseEmitter(Long.MAX_VALUE)
-                eventService.subscribe(user.user.id, lobbyId, emitter)
-                return ResponseEntity.ok().body(emitter)
-            }
-            is Failure ->
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found")
+        val lobbyResult = lobbyServices.getLobby(lobbyId)
+        if (lobbyResult !is Success) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found")
         }
+        val lobby = lobbyResult.value
+        if (lobby.players.none { it.id == user.user.id }) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("User is not part of the lobby")
+        }
+        val emitter = SseEmitter(Long.MAX_VALUE)
+        eventService.subscribe(user.user.id, lobbyId, emitter)
+        return ResponseEntity.ok().body(emitter)
     }
 }
