@@ -120,6 +120,7 @@ class LobbyServices(
                         data = mapOf("player" to user)
                     )
                 )
+                eventService.removeUserConnection(userId, lobbyId)
             } catch (_: Throwable) {
                 // non-fatal
             }

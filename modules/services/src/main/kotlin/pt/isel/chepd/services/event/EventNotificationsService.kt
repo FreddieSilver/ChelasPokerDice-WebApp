@@ -97,11 +97,13 @@ class EventNotificationsService {
         lobbyId: Int,
         emitter: SseEmitter,
     ) {
+        logger.info("1")
         lock.withLock {
             val key = "$userId-$lobbyId"
             val currentPair = userLobbyEmitters[key]
-
+            logger.info("2")
             if (currentPair != null && currentPair.second === emitter) {
+                logger.info("3")
                 userLobbyEmitters.remove(key)
 
                 lobbyUsers[lobbyId]?.remove(userId)
@@ -112,6 +114,28 @@ class EventNotificationsService {
             } else {
                 logger.debug("Ignored unsubscribe for user {} (emitter mismatch or already removed)", userId)
             }
+        }
+    }
+
+    // New: remove the user's connection for the lobby when they explicitly leave.
+    // This completes the emitter (if present) and updates internal maps.
+    fun removeUserConnection(userId: Int, lobbyId: Int) {
+        lock.withLock {
+            val key = "$userId-$lobbyId"
+            userLobbyEmitters.remove(key)?.let { (_, emitter) ->
+                try {
+                    emitter.complete()
+                } catch (ex: Exception) {
+                    logger.debug("Error completing emitter for user {} in lobby {}: {}", userId, lobbyId, ex.message)
+                }
+            }
+
+            lobbyUsers[lobbyId]?.remove(userId)
+            if (lobbyUsers[lobbyId]?.isEmpty() == true) {
+                lobbyUsers.remove(lobbyId)
+            }
+
+            logger.info("Removed connection for user {} from lobby {}", userId, lobbyId)
         }
     }
 
@@ -146,7 +170,8 @@ class EventNotificationsService {
                         ),
                 )
             } catch (ex: Exception) {
-                logger.error("Error sending event to user {} in game {}: {}", userId, lobbyId, ex.message)
+                // Handle client disconnects gracefully
+                logger.warn("Emitter send failed for user {} in lobby {}: {}", userId, lobbyId, ex.message)
                 failedUsers.add(Triple(userId, lobbyId, emitter))
             }
         }
@@ -154,7 +179,11 @@ class EventNotificationsService {
         if (failedUsers.isNotEmpty()) {
             lock.withLock {
                 failedUsers.forEach { (uid, gid, em) ->
-                    unsubscribe(uid, gid, em)
+                    try {
+                        unsubscribe(uid, gid, em)
+                    } catch (ex: Exception) {
+                        logger.debug("Error during unsubscribe for user {} in lobby {}: {}", uid, gid, ex.message)
+                    }
                 }
             }
         }
@@ -208,7 +237,11 @@ class EventNotificationsService {
             if (failedUsers.isNotEmpty()) {
                 lock.withLock {
                     failedUsers.forEach { (uid, gid, em) ->
-                        unsubscribe(uid, gid, em)
+                        try {
+                            unsubscribe(uid, gid, em)
+                        } catch (ex: Exception) {
+                            logger.debug("Error during keep-alive unsubscribe for user {} in lobby {}: {}", uid, gid, ex.message)
+                        }
                     }
                 }
             }
