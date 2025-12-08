@@ -1,6 +1,5 @@
 import type {
   LobbyInput,
-  TimeSlot,
   UserLoginInput, TokenOutput,
   UserRegisterInput,
 } from "./types";
@@ -107,32 +106,6 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(input),
     });
-  },
-
-  async addParticipantToTimeSlot(
-    eventId: number,
-    timeSlotId: number
-  ): Promise<TimeSlot> {
-    return fetchApi<TimeSlot>(
-      `/events/${eventId}/timeslots/${timeSlotId}/participants`,
-      {
-        method: "PUT",
-        headers: getAuthHeaders(),
-      }
-    );
-  },
-
-  async removeParticipantFromTimeSlot(
-    eventId: number,
-    timeSlotId: number
-  ): Promise<TimeSlot> {
-    return fetchApi<TimeSlot>(
-      `/events/${eventId}/timeslots/${timeSlotId}/participants`,
-      {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-      }
-    );
   },
 };
 

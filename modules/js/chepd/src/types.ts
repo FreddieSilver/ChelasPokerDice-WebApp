@@ -1,7 +1,7 @@
 // API Types
 export interface User {
   id: number;
-  name: Name;
+  name: string;
   email: Email;
 }
 
@@ -13,7 +13,7 @@ export interface UserAuth{
 
 export interface Lobby {
   id: number;
-  name: Name;
+  name: string;
   description: Description;
   owner: User;
   expectedUsers: number;
@@ -23,9 +23,6 @@ export interface Lobby {
   createdAt: string;
 }
 
-export interface Name{
-    name: string;
-}
 
 export interface Email{
     email: string;

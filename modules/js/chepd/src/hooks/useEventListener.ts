@@ -1,51 +1,65 @@
 import { useEffect } from "react";
+import { EventSourcePolyfill } from "event-source-polyfill";
+import {getAuthHeaders} from "../api.ts";
 
-// SSE Message types
-type SlotUpdateAction = "UserJoined" | "UserLeft";
-
-// SSE Message data
-interface SlotUpdateData {
-  eventId: number;
-  slotId: number;
-  action: SlotUpdateAction;
-  userId: number;
-  userName: string;
-  userEmail: string;
-  participantId: number | null;
-}
+const EVENT_TYPES = [
+    "PLAYER_JOINED",
+    "PLAYER_LEFT",
+    "LOBBY_DELETED",
+    "MATCH_STARTED",
+    "ROUND_STARTED",
+    "PLAYER_ROLLED",
+    "PLAYER_FINISHED_TURN",
+    "ROUND_ENDED",
+    "MATCH_ENDED"
+];
 
 // SSE Message
 export interface SSEMessage {
-  id: number;
-  data: SlotUpdateData;
+    type: string
+    id: number;
+    message: string;
+    data: any;
+    timestamp: number;
 }
 
 export function useEventListener(
-  eventId: string | undefined,
-  onMessage: (message: SSEMessage) => void
+    lobbyId: string | undefined,
+    onMessage: (message: SSEMessage) => void
 ) {
-  useEffect(() => {
-    if (!eventId) return;
+    useEffect(() => {
+        if (!lobbyId) return;
 
-    const eventSource = new EventSource(`/api/events/${eventId}/listen`);
+        const eventSource = new EventSourcePolyfill(
+            `/api/lobbies/${lobbyId}/events`,
+            {
+                headers: getAuthHeaders() as Record<string, string>,
+            }
+        );
 
-    eventSource.onmessage = (event) => {
-      try {
-        const message: SSEMessage = JSON.parse(event.data);
-        onMessage(message);
-      } catch (error) {
-        console.error("Error parsing SSE message:", error);
-      }
-    };
+        const handleEvent = (event: any) => {
+            try {
+                const message: SSEMessage = JSON.parse(event.data);
+                onMessage(message);
+            } catch (error) {
+                console.error("Error parsing SSE message:", error);
+            }
+        };
 
-    eventSource.onerror = (error) => {
-      console.error("SSE Error:", error);
-      eventSource.close();
-    };
+        eventSource.onmessage = handleEvent;
 
-    // Return cleanup function
-    return () => {
-      eventSource.close();
-    };
-  }, [eventId, onMessage]);
+        EVENT_TYPES.forEach((type) => {
+            eventSource.addEventListener(type, handleEvent as any);
+        });
+
+        eventSource.onerror = (error) => {
+            if ((error as any).status === 401) {
+                console.error("SSE Unauthorized. Token might be expired.");
+            }
+        };
+
+        return () => {
+            eventSource.close();
+        };
+    }, [lobbyId, onMessage]);
 }

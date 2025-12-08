@@ -1,9 +1,10 @@
 import { api } from "../api";
-import {useEffect,useReducer} from "react";
+import {useCallback, useEffect, useReducer} from "react";
 import { useParams, Link } from "react-router";
 import type { Lobby } from "../types";
 import "../styles/App.css";
 import {useAuth} from "../AuthContext.tsx";
+import {useEventListener, type SSEMessage} from "../hooks/useEventListener.ts";
 
 type State = {
     lobby: Lobby | null;
@@ -53,23 +54,46 @@ export default function Lobby() {
     const { id } = useParams();
     const [state, dispatch] = useReducer(reducer, initialState);
 
-    useEffect(() => {
-        const fetchLobby = async () => {
-            dispatch({ type: "fetching" });
-            try {
-                if (id) {
-                    const data = await api.getLobbyDetails(Number(id));
-                    dispatch({ type: "fetch-success", lobby: data });
-                } else {
-                    dispatch({ type: "fetch-error", message: "Invalid lobby ID" });
-                }
-            } catch (err) {
-                console.error("Failed to fetch lobby:", err);
-                dispatch({ type: "fetch-error", message: "Failed to fetch lobby" });
-            }
-        };
-        fetchLobby();
+    const refreshLobby = useCallback(async () => {
+        if (!id) return;
+        try {
+            const data = await api.getLobbyDetails(Number(id));
+            dispatch({ type: "fetch-success", lobby: data });
+        } catch (err) {
+            console.error("Failed to refresh lobby:", err);
+        }
     }, [id]);
+
+
+    useEffect(() => {
+        dispatch({ type: "fetching" });
+        refreshLobby().catch(() =>
+            dispatch({ type: "fetch-error", message: "Failed to load lobby" })
+        );
+    }, [refreshLobby]);
+
+    const handleMessage = useCallback((msg: SSEMessage) => {
+        console.log("SSE Event:", msg.type, msg.data);
+
+        switch (msg.type) {
+            case "LOBBY_DELETED":
+                dispatch({ type: "fetch-error", message: "The owner has closed this lobby." });
+                break;
+            case "PLAYER_JOINED":
+            case "PLAYER_LEFT":
+                if (msg.data && msg.data.Lobby) {
+                    dispatch({ type: "fetch-success", lobby: msg.data.Lobby });
+                } else {
+                    refreshLobby();
+                }
+                break;
+            case "MATCH_STARTED":
+            default:
+                break;
+        }
+    }, [refreshLobby]);
+
+    useEventListener(id, handleMessage);
 
     if (state.loading) {
         return <div className="lobby-list-loading">Loading Lobby...</div>;
@@ -99,7 +123,7 @@ export default function Lobby() {
 
             <div className="card">
                 <div style={{ borderBottom: "1px solid var(--color-border)", paddingBottom: "1rem", marginBottom: "1rem" }}>
-                    <h1 style={{ marginBottom: "0.5rem" }}>{state.lobby.name.name}</h1>
+                    <h1 style={{ marginBottom: "0.5rem" }}>{state.lobby.name}</h1>
                     <p style={{ color: "var(--color-text-muted)" }}>{state.lobby.description.description}</p>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginBottom: "2rem" }}>
@@ -109,7 +133,7 @@ export default function Lobby() {
                             <li><strong>Rounds:</strong> {state.lobby.rounds}</li>
                             <li><strong>Time per Round:</strong> {state.lobby.timePerRound}s</li>
                             <li><strong>Max Players:</strong> {state.lobby.expectedUsers}</li>
-                            <li><strong>Host:</strong> {state.lobby.owner.name.name}</li>
+                            <li><strong>Host:</strong> {state.lobby.owner.name}</li>
                         </ul>
                     </div>
 
@@ -128,7 +152,7 @@ export default function Lobby() {
                                         justifyContent: "space-between"
                                     }}
                                 >
-                                    <span>{player.name.name}</span>
+                                    <span>{player.name}</span>
                                     {player.id === state.lobby?.owner.id &&
                                         <span style={{fontSize: '0.8em', color: 'var(--color-primary)'}}>
                                             HOST

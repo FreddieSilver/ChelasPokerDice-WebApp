@@ -95,10 +95,10 @@ export default function LobbyList() {
                       className="lobby-list-link"
                   >
                     <div className="lobby-list-card">
-                      <h3>{lobby.name.name}</h3>
+                      <h3>{lobby.name}</h3>
                       <p>{lobby.description.description}</p>
                       <div className="lobby-list-card-meta">
-                        <span>Owner: {lobby.owner.name.name}</span>
+                        <span>Owner: {lobby.owner.name}</span>
                       </div>
                     </div>
                   </Link>
