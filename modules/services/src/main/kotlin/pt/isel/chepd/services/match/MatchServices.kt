@@ -1,12 +1,12 @@
 package pt.isel.chepd.services.match
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.Match
-import pt.isel.chepd.domain.Round
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.event.Event
+import pt.isel.chepd.services.event.EventNotificationsService
+import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
 import java.time.Duration
@@ -14,7 +14,8 @@ import java.time.Instant
 
 @Named
 class MatchServices(
-    private val trxManager: TransactionManager
+    private val trxManager: TransactionManager,
+    private val eventService: EventNotificationsService
 ) {
     companion object {
         const val WAIT_TIME_FOR_LOBBY_START_MINUTES = 5L
@@ -51,6 +52,19 @@ class MatchServices(
                 winner = emptyList(),
                 roundPlayers = emptyList()
             )
+            try {
+                eventService.notifyLobby(
+                    lobbyId,
+                    Event(
+                        type = EventType.MATCH_STARTED,
+                        id = lobbyId,
+                        message = "Match Started",
+                        data = mapOf("match" to match)
+                    )
+                )
+            } catch (_: Throwable) {
+                // non-fatal
+            }
             success(match)
         }
     }
@@ -81,6 +95,20 @@ class MatchServices(
                 }
             }
             match = repoMatches.updateMatch(match.copy(status = Status.CLOSED))
+
+            try {
+                eventService.notifyLobby(
+                    match.lobby.id,
+                    Event(
+                        type = EventType.MATCH_ENDED,
+                        id = match.lobby.id,
+                        message = "Match Ended",
+                        data = mapOf("match result" to buildMatchResult(match, earnings))
+                    )
+                )
+            } catch (_: Throwable) {
+                // non-fatal
+            }
             success(match)
         }
     }
@@ -95,6 +123,30 @@ class MatchServices(
             }
         }
         return earnings
+    }
+    private fun buildMatchResult(match: Match, earnings: Map<Int, Int>): MatchResult {
+        val playerEarnings = match.lobby.players.map { player -> player to earnings.getOrDefault(player.id, 0) }
+        val sorted = playerEarnings.sortedWith(
+            compareByDescending<Pair<User, Int>> { it.second }.thenBy { it.first.id }
+        )
+
+        val playerPositions = mutableListOf<PlayerResults>()
+        var position = 0
+        var lastEarnings: Int? = null
+        var playersSeen = 0
+        for ((player, earn) in sorted) {
+            playersSeen++
+            if (lastEarnings == null || earn != lastEarnings) {
+                position = playersSeen
+                lastEarnings = earn
+            }
+            playerPositions.add(PlayerResults(player = player, position = position, earnings = earn))
+        }
+
+        return MatchResult(
+            match = match,
+            playerPositions = playerPositions
+        )
     }
 
 }
