@@ -4,12 +4,16 @@ import jakarta.inject.Named
 import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.event.Event
+import pt.isel.chepd.services.event.EventNotificationsService
+import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
 import pt.isel.chepd.services.success
 
 @Named
 class RoundServices(
-    private val trxManager : TransactionManager
+    private val trxManager: TransactionManager,
+    private val eventNotificationsService: EventNotificationsService
 ) {
     companion object {
         const val MINIMUM_ANTE_AMOUNT = 10
@@ -51,9 +55,22 @@ class RoundServices(
             }
             match = repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
             repoRounds.updateRound(round.copy(match = match))
-            val updatedRound = repoRounds.findByMatch(matchId, roundNumber)
-                ?.copy(match = match)
-            success(updatedRound ?: return@run failure(RoundError.RoundNotFound))
+            val updatedRound = repoRounds.findByMatch(matchId, roundNumber)?.copy(match = match) ?: return@run failure(RoundError.RoundNotFound)
+
+            try {
+                eventNotificationsService.notifyLobby(
+                    match.lobby.id,
+                    Event(
+                        type = EventType.ROUND_STARTED,
+                        id = match.lobby.id,
+                        message = "Round Started",
+                        data = mapOf("Round" to updatedRound)
+                    )
+                )
+            } catch (_: Throwable) {
+                // non-fatal
+            }
+            success(updatedRound)
         }
     }
 
@@ -129,6 +146,19 @@ class RoundServices(
                         winner = emptyList(),
                         roundPlayers = emptyList()
                     )
+                try {
+                    eventNotificationsService.notifyLobby(
+                        match.lobby.id,
+                        Event(
+                            type = EventType.ROUND_ENDED,
+                            id = match.lobby.id,
+                            message = "Round Ended",
+                            data = mapOf("Round" to newRound)
+                        )
+                    )
+                } catch (_: Throwable) {
+                    // non-fatal
+                }
                 success(newRound)
             }
         }
