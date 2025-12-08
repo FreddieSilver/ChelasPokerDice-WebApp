@@ -19,15 +19,15 @@ data class Event(
 )
 
 enum class EventType {
-    PLAYER_JOINED,
-    PLAYER_LEFT,
-    LOBBY_DELETED,
-    MATCH_STARTED,
-    ROUND_STARTED,
-    PLAYER_ROLLED,
-    PLAYER_FINISHED_TURN,
-    ROUND_ENDED,
-    MATCH_ENDED,
+    PLAYER_JOINED,          //User that joined the lobby
+    PLAYER_LEFT,            //User that left the lobby
+    LOBBY_DELETED,          //Null
+    MATCH_STARTED,          //Match
+    ROUND_STARTED,          //Round that is Currently starting
+    PLAYER_ROLLED,          //DiceRoll
+    PLAYER_FINISHED_TURN,   //User that is next to play || null if last player finished
+    ROUND_ENDED,            //Round with winner
+    MATCH_ENDED,            //MatchResults
 }
 
 @Service

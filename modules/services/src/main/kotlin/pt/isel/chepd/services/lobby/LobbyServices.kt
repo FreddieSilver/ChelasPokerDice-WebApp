@@ -157,7 +157,7 @@ class LobbyServices(
                         type = EventType.LOBBY_DELETED,
                         id = lobbyId,
                         message = "Lobby closed",
-                        data = mapOf("lobbyClosed" to true)
+                        data = mapOf("lobbyClosed" to null)
                     )
                 )
                 eventService.closeMatchConnections(lobbyId)
