@@ -1,7 +1,7 @@
 import type {
   LobbyInput,
   UserLoginInput, TokenOutput,
-  UserRegisterInput,
+  UserRegisterInput, Match
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -107,6 +107,20 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
+
+    async joinLobby(lobbyId: number): Promise<void> {
+        return fetchApi<void>(`/lobbies/${lobbyId}`, {
+            method: "PUT",
+            headers: getAuthHeaders(),
+        });
+    },
+
+    async startMatch(lobbyId: number): Promise<Match> {
+        return fetchApi<Match>(`/lobbies/${lobbyId}/match`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        });
+    }
 };
 
 export { ApiError };
