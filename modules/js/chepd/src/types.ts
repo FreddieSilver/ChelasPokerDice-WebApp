@@ -1,4 +1,11 @@
 // API Types
+
+export type Status =
+    |"PARTICIPATION"
+    |"ACTIVE"
+    |"FINISHED"
+    |"CLOSED"
+
 export interface User {
   id: number;
   name: string;
@@ -33,20 +40,6 @@ export interface Description{
 }
 
 
-export interface TimeSlot {
-  id: number;
-  eventId: number;
-  startTime: string;
-  durationInMinutes: number;
-  owner?: User | null;
-}
-
-export interface Participant {
-  id: number;
-  user: User;
-  slot: TimeSlot;
-}
-
 export interface UserRegisterInput {
   name: string;
   email: string;
@@ -73,6 +66,15 @@ export interface UserLoginInput {
 export interface TokenOutput {
   token: string;
 }
+
+export interface Match {
+    id: number;
+    lobby: Lobby
+    status: Status;
+    currentRound: number;
+    createdAt: string
+}
+
 
 export interface Problem {
   type: string;

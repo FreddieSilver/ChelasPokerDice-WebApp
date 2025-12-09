@@ -54,6 +54,17 @@ export default function Lobby() {
     const { id } = useParams();
     const [state, dispatch] = useReducer(reducer, initialState);
 
+    const joinLobby = useCallback(async () => {
+        if (!id) return;
+        try {
+            await api.joinLobby(Number(id));
+            await refreshLobby();
+        } catch (err) {
+            console.error("Failed to join lobby:", err);
+        }
+    }, [id]);
+
+
     const refreshLobby = useCallback(async () => {
         if (!id) return;
         try {
@@ -188,7 +199,7 @@ export default function Lobby() {
                     <button
                         className="primary"
                         style={{flex: 1}}
-                        onClick={() => {}}
+                        onClick={joinLobby}
                     >
                         Join Lobby
                     </button>
