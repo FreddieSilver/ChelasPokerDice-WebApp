@@ -153,7 +153,7 @@ class MatchServices(
     fun getMatch(matchId: Int, id: Int): Either<MatchError, MatchDTO> {
         return trxManager.run {
             val match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
-            match.lobby.players.find { it.id == id } ?: return@run failure(MatchError.UserNotInMatch)
+            match.lobby.players.find { it.id == id } ?: return@run failure(MatchError.UserNotFound)
             success(MatchDTO.from(match))
         }
     }

@@ -120,7 +120,7 @@ class MatchController(
                             .status(HttpStatus.NOT_FOUND)
                             .body("Match not found")
 
-                    MatchError.UserNotInMatch ->
+                    MatchError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
                             .body("User is not part of this match")

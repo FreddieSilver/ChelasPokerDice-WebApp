@@ -2,6 +2,7 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -105,6 +106,34 @@ class RoundController(
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body("Unable to create match")
+                }
+        }
+    }
+    @GetMapping("/{roundId}")
+    fun getRound(
+        @PathVariable roundId: Int,
+        user: AuthenticatedUser
+    ): ResponseEntity<*> {
+        return when (val res = roundServices.getRound(roundId, user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(res.value)
+            is Failure ->
+                when (res.value) {
+                    RoundError.RoundNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Round not found")
+
+                    RoundError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("User is not part of this match")
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to retrieve round")
                 }
         }
     }

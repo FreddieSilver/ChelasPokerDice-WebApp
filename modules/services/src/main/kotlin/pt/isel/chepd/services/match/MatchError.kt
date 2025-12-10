@@ -19,5 +19,5 @@ sealed class MatchError {
 
     data object PlayerCannotEndMatch : MatchError()
 
-    data object UserNotInMatch : MatchError()
+    data object UserNotFound : MatchError()
 }
