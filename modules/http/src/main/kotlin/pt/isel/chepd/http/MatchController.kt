@@ -2,6 +2,7 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
@@ -98,6 +99,36 @@ class MatchController(
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body("Unable to end match")
+                }
+        }
+    }
+    @GetMapping("/api/match/{matchId}")
+    fun getMatch(
+        @PathVariable matchId: Int,
+        user: AuthenticatedUser
+    ): ResponseEntity<*> {
+        return when (val result = matchServices.getMatchInfo(matchId, user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(200)
+                    .body(result.value)
+
+            is Failure ->
+                when (result.value) {
+                    MatchError.MatchNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Match not found")
+
+                    MatchError.UserNotInMatch ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("User is not part of this match")
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to retrieve match information")
                 }
         }
     }

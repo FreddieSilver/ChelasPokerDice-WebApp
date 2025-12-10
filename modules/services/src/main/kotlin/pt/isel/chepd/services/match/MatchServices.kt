@@ -150,4 +150,12 @@ class MatchServices(
         )
     }
 
+    fun getMatchInfo(matchId: Int, id: Int): Either<MatchError, MatchDTO> {
+        return trxManager.run {
+            val match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
+            match.lobby.players.find { it.id == id } ?: return@run failure(MatchError.UserNotInMatch)
+            success(MatchDTO.from(match))
+        }
+    }
+
 }
