@@ -131,4 +131,12 @@ class UserController(
                     email = userAuthenticatedUser.user.email.email,
                 ),
             )
+
+    @GetMapping("/api/invite")
+    fun createInvitation(
+        user: AuthenticatedUser
+    ): ResponseEntity<*> {
+        val res = userService.createInvitation()
+        return ResponseEntity.status(HttpStatus.OK).body(res)
+    }
 }
