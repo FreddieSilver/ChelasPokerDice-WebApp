@@ -107,7 +107,7 @@ class MatchController(
         @PathVariable matchId: Int,
         user: AuthenticatedUser
     ): ResponseEntity<*> {
-        return when (val result = matchServices.getMatchInfo(matchId, user.user.id)) {
+        return when (val result = matchServices.getMatch(matchId, user.user.id)) {
             is Success ->
                 ResponseEntity
                     .status(200)
