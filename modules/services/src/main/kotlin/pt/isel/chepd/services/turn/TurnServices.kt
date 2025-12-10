@@ -9,6 +9,7 @@ import pt.isel.chepd.services.event.Event
 import pt.isel.chepd.services.event.EventNotificationsService
 import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
+import pt.isel.chepd.services.round.RoundError
 import pt.isel.chepd.services.success
 
 @Named
@@ -100,6 +101,15 @@ class TurnServices(
             )
         } catch (_: Throwable) {
             // non-fatal
+        }
+    }
+
+    fun getTurn(matchId: Int, roundNumber: Int, turnNumber: Int, id: Int): Either<TurnError, TurnDTO> {
+        return trxManager.run {
+            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.TurnNotFound)
+            val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
+            turn.round.match.lobby.players.find { it.id == id } ?: return@run failure(TurnError.UserNotFound)
+            success(TurnDTO.from(turn))
         }
     }
 }

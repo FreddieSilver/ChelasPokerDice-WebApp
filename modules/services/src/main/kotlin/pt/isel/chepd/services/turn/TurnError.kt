@@ -18,4 +18,6 @@ sealed class TurnError {
     data object NotOwnedDice : TurnError()
 
     data object TurnsExhausted : TurnError()
+
+    data object UserNotFound : TurnError()
 }

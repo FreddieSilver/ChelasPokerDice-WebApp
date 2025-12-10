@@ -15,14 +15,6 @@ import pt.isel.chepd.services.turn.TurnServices
 class TurnController(
     private val turnServices: TurnServices,
 ) {
-    @GetMapping("")
-    fun getTurns(
-        @PathVariable matchId: Int,
-        @PathVariable roundNumber: Int,
-    ): ResponseEntity<*> {
-        val turns = turnServices.getTurns(matchId, roundNumber)
-        return ResponseEntity.ok(turns)
-    }
     @PostMapping("/{turnNumber}/start")
     fun playerTurn(
         @PathVariable matchId: Int,
@@ -86,6 +78,40 @@ class TurnController(
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body("Maximum rolls exceeded")
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to process turn")
+                }
+        }
+    }
+    @GetMapping("/{turnNumber}")
+    fun getTurnById(
+        @PathVariable matchId: Int,
+        @PathVariable roundNumber: Int,
+        @PathVariable turnNumber: Int,
+        user: AuthenticatedUser
+    ): ResponseEntity<*> {
+        return when (val res = turnServices.getTurn(matchId, roundNumber, turnNumber, user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(res.value)
+            is Failure ->
+                when (res.value) {
+                    TurnError.TurnNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Round not found")
+
+                    TurnError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body("User is not part of this match")
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body("Unable to retrieve round")
                 }
         }
     }
