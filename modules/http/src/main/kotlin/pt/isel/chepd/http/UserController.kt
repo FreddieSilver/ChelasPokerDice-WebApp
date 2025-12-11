@@ -46,29 +46,29 @@ class UserController(
                     is UserError.EmailInUse ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Email already in use")
+                            .body(mapOf("title" to "E-mail is already in use"))
 
                     UserError.BadPassword ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Password should have at least 4 characters, one uppercase letter, one lowercase letter and one number")
+                            .body(mapOf("title" to "Password should have at least 4 characters, one uppercase letter, one lowercase letter and one number"))
 
                     UserError.BadCredentials ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("User or password are invalid")
+                            .body(mapOf("title" to "User or password are invalid"))
                     UserError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("There's no user with the given e-mail or password")
+                            .body(mapOf("title" to "There's no user with the given e-mail or password"))
                     UserError.InvalidInvitation ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("The invitation code is invalid" )
+                            .body(mapOf("title" to "The invitation code is invalid" ))
                     UserError.InvitationExpired ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("The invitation code has expired" )
+                            .body(mapOf("title" to "The invitation code has expired" ))
                 }
         }
     }
@@ -95,7 +95,7 @@ class UserController(
                     TokenError.UserOrPasswordAreInvalid ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("User or password are invalid")
+                            .body(mapOf("title" to "User or password are invalid"))
                 }
         }
     }
@@ -122,12 +122,12 @@ class UserController(
                     UserError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("User not found")
+                            .body(mapOf("title" to "User not found"))
 
                     else -> {
                         ResponseEntity
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body("Couldn't retrieve user info")
+                            .body(mapOf("title" to "Couldn't retrieve user info"))
                     }
                 }
                 }

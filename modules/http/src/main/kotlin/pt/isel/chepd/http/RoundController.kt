@@ -2,11 +2,7 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
@@ -32,32 +28,32 @@ class RoundController(
                     RoundError.RoundNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Round not found")
+                            .body(mapOf("title" to "Round not found"))
 
                     RoundError.NotEnoughPlayers ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Not enough players with sufficient balance to start the round")
+                            .body(mapOf("title" to "Not enough players with sufficient balance to start the round"))
 
                     RoundError.MatchNotInParticipationState ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("Match is not in participation state")
+                            .body(mapOf("title" to "Match is not in participation state"))
 
                     RoundError.PlayerCannotStartRound ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("Only the lobby owner can start rounds")
+                            .body(mapOf("title" to "Only the lobby owner can start rounds"))
 
                     RoundError.InActiveRound ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Round is not the current active round")
+                            .body(mapOf("title" to "Round is not the current active round"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Unable to create match")
+                            .body(mapOf("title" to "Unable to create match"))
                 }
         }
     }
@@ -75,37 +71,37 @@ class RoundController(
                     RoundError.RoundNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Round number not found for match")
+                            .body(mapOf("title" to "Round number not found for match"))
 
                     RoundError.TurnNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("No turns have been played")
+                            .body(mapOf("title" to "No turns have been played"))
 
                     RoundError.NoValidRolls ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("No valid dice rolls found")
+                            .body(mapOf("title" to "No valid dice rolls found"))
 
                     RoundError.PlayerStatsNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("No player records found")
+                            .body(mapOf("title" to "No player records found"))
 
                     RoundError.CannotEndActiveRound ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("Round is still active and cannot be ended yet")
+                            .body(mapOf("title" to "Round is still active and cannot be ended yet"))
 
                     RoundError.PlayerCannotEndRound ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("Only the lobby owner can end rounds")
+                            .body(mapOf("title" to "Only the lobby owner can end rounds"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Unable to create match")
+                            .body(mapOf("title" to "Unable to create match"))
                 }
         }
     }
@@ -124,16 +120,16 @@ class RoundController(
                     RoundError.RoundNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Round not found")
+                            .body(mapOf("title" to "Round not found"))
 
                     RoundError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("User is not part of this match")
+                            .body(mapOf("title" to "User is not part of this match"))
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Unable to retrieve round")
+                            .body(mapOf("title" to "Unable to retrieve round"))
                 }
         }
     }

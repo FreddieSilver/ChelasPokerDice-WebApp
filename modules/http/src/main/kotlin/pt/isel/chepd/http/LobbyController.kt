@@ -44,27 +44,27 @@ class LobbyController(
                     LobbyError.InvalidNumberOfUsers ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Number of users must be between 2 and 6")
+                            .body(mapOf("title" to "Number of users must be between 2 and 6"))
 
                     LobbyError.InvalidNumberOfRounds ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Number of rounds must be between 1 and 10")
+                            .body(mapOf("title" to "Number of rounds must be between 1 and 10"))
 
                     LobbyError.InvalidTimePerRound ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Time per round must be between 10 and 300 seconds")
+                            .body(mapOf("title" to "Time per round must be between 10 and 300 seconds"))
 
                     LobbyError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("User not found")
+                            .body(mapOf("title" to "User not found"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body("Couldn't create lobby")
+                            .body(mapOf("title" to "Couldn't create lobby"))
                 }
         }
     }
@@ -81,22 +81,22 @@ class LobbyController(
                     LobbyError.LobbyNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Lobby not found")
+                            .body(mapOf("title" to "Lobby not found"))
 
                     LobbyError.UnauthorizedAction ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("Unauthorized action")
+                            .body(mapOf("title" to "Unauthorized action"))
 
                     LobbyError.LobbyHasMatch ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("Lobby has an ongoing match")
+                            .body(mapOf("title" to "Lobby has an ongoing match"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body("Couldn't delete lobby")
+                            .body(mapOf("title" to "Couldn't delete lobby"))
                 }
         }
     }
@@ -128,27 +128,27 @@ class LobbyController(
                     LobbyError.LobbyNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Lobby not found")
+                            .body(mapOf("title" to "Lobby not found"))
 
                     LobbyError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("User not found")
+                            .body(mapOf("title" to "User not found"))
 
                     LobbyError.UserAlreadyInLobby ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("User already in lobby")
+                            .body(mapOf("title" to "User already in lobby"))
 
                     LobbyError.LobbyFull ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("Lobby is full")
+                            .body(mapOf("title" to "Lobby is full"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body("Couldn't join lobby")
+                            .body(mapOf("title" to "Couldn't join lobby"))
                 }
         }
     }
@@ -165,27 +165,27 @@ class LobbyController(
                     LobbyError.LobbyNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Lobby not found")
+                            .body(mapOf("title" to "Lobby not found"))
 
                     LobbyError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("User not found")
+                            .body(mapOf("title" to "User not found"))
 
                     LobbyError.UserNotInLobby ->
                         ResponseEntity
                             .status(HttpStatus.CONFLICT)
-                            .body("User is not in the lobby")
+                            .body(mapOf("title" to "User is not in the lobby"))
 
                     LobbyError.UnauthorizedAction ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("Owner cannot leave the lobby; delete the lobby instead")
+                            .body(mapOf("title" to "Owner cannot leave the lobby; delete the lobby instead"))
 
                     else ->
                         ResponseEntity
                             .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body("Couldn't leave lobby")
+                            .body(mapOf("title" to "Couldn't leave lobby"))
                 }
         }
     }
@@ -198,7 +198,7 @@ class LobbyController(
         // ensure lobby exists
         val lobbyResult = lobbyServices.getLobby(lobbyId)
         if (lobbyResult !is Success) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Lobby not found")
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("title" to "Lobby not found"))
         }
         val emitter = SseEmitter(Long.MAX_VALUE)
         eventService.subscribe(user.user.id, lobbyId, emitter)

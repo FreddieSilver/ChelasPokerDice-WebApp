@@ -37,51 +37,51 @@ class TurnController(
                     TurnError.RoundNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Round not found")
+                            .body(mapOf("title" to "Round not found"))
 
                     TurnError.TurnNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Turn not found")
+                            .body(mapOf("title" to "Turn not found"))
 
                     TurnError.NotPlayerTurn ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Not player's turn")
+                            .body(mapOf("title" to "Not player's turn"))
 
                     TurnError.InactiveTurn ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Turn is not active")
+                            .body(mapOf("title" to "Turn is not active"))
 
                     TurnError.MatchNotInActiveState ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Match is not active")
+                            .body(mapOf("title" to "Match is not active"))
 
                     TurnError.DiceNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Dice not found")
+                            .body(mapOf("title" to "Dice not found"))
 
                     TurnError.NoStartingDice ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Cannot hold dice on first roll")
+                            .body(mapOf("title" to "Cannot hold dice on first roll"))
 
                     TurnError.NotOwnedDice ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Player does not own these dice")
+                            .body(mapOf("title" to "Player does not own these dice"))
 
                     TurnError.TurnsExhausted ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Maximum rolls exceeded")
+                            .body(mapOf("title" to "Maximum rolls exceeded"))
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Unable to process turn")
+                            .body(mapOf("title" to "Unable to process turn"))
                 }
         }
     }
@@ -102,16 +102,16 @@ class TurnController(
                     TurnError.TurnNotFound ->
                         ResponseEntity
                             .status(HttpStatus.NOT_FOUND)
-                            .body("Round not found")
+                            .body(mapOf("title" to "Round not found"))
 
                     TurnError.UserNotFound ->
                         ResponseEntity
                             .status(HttpStatus.UNAUTHORIZED)
-                            .body("User is not part of this match")
+                            .body(mapOf("title" to "User is not part of this match"))
                     else ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body("Unable to retrieve round")
+                            .body(mapOf("title" to "Unable to retrieve round"))
                 }
         }
     }
