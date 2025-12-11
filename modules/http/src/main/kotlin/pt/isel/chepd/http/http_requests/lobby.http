@@ -51,12 +51,12 @@ GET http://localhost:8080/api/lobbies
 GET http://localhost:8080/api/lobbies/1
 
 ###TEST JOIN LOBBY
-PUT http://localhost:8080/api/lobbies/1
-Authorization: bearer yT49GzS6xBCkZSIlUFQ3nmUkwkgmyx5KIcXWbME8UbI=
+PUT http://localhost:8080/api/lobbies/5
+Authorization: bearer SjGNxLdHAhqAJdGzqRXbK-IxBg7hSd15aB4eOBAKJdA=
 
 ###TEST DELETE LOBBY
 DELETE http://localhost:8080/api/lobbies/delete/1
-Authorization: bearer v3U029bhYwpvBYJZz0wYLHjE3QidjBJ-T3FHy0LhMeU=
+Authorization: bearer SjGNxLdHAhqAJdGzqRXbK-IxBg7hSd15aB4eOBAKJdA=
 
 ###TEST GET LOBBY EVENTS
 GET http://localhost:8080/api/lobbies/4/events
@@ -65,7 +65,7 @@ Authorization: bearer IXFbB1ueSosmYdA3xQkQFKnfkhF7jvtRf7PPlCZ_N08=
 
 ###TEST LEAVE LOBBY
 PATCH http://localhost:8080/api/lobbies/1/leave
-Authorization: bearer yT49GzS6xBCkZSIlUFQ3nmUkwkgmyx5KIcXWbME8UbI=
+Authorization: bearer SjGNxLdHAhqAJdGzqRXbK-IxBg7hSd15aB4eOBAKJdA=
 
 ###TEST CREATE MATCH
 POST http://localhost:8080/api/4/match

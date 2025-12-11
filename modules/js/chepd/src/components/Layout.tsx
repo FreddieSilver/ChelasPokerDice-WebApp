@@ -43,6 +43,13 @@ export function Layout() {
             <div className="navbar-auth">
               {user ? (
                   <>
+                      <Link to="/me" className="navbar-balance-btn" title="Add Funds">
+                          <span role="img" aria-label="coin">🔘</span>
+                          <span>{user.balance}</span>
+                          <div className="balance-plus">
+                              +
+                          </div>
+                      </Link>
                     <NavLink
                         to="/me"
                         className={({ isActive }) =>
