@@ -116,6 +116,20 @@ export const api = {
         });
     },
 
+    async leaveLobby(lobbyId: number): Promise<void> {
+        return fetchApi<void>(`/lobbies/${lobbyId}/leave`, {
+            method: "PATCH",
+            headers: getAuthHeaders(),
+        });
+    },
+
+    async deleteLobby(lobbyId: number): Promise<void> {
+        return fetchApi<void>(`/lobbies/delete/${lobbyId}`, {
+            method: "DELETE",
+            headers: getAuthHeaders(),
+        });
+    },
+
     async startMatch(lobbyId: number): Promise<Match> {
         return fetchApi<Match>(`/lobbies/${lobbyId}/match`, {
             method: "POST",

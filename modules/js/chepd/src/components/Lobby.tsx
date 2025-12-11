@@ -1,6 +1,6 @@
 import { api } from "../api";
 import {useCallback, useEffect, useReducer} from "react";
-import { useParams, Link } from "react-router";
+import { useParams, Link, useNavigate } from "react-router";
 import type { Lobby } from "../types";
 import "../styles/App.css";
 import {useAuth} from "../AuthContext.tsx";
@@ -52,6 +52,7 @@ const initialState: State = {
 export default function Lobby() {
     const { user } = useAuth();
     const { id } = useParams();
+    const navigate = useNavigate();
     const [state, dispatch] = useReducer(reducer, initialState);
 
     const joinLobby = useCallback(async () => {
@@ -64,6 +65,16 @@ export default function Lobby() {
         }
     }, [id]);
 
+    const deleteLobby = useCallback(async () => {
+        if (!id) return;
+        try {
+            await api.deleteLobby(Number(id));
+            navigate("/lobbies");
+        } catch (err) {
+            console.error("Failed to delete lobby:", err);
+        }
+    }, [id, navigate]);
+
 
     const refreshLobby = useCallback(async () => {
         if (!id) return;
@@ -75,6 +86,15 @@ export default function Lobby() {
         }
     }, [id]);
 
+    const leaveLobby = useCallback(async () => {
+        if (!id) return;
+        try {
+            await api.leaveLobby(Number(id));
+            navigate("/lobbies");
+        } catch (err) {
+            console.error("Failed to leave lobby:", err);
+        }
+    }, [id, navigate]);
 
     useEffect(() => {
         dispatch({ type: "fetching" });
@@ -92,7 +112,7 @@ export default function Lobby() {
                 break;
             case "PLAYER_JOINED":
             case "PLAYER_LEFT":
-                if (msg.data && msg.data.Lobby) {
+                if (msg.data?.Lobby) {
                     dispatch({ type: "fetch-success", lobby: msg.data.Lobby });
                 } else {
                     refreshLobby();
@@ -175,34 +195,38 @@ export default function Lobby() {
                 </div>
                 <div style={{display: "flex", gap: "1rem"}}>
                     {isOwner ? (
+                        <>
+                            <button
+                                className="primary"
+                                style={{flex: 1}}
+                                onClick={() => {}}
+                            >
+                                Start Game
+                            </button>
+                            <button
+                                className="danger"
+                                style={{minWidth: "8rem"}}
+                                onClick={deleteLobby}
+                            >
+                                Delete Lobby
+                            </button>
+                        </>
+                    ) : isJoined ? (
+                        <button
+                            className="secondary"
+                            style={{flex: 1}}
+                            onClick={leaveLobby}
+                        >
+                            Leave Lobby
+                        </button>
+                    ) : (
                         <button
                             className="primary"
                             style={{flex: 1}}
-                            onClick={() => {}}
-                            >
-                            Start Game
+                            onClick={joinLobby}
+                        >
+                            Join Lobby
                         </button>
-                    ): isJoined ? (
-                    <button
-                        disabled
-                        style={{
-                            flex: 1,
-                            backgroundColor: "#555",
-                            color: "#aaa",
-                            cursor: "default",
-                            borderColor: "#555"
-                        }}
-                    >
-                        Joined
-                    </button>
-                    ) : (
-                    <button
-                        className="primary"
-                        style={{flex: 1}}
-                        onClick={joinLobby}
-                    >
-                        Join Lobby
-                    </button>
                     )}
                 </div>
             </div>
