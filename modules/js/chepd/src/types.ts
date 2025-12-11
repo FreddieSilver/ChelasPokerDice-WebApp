@@ -9,7 +9,7 @@ export type Status =
 export interface User {
   id: number;
   name: string;
-  email: Email;
+  email: string;
 }
 
 export interface UserAuth{
@@ -21,22 +21,13 @@ export interface UserAuth{
 export interface Lobby {
   id: number;
   name: string;
-  description: Description;
+  description: string;
   owner: User;
   expectedUsers: number;
   players: User[];
   rounds: number;
   timePerRound: number;
   createdAt: string;
-}
-
-
-export interface Email{
-    email: string;
-}
-
-export interface Description{
-    description: string;
 }
 
 

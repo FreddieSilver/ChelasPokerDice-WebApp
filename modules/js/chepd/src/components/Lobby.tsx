@@ -86,6 +86,22 @@ export default function Lobby() {
         }
     }, [id]);
 
+    // Start a match (owner) and navigate to the game screen using returned match id
+    const startMatch = useCallback(async () => {
+        if (!id) return;
+        try {
+            const match = await api.startMatch(Number(id));
+            if (match && (match as any).id) {
+                navigate(`/game/${(match as any).id}`);
+            } else {
+                // fallback: refresh lobby if no match id returned
+                await refreshLobby();
+            }
+        } catch (err) {
+            console.error("Failed to start match:", err);
+        }
+    }, [id, navigate, refreshLobby]);
+
     const leaveLobby = useCallback(async () => {
         if (!id) return;
         try {
@@ -119,10 +135,18 @@ export default function Lobby() {
                 }
                 break;
             case "MATCH_STARTED":
+                // if match info is sent via SSE, navigate players to the game screen
+                if (msg.data?.Match && (msg.data.Match as any).id) {
+                    navigate(`/game/${(msg.data.Match as any).id}`);
+                } else {
+                    // otherwise refresh lobby to update state
+                    refreshLobby();
+                }
+                break;
             default:
                 break;
         }
-    }, [refreshLobby]);
+    }, [refreshLobby, navigate]);
 
     useEventListener(id, handleMessage);
 
@@ -155,7 +179,7 @@ export default function Lobby() {
             <div className="card">
                 <div style={{ borderBottom: "1px solid var(--color-border)", paddingBottom: "1rem", marginBottom: "1rem" }}>
                     <h1 style={{ marginBottom: "0.5rem" }}>{state.lobby.name}</h1>
-                    <p style={{ color: "var(--color-text-muted)" }}>{state.lobby.description.description}</p>
+                    <p style={{ color: "var(--color-text-muted)" }}>{state.lobby.description}</p>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginBottom: "2rem" }}>
                     <div>
@@ -199,7 +223,7 @@ export default function Lobby() {
                             <button
                                 className="primary"
                                 style={{flex: 1}}
-                                onClick={() => {}}
+                                onClick={startMatch}
                             >
                                 Start Game
                             </button>

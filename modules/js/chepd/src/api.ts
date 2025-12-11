@@ -131,7 +131,7 @@ export const api = {
     },
 
     async startMatch(lobbyId: number): Promise<Match> {
-        return fetchApi<Match>(`/lobbies/${lobbyId}/match`, {
+        return fetchApi<Match>(`/${lobbyId}/match`, {
             method: "POST",
             headers: getAuthHeaders(),
         });

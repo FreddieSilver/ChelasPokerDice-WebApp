@@ -94,7 +94,7 @@ data class LobbyDTO(
     val rounds: Int,
     val timePerRound: Int,
     val name: String,
-    val description: Description,
+    val description: String,
     var createdAt: Instant,
 ){
     companion object {
@@ -106,7 +106,7 @@ data class LobbyDTO(
             rounds = l.rounds,
             timePerRound = l.timePerRound,
             name = l.name.name,
-            description = l.description,
+            description = l.description.description,
             createdAt = l.createdAt
         )
     }
