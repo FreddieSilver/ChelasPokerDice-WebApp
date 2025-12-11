@@ -1,7 +1,8 @@
 import type {
   LobbyInput,
   UserLoginInput, TokenOutput,
-  UserRegisterInput, Match
+  UserRegisterInput, Match,
+  PlayerStats
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -119,6 +120,13 @@ export const api = {
         return fetchApi<Match>(`/lobbies/${lobbyId}/match`, {
             method: "POST",
             headers: getAuthHeaders(),
+        });
+    },
+
+    async getUserProfile(): Promise<PlayerStats> {
+        return fetchApi<PlayerStats>("/users/about", {
+          method: "GET",
+          headers: getAuthHeaders(),
         });
     }
 };

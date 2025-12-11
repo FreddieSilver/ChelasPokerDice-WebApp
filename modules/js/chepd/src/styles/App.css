@@ -617,3 +617,136 @@ button.logo-btn:active {
         padding: 14px 6px;
     }
 }
+
+/* User Profile Styles */
+.user-profile-container {
+    max-width: 900px;
+    margin: 1.5rem auto;
+    padding: 1rem;
+}
+
+.user-profile-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Header with avatar and basic meta */
+.user-profile-header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.user-avatar {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: white;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+    box-shadow: 0 6px 18px rgba(100,108,255,0.18);
+    user-select: none;
+}
+
+.user-profile-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.user-email {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+
+/* Section title */
+.section-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.05rem;
+    color: var(--color-text);
+}
+
+/* Stats grid */
+.user-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.stat-item {
+    background-color: rgba(100,108,255,0.03);
+    border: 1px solid rgba(100,108,255,0.08);
+    padding: 0.75rem;
+    border-radius: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-value {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text);
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+/* Empty / small states */
+.user-profile-loading,
+.user-profile-error,
+.user-profile-no-user,
+.user-profile-no-stats {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Responsive tweaks */
+@media (max-width: 560px) {
+    .user-profile-header {
+        gap: 0.75rem;
+    }
+    .user-avatar {
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+        font-size: 1rem;
+    }
+    .user-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+    }
+}

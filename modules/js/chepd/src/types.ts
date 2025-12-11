@@ -75,6 +75,15 @@ export interface Match {
     createdAt: string
 }
 
+export interface PlayerStats{
+    user: User;
+    gamesPlayed: number,
+    gamesWon: number,
+    roundsPlayed: number,
+    roundsWon: number,
+    totalEarnings: number
+}
+
 
 export interface Problem {
   type: string;
