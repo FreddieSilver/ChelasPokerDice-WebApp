@@ -1,4 +1,5 @@
 import type {
+    Lobby,
   LobbyInput,
   UserLoginInput, TokenOutput,
   UserRegisterInput, Match,
@@ -91,14 +92,14 @@ export const api = {
   },
 
   // Lobbies
-  async getAllLobbies(): Promise<any[]> {
-    return fetchApi<any[]>("/lobbies",{
+  async getAllLobbies(): Promise<Lobby[]> {
+    return fetchApi<Lobby[]>("/lobbies",{
       headers: getAuthHeaders(),
     });
   },
 
-  async getLobbyDetails(lobbyId: number): Promise<any> {
-    return fetchApi<any>(`/lobbies/${lobbyId}`);
+  async getLobbyDetails(lobbyId: number): Promise<Lobby> {
+    return fetchApi<Lobby>(`/lobbies/${lobbyId}`);
   },
 
   async createLobby(input: LobbyInput): Promise<any> {
@@ -136,6 +137,17 @@ export const api = {
             headers: getAuthHeaders(),
         });
     },
+
+    async getMatch(matchId: number): Promise<Match> {
+      return fetchApi<Match>(`/match/${matchId}`, {
+          headers: getAuthHeaders(),
+      });
+    },
+
+
+
+
+
 
     async getUserProfile(): Promise<PlayerStats> {
         return fetchApi<PlayerStats>("/users/about", {

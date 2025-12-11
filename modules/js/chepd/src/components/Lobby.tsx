@@ -86,15 +86,13 @@ export default function Lobby() {
         }
     }, [id]);
 
-    // Start a match (owner) and navigate to the game screen using returned match id
     const startMatch = useCallback(async () => {
         if (!id) return;
         try {
             const match = await api.startMatch(Number(id));
             if (match && (match as any).id) {
-                navigate(`/game/${(match as any).id}`);
+                navigate(`/matches/${(match as any).id}`);
             } else {
-                // fallback: refresh lobby if no match id returned
                 await refreshLobby();
             }
         } catch (err) {
@@ -135,12 +133,8 @@ export default function Lobby() {
                 }
                 break;
             case "MATCH_STARTED":
-                // if match info is sent via SSE, navigate players to the game screen
-                if (msg.data?.Match && (msg.data.Match as any).id) {
-                    navigate(`/game/${(msg.data.Match as any).id}`);
-                } else {
-                    // otherwise refresh lobby to update state
-                    refreshLobby();
+                if (msg.data && msg.data.id) {
+                    navigate(`/matches/${msg.data.id}`);
                 }
                 break;
             default:
