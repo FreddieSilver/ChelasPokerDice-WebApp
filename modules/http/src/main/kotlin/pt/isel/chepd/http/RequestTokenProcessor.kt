@@ -1,5 +1,6 @@
 package pt.isel.chepd.http
 
+import org.springframework.http.ResponseCookie
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.user.UserServices
 import org.springframework.stereotype.Component
@@ -28,7 +29,38 @@ class RequestTokenProcessor(
         }
     }
 
+    fun createClientCookie(tokenValue: String, timetoLive: Long): ResponseCookie {
+        return ResponseCookie.from(TOKEN_COOKIE_NAME, tokenValue)
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(timetoLive)
+            .build()
+    }
+
+    fun createSessionCookie(tokenValue: String, timetoLive: Long): ResponseCookie {
+        return ResponseCookie.from(TOKEN_COOKIE_NAME, tokenValue)
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(timetoLive)
+            .build()
+    }
+
+    fun createDeletionCookie(): ResponseCookie {
+        return ResponseCookie.from(TOKEN_COOKIE_NAME, "")
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(0)
+            .build()
+    }
+
     companion object {
         const val SCHEME = "bearer"
+        const val TOKEN_COOKIE_NAME = "token"
     }
 }

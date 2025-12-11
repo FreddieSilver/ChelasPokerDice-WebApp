@@ -1,5 +1,6 @@
 package pt.isel.chepd.http
 
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -21,6 +22,7 @@ import pt.isel.chepd.services.user.UserServices
 @RestController
 class UserController(
     private val userService: UserServices,
+    private val requestTokenProcessor: RequestTokenProcessor,
 ) {
     @PostMapping("/api/users")
     fun createUser(
@@ -75,11 +77,18 @@ class UserController(
     fun login(
         @RequestBody input: UserCreateTokenInputModel,
     ): ResponseEntity<*> {
-        return when (val res = userService.createToken(input.email, input.password)) {
-            is Success ->
+        val res = userService.createToken(input.email, input.password)
+        return when (res) {
+            is Success -> {
+                val clientCookie = requestTokenProcessor.createClientCookie(res.value.token, 60*60*24L)
+                val sessionCookie = requestTokenProcessor.createSessionCookie("Session_Cookie", 60*60*24L)
+
                 ResponseEntity
                     .status(HttpStatus.OK)
+                    .header(HttpHeaders.SET_COOKIE, clientCookie.toString())
+                    .header(HttpHeaders.SET_COOKIE, sessionCookie.toString())
                     .body(UserCreateTokenOutputModel(res.value.token))
+            }
 
             is Failure ->
                 when (res.value) {
@@ -92,8 +101,12 @@ class UserController(
     }
 
     @PostMapping("api/logout")
-    fun logout(user: AuthenticatedUser) {
+    fun logout(user: AuthenticatedUser): ResponseEntity<*> {
         userService.revokeToken(user.token)
+        val responseCookie = requestTokenProcessor.createDeletionCookie()
+        return ResponseEntity.status(204)
+            .header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+            .build<Unit>()
     }
 
     @GetMapping("/api/users/about")
