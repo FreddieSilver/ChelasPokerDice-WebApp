@@ -12,6 +12,7 @@ import TitleScreen from "./components/TitleScreen.tsx";
 import { AboutPage } from "./components/AboutPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import {CreateLobby} from "./components/CreateLobby.tsx";
+import {GameScreen} from "./components/GameScreen.tsx";
 
 
 const router = createBrowserRouter([
@@ -44,6 +45,14 @@ const router = createBrowserRouter([
                   </ProtectedRoute>
               )
 
+          },
+          {
+              path: "matches/:id",
+              element: (
+                  <ProtectedRoute>
+                      <GameScreen />
+                  </ProtectedRoute>
+              )
           },
           {
             path: "login",

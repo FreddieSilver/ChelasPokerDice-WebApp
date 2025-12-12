@@ -142,6 +142,7 @@ class UserController(
                     id = userAuthenticatedUser.user.id,
                     name = userAuthenticatedUser.user.name.name,
                     email = userAuthenticatedUser.user.email.email,
+                    balance = userAuthenticatedUser.user.balance,
                 ),
             )
 

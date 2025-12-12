@@ -750,3 +750,26 @@ button.logo-btn:active {
         gap: 0.5rem;
     }
 }
+
+.navbar-balance-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(255, 215, 0, 0.1);
+    color: #ffd700;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+
+    padding: 4px 4px 4px 12px;
+    border-radius: 20px;
+
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-right: 1rem;
+    transition: all 0.2s ease;
+}
+
+.navbar-balance-btn:hover {
+    border-color: #ffd700;
+    transform: translateY(-1px);
+}
