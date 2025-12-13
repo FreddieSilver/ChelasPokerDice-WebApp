@@ -1,0 +1,539 @@
+LOGIN
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "user1@gmail.com",
+  "password": "Pass1_781"
+}
+
+RSP:
+	{
+		"token": "5z6gt29qhsN8K8Q2VsvtJrGtDWO0994KnQCh9_kkKBg="
+	}
+
+------------------------------------------------------------------------
+
+
+CREATE LOBBY
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer {{user1Token}}
+
+{
+  "expectedUsers" : 2,
+  "rounds" : 5,
+  "timePerRound" : 60,
+  "name" : "lobby1",
+  "description": "description1"
+}
+
+RSP:
+	{
+	  "id": 3,
+	  "expectedUsers": 2,
+	  "owner": {
+		"id": 6,
+		"name": "user1",
+		"balance": 100
+	  },
+	  "players": [
+		{
+		  "id": 6,
+		  "name": "user1",
+		  "balance": 100
+		}
+	  ],
+	  "rounds": 5,
+	  "timePerRound": 60,
+	  "name": "lobby1",
+	  "description": "description1",
+	  "createdAt": "2025-12-13T15:03:23.529688Z"
+	}
+	
+------------------------------------------------------------------------
+
+GET LOBBY EVENTS
+GET http://localhost:8080/api/lobbies/{{lobbyId}}/events
+Authorization: bearer {{user1Token}}
+
+RSP:
+	event:keep-alive
+	data:ping
+	...
+	
+	event:PLAYER_JOINED
+	data:{"type":"PLAYER_JOINED","id":3,"message":"Player joined","data":{"Lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"}},"timestamp":1765638321337}
+	
+	...
+	
+	event:MATCH_STARTED
+	data:{"type":"MATCH_STARTED","id":3,"message":"Match Started","data":{"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"PARTICIPATION","currentRound":1,"createdAt":"2025-12-13T15:06:20.6938874"}},"timestamp":1765638380709}
+	
+	...
+	
+	event:ROUND_STARTED
+	data:{"type":"ROUND_STARTED","id":3,"message":"Round Started","data":{"Round":{"id":3,"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"ACTIVE","currentRound":1,"createdAt":"2025-12-13T15:06:20.693887"},"roundNumber":1,"currentTurn":1,"totalAnte":20,"winner":[],"roundPlayers":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}]}},"timestamp":1765638451059}
+
+	...
+	
+	event:PLAYER_ROLLED
+	data:{"type":"PLAYER_ROLLED","id":3,"message":"Player Rolled","data":{"DiceRoll":{"id":4,"turn":{"id":4,"round":{"id":3,"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"ACTIVE","currentRound":1,"createdAt":"2025-12-13T15:06:20.693887"},"roundNumber":1,"currentTurn":1,"totalAnte":20,"winner":[],"roundPlayers":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}]},"player":{"id":6,"name":"user1","balance":100},"turnNumber":1},"rollNumber":2,"faces":["JACK","KING","JACK","TEN","ACE"]}},"timestamp":1765638537059}
+	
+	...
+	
+	event:PLAYER_FINISHED_TURN
+	data:{"type":"PLAYER_FINISHED_TURN","id":3,"message":"Player Finished Turn","data":{"Next Turn":{"id":5,"round":{"id":3,"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"ACTIVE","currentRound":1,"createdAt":"2025-12-13T15:06:20.693887"},"roundNumber":1,"currentTurn":2,"totalAnte":20,"winner":[],"roundPlayers":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}]},"player":{"id":7,"name":"user2","balance":100},"turnNumber":2}},"timestamp":1765638672353}
+
+
+------------------------------------------------------------------------
+
+
+CREATE MATCH
+POST http://localhost:8080/api/{{lobbyId}}/match
+Authorization: Bearer {{user1Token}}
+
+RSP:
+	{
+	  "id": 3,
+	  "lobby": {
+		"id": 3,
+		"expectedUsers": 2,
+		"owner": {
+		  "id": 6,
+		  "name": "user1",
+		  "balance": 100
+		},
+		"players": [
+		  {
+			"id": 6,
+			"name": "user1",	//USER1 is first to play
+			"balance": 100
+		  },
+		  {
+			"id": 7,
+			"name": "user2",
+			"balance": 100
+		  }
+		],
+		"rounds": 5,
+		"timePerRound": 60,
+		"name": "lobby1",
+		"description": "description1",
+		"createdAt": "2025-12-13T15:03:23.529688Z"
+	  },
+	  "status": "PARTICIPATION",
+	  "currentRound": 1,
+	  "createdAt": "2025-12-13T15:06:20.6938874"
+	}
+	
+------------------------------------------------------------------------
+
+CREATE ROUND USER1
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/start
+Authorization: Bearer {{user1Token}}
+
+RSP:
+	{
+	  "id": 3,
+	  "match": {
+		"id": 3,
+		"lobby": {
+		  "id": 3,
+		  "expectedUsers": 2,
+		  "owner": {
+			"id": 6,
+			"name": "user1",
+			"balance": 100
+		  },
+		  "players": [
+			{
+			  "id": 6,
+			  "name": "user1",
+			  "balance": 100
+			},
+			{
+			  "id": 7,
+			  "name": "user2",
+			  "balance": 100
+			}
+		  ],
+		  "rounds": 5,
+		  "timePerRound": 60,
+		  "name": "lobby1",
+		  "description": "description1",
+		  "createdAt": "2025-12-13T15:03:23.529688Z"
+		},
+		"status": "ACTIVE",
+		"currentRound": 1,
+		"createdAt": "2025-12-13T15:06:20.693887"
+	  },
+	  "roundNumber": 1,
+	  "currentTurn": 1,
+	  "totalAnte": 20,
+	  "winner": [],
+	  "roundPlayers": [
+		{
+		  "id": 6,
+		  "name": "user1",
+		  "balance": 100
+		},
+		{
+		  "id": 7,
+		  "name": "user2",
+		  "balance": 100
+		}
+	  ]
+	}
+	
+------------------------------------------------------------------------
+
+CREATE TURN USER1
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/1/start
+Content-Type: application/json
+Authorization: Bearer {{user1Token}}
+
+[
+]
+
+RSP:
+	{
+	  "id": 4,
+	  "turn": {
+		"id": 4,
+		"round": {
+		  "id": 3,
+		  "match": {
+			"id": 3,
+			"lobby": {
+			  "id": 3,
+			  "expectedUsers": 2,
+			  "owner": {
+				"id": 6,
+				"name": "user1",
+				"balance": 100
+			  },
+			  "players": [
+				{
+				  "id": 6,
+				  "name": "user1",
+				  "balance": 100
+				},
+				{
+				  "id": 7,
+				  "name": "user2",
+				  "balance": 100
+				}
+			  ],
+			  "rounds": 5,
+			  "timePerRound": 60,
+			  "name": "lobby1",
+			  "description": "description1",
+			  "createdAt": "2025-12-13T15:03:23.529688Z"
+			},
+			"status": "ACTIVE",
+			"currentRound": 1,
+			"createdAt": "2025-12-13T15:06:20.693887"
+		  },
+		  "roundNumber": 1,
+		  "currentTurn": 1,
+		  "totalAnte": 20,
+		  "winner": [],
+		  "roundPlayers": [
+			{
+			  "id": 6,
+			  "name": "user1",
+			  "balance": 100
+			},
+			{
+			  "id": 7,
+			  "name": "user2",
+			  "balance": 100
+			}
+		  ]
+		},
+		"player": {
+		  "id": 6,
+		  "name": "user1",
+		  "balance": 100
+		},
+		"turnNumber": 1
+	  },
+	  "rollNumber": 2,
+	  "faces": [
+		"JACK",
+		"KING",
+		"JACK",
+		"TEN",
+		"ACE"
+	  ]
+	}
+	
+	now the user1 repeats the request 2 times, sending what he wants to keep in his hand in the body so:
+	
+	he sent:
+	"faces": [
+		"KING",
+		"JACK",
+		"TEN",
+		"ACE"
+	  ]
+	  
+	  he got:
+	  "faces": [
+		"NINE",
+		"KING",
+		"JACK",
+		"TEN",
+		"ACE"
+	  ]
+	  
+	  he sent:
+	"faces": [
+		"KING",
+		"JACK",
+		"TEN",
+		"ACE"
+	  ]
+	  
+	  he got:
+	  "faces": [
+		"KING",
+		"JACK",
+		"TEN",
+		"ACE",
+		"JACK"
+		]
+		
+		SSE EVENT: event:PLAYER_FINISHED_TURN
+		
+		
+CREATE TURN USER2
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/2/start
+Content-Type: application/json
+Authorization: Bearer {{user2Token}}
+
+[
+]
+
+USER2 finished 3 turns with:
+
+"faces": [
+    "QUEEN",
+    "QUEEN",
+    "QUEEN",
+    "QUEEN",
+    "KING"
+  ]
+	  
+----------------------------------------------------------------------
+
+END ROUND
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/end
+Authorization: bearer {{user1Token}}
+
+RSP:
+	{
+	  "id": 3,
+	  "match": {
+		"id": 3,
+		"lobby": {
+		  "id": 3,
+		  "expectedUsers": 2,
+		  "owner": {
+			"id": 6,
+			"name": "user1",
+			"balance": 100
+		  },
+		  "players": [
+			{
+			  "id": 6,
+			  "name": "user1",
+			  "balance": 100
+			},
+			{
+			  "id": 7,
+			  "name": "user2",
+			  "balance": 100
+			}
+		  ],
+		  "rounds": 5,
+		  "timePerRound": 60,
+		  "name": "lobby1",
+		  "description": "description1",
+		  "createdAt": "2025-12-13T15:03:23.529688Z"
+		},
+		"status": "PARTICIPATION",
+		"currentRound": 2,
+		"createdAt": "2025-12-13T15:06:20.693887"
+	  },
+	  "roundNumber": 1,
+	  "currentTurn": 3,
+	  "totalAnte": 20,
+	  "winner": [
+		{
+		  "id": 7,
+		  "name": "user2",
+		  "balance": 100
+		}
+	  ],
+	  "roundPlayers": [
+		{
+		  "id": 6,
+		  "name": "user1",
+		  "balance": 100
+		},
+		{
+		  "id": 7,
+		  "name": "user2",
+		  "balance": 100
+		}
+	  ]
+	}
+
+event:ROUND_ENDED
+data:{"type":"ROUND_ENDED","id":3,"message":"Round Ended","data":{"Round":{"id":3,"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":5,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"PARTICIPATION","currentRound":2,"createdAt":"2025-12-13T15:06:20.693887"},"roundNumber":1,"currentTurn":3,"totalAnte":20,"winner":[{"id":7,"name":"user2","balance":100}],"roundPlayers":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}]}},"timestamp":1765639007330}
+
+
+-----------------------------------------------------------------------------------
+
+Then brute force database to change Lobby(id=3).rounds = 2 and do another Round
+
+END ROUND 2 RSP:
+
+POST http://localhost:8080/api/matches/3/rounds/2/end
+
+HTTP/1.1 200 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sat, 13 Dec 2025 15:24:05 GMT
+
+{
+  "id": 4,
+  "match": {
+    "id": 3,
+    "lobby": {
+      "id": 3,
+      "expectedUsers": 2,
+      "owner": {
+        "id": 6,
+        "name": "user1",
+        "balance": 100
+      },
+      "players": [
+        {
+          "id": 6,
+          "name": "user1",
+          "balance": 100
+        },
+        {
+          "id": 7,
+          "name": "user2",
+          "balance": 100
+        }
+      ],
+      "rounds": 2,
+      "timePerRound": 60,
+      "name": "lobby1",
+      "description": "description1",
+      "createdAt": "2025-12-13T15:03:23.529688Z"
+    },
+    "status": "FINISHED",
+    "currentRound": 2,
+    "createdAt": "2025-12-13T15:06:20.693887"
+  },
+  "roundNumber": 2,
+  "currentTurn": 3,
+  "totalAnte": 20,
+  "winner": [
+    {
+      "id": 6,
+      "name": "user1",
+      "balance": 100
+    }
+  ],
+  "roundPlayers": [
+    {
+      "id": 7,
+      "name": "user2",
+      "balance": 100
+    },
+    {
+      "id": 6,
+      "name": "user1",
+      "balance": 100
+    }
+  ]
+}
+
+
+###TEST END MATCH
+POST http://localhost:8080/api/match/{{matchId}}/end
+Authorization: bearer {{user1Token}}
+
+RSP:
+{
+  "id": 4,
+  "match": {
+    "id": 3,
+    "lobby": {
+      "id": 3,
+      "expectedUsers": 2,
+      "owner": {
+        "id": 6,
+        "name": "user1",
+        "balance": 100
+      },
+      "players": [
+        {
+          "id": 6,
+          "name": "user1",
+          "balance": 100
+        },
+        {
+          "id": 7,
+          "name": "user2",
+          "balance": 100
+        }
+      ],
+      "rounds": 2,
+      "timePerRound": 60,
+      "name": "lobby1",
+      "description": "description1",
+      "createdAt": "2025-12-13T15:03:23.529688Z"
+    },
+    "status": "FINISHED",
+    "currentRound": 2,
+    "createdAt": "2025-12-13T15:06:20.693887"
+  },
+  "roundNumber": 2,
+  "currentTurn": 3,
+  "totalAnte": 20,
+  "winner": [
+    {
+      "id": 6,
+      "name": "user1",
+      "balance": 100
+    }
+  ],
+  "roundPlayers": [
+    {
+      "id": 7,
+      "name": "user2",
+      "balance": 100
+    },
+    {
+      "id": 6,
+      "name": "user1",
+      "balance": 100
+    }
+  ]
+}
+
+
+
+
+
+
+event:MATCH_ENDED
+data:{"type":"MATCH_ENDED","id":3,"message":"Match Ended","data":{"match result":{"match":{"id":3,"lobby":{"id":3,"expectedUsers":2,"owner":{"id":6,"name":"user1","balance":100},"players":[{"id":6,"name":"user1","balance":100},{"id":7,"name":"user2","balance":100}],"rounds":2,"timePerRound":60,"name":"lobby1","description":"description1","createdAt":"2025-12-13T15:03:23.529688Z"},"status":"CLOSED","currentRound":2,"createdAt":"2025-12-13T15:06:20.693887"},"playerPositions":[{"player":{"id":6,"name":"user1","balance":100},"position":1,"earnings":20},{"player":{"id":7,"name":"user2","balance":100},"position":1,"earnings":20}]}},"timestamp":1765639455280}
