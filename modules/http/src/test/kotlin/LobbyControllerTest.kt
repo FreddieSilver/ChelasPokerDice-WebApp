@@ -1,18 +1,15 @@
-package chepd.http
-
-import pt.isel.chepd.http.model.LobbyDeletion
-
-import pt.isel.chepd.http.UserController
-import pt.isel.chepd.repository.TransactionManager
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
+import pt.isel.chepd.http.UserController
 import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.http.model.UserInput
+import pt.isel.chepd.repository.TransactionManager
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -40,7 +37,7 @@ class LobbyControllerTest {
     @Test
     fun `createLobby returns 400 when invalid number of users`() {
         // create a user to be the lobby owner
-        val ownerId = userController.createUser(UserInput("Owner", "owner@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner@example.com", "Password123", "invite")).let { resp ->
             assertEquals(HttpStatus.CREATED, resp.statusCode)
             val location = resp.headers.getFirst(HttpHeaders.LOCATION)
             assertNotNull(location)
@@ -49,23 +46,23 @@ class LobbyControllerTest {
         }
 
         val input = LobbyInput(
-            name = "room",
-            description = "desc",
             expectedUsers = 10, // Invalid number of users
             rounds = 1,
-            timePerRound = 60
+            timePerRound = 60,
+            name = "room",
+            description = "desc"
         )
 
-        val resp = lobbyController.createLobby(input)
+        val resp = lobbyController.createLobby(AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner@example.com"), PasswordValidationInfo("Password123")), ""), input)
         assertEquals(HttpStatus.BAD_REQUEST, resp.statusCode)
-        assertEquals("Number of users must be between 2 and 6", resp.body)
+        assertEquals("Number of users must be between 2 and 6", (resp.body as Map<*, *>)["title"])
     }
 
     @Test
     fun `deleteLobby returns 404 when lobby not found`() {
-        val resp = lobbyController.deleteLobby(LobbyDeletion(lobbyId = 1, userId = 1))
+        val resp = lobbyController.deleteLobby(AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("p")), ""), 1)
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
-        assertEquals("Lobby not found", resp.body)
+        assertEquals("Lobby not found", (resp.body as Map<*, *>)["title"])
     }
 
     @Test
@@ -77,19 +74,19 @@ class LobbyControllerTest {
     @Test
     fun `joinLobby returns 404 when user not found`() {
         // create owner and lobby
-        val ownerId = userController.createUser(UserInput("Owner", "owner2@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner2@example.com", "Password123", "invite")).let { resp ->
             assertEquals(HttpStatus.CREATED, resp.statusCode)
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         val lobbyId = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner2@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "room2",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "room2",
+                description = "desc",
             )
         ).let { resp ->
             assertEquals(HttpStatus.CREATED, resp.statusCode)
@@ -99,53 +96,53 @@ class LobbyControllerTest {
         }
 
         // attempt to join with non-existent user id
-        val joinResp = lobbyController.joinLobby(lobbyId, 999)
+        val joinResp = lobbyController.joinLobby(AuthenticatedUser(User(999, Name("Ghost"), Email("ghost@example.com"), PasswordValidationInfo("p")), ""), lobbyId)
         assertEquals(HttpStatus.NOT_FOUND, joinResp.statusCode)
-        assertEquals("User not found", joinResp.body)
+        assertEquals("User not found", (joinResp.body as Map<*, *>)["title"])
     }
 
     @Test
     fun `joinLobby returns 200 when user successfully joins`() {
         // create owner and second user
-        val ownerId = userController.createUser(UserInput("Owner", "owner3@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner3@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joinerId = userController.createUser(UserInput("Joiner", "joiner@example.com", "Password123", "invitation")).let { resp ->
+        val joinerId = userController.createUser(UserInput("Joiner", "joiner@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         val lobbyId = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner3@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "room3",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "room3",
+                description = "desc",
             )
         ).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
-        val joinResp = lobbyController.joinLobby(lobbyId, joinerId)
+        val joinResp = lobbyController.joinLobby(AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.OK, joinResp.statusCode)
         assertNotNull(joinResp.body)
     }
 
     @Test
     fun `createLobby returns 201 and Location header on success`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner4@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner4@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         val resp = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner4@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "successRoom",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "successRoom",
+                description = "desc",
             )
         )
 
@@ -158,18 +155,18 @@ class LobbyControllerTest {
 
     @Test
     fun `getLobbies returns ok after creating lobbies`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner5@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner5@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner5@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "listRoom",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "listRoom",
+                description = "desc",
             )
         )
 
@@ -179,88 +176,88 @@ class LobbyControllerTest {
 
     @Test
     fun `deleteLobby returns 204 when owner deletes lobby`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner6@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner6@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         val lobbyId = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "toDelete",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "toDelete",
+                description = "desc",
             )
         ).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
-        val delResp = lobbyController.deleteLobby(LobbyDeletion(lobbyId = lobbyId, userId = ownerId))
+        val delResp = lobbyController.deleteLobby(AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.NO_CONTENT, delResp.statusCode)
     }
 
     @Test
     fun `joinLobby returns conflict when user already in lobby`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner7@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner7@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joinerId = userController.createUser(UserInput("Joiner", "joiner2@example.com", "Password123", "invitation")).let { resp ->
+        val joinerId = userController.createUser(UserInput("Joiner", "joiner2@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         val lobbyId = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner7@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "dupJoin",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "dupJoin",
+                description = "desc",
             )
         ).let { resp -> resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt() }
 
         // first join succeeds
-        val first = lobbyController.joinLobby(lobbyId, joinerId)
+        val first = lobbyController.joinLobby(AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.OK, first.statusCode)
 
         // second join of same user fails with conflict
-        val second = lobbyController.joinLobby(lobbyId, joinerId)
+        val second = lobbyController.joinLobby(AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.CONFLICT, second.statusCode)
-        assertEquals("User already in lobby", second.body)
+        assertEquals("User already in lobby", (second.body as Map<*, *>)["title"])
     }
 
     @Test
     fun `joinLobby returns conflict when lobby is full`() {
-        val ownerId = userController.createUser(UserInput("Owner", "owner8@example.com", "Password123", "invitation")).let { resp ->
+        val ownerId = userController.createUser(UserInput("Owner", "owner8@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joiner1 = userController.createUser(UserInput("J1", "j1@example.com", "Password123", "invitation")).let { resp ->
+        val joiner1 = userController.createUser(UserInput("J1", "j1@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
-        val joiner2 = userController.createUser(UserInput("J2", "j2@example.com", "Password123", "invitation")).let { resp ->
+        val joiner2 = userController.createUser(UserInput("J2", "j2@example.com", "Password123", "invite")).let { resp ->
             resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt()
         }
 
         // create lobby with expectedUsers = 2 (owner + one joiner)
         val lobbyId = lobbyController.createLobby(
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner8@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = "fullRoom",
-                description = "desc",
-                userId = ownerId,
                 expectedUsers = 2,
                 rounds = 1,
-                timePerRound = 60
+                timePerRound = 60,
+                name = "fullRoom",
+                description = "desc",
             )
         ).let { resp -> resp.headers.getFirst(HttpHeaders.LOCATION)!!.split("/").last().toInt() }
 
         // one join fills the lobby
-        val j1 = lobbyController.joinLobby(lobbyId, joiner1)
+        val j1 = lobbyController.joinLobby(AuthenticatedUser(User(joiner1, Name("J1"), Email("j1@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.OK, j1.statusCode)
 
         // another join should return conflict (lobby full)
-        val j2 = lobbyController.joinLobby(lobbyId, joiner2)
+        val j2 = lobbyController.joinLobby(AuthenticatedUser(User(joiner2, Name("J2"), Email("j2@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.CONFLICT, j2.statusCode)
-        assertEquals("Lobby is full", j2.body)
+        assertEquals("Lobby is full", (j2.body as Map<*, *>)["title"])
     }
 }
