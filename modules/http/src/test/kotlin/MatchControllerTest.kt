@@ -1,18 +1,17 @@
-package chepd.http
 
-
-import pt.isel.chepd.http.UserController
-import pt.isel.chepd.repository.TransactionManager
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
+import pt.isel.chepd.http.UserController
 import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.http.model.UserInput
+import pt.isel.chepd.repository.TransactionManager
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -59,7 +58,7 @@ class MatchControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val resp = matchController.createMatch(lobbyId)
+        val resp = matchController.createMatch(lobbyId, AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner$suffix@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.CREATED, resp.statusCode)
         val loc = resp.headers.getFirst(HttpHeaders.LOCATION)
         assertNotNull(loc)
@@ -69,9 +68,10 @@ class MatchControllerTest {
 
     @Test
     fun `createMatch returns 404 when lobby not found`() {
-        val resp = matchController.createMatch(99999)
+        val resp = matchController.createMatch(99999, AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
-        assertEquals("Match not found", resp.body)
+        // controller returns error body as a map with a "title" key
+        assertEquals("This lobby id does not exist or can't be found", (resp.body as Map<*, *>)["title"])
     }
 
     @Test
@@ -86,9 +86,9 @@ class MatchControllerTest {
             timePerRound = 60
         )
 
-        val resp = matchController.createMatch(lobbyId)
+        val resp = matchController.createMatch(lobbyId, AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner2@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.BAD_REQUEST, resp.statusCode)
-        assertEquals("Not enough players to start the match", resp.body)
+        assertEquals("Not enough players to start the match", (resp.body as Map<*, *>)["title"])
     }
 
     @Test
@@ -109,23 +109,23 @@ class MatchControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
         // Since the match is not finished / no round played, ending it should fail
-        val endResp = matchController.endMatch(matchId)
+        val endResp = matchController.endMatch(matchId, AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.BAD_REQUEST, endResp.statusCode)
-        assertEquals("Unable to end match", endResp.body)
+        assertEquals("Match has not finished yet", (endResp.body as Map<*, *>)["title"])
 
         // ending again still fails the same way
-        val endAgain = matchController.endMatch(matchId)
+        val endAgain = matchController.endMatch(matchId, AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.BAD_REQUEST, endAgain.statusCode)
-        assertEquals("Unable to end match", endAgain.body)
+        assertEquals("Match has not finished yet", (endAgain.body as Map<*, *>)["title"])
 
-        val missing = matchController.endMatch(999999)
+        val missing = matchController.endMatch(999999, AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123")), ""))
         assertEquals(HttpStatus.NOT_FOUND, missing.statusCode)
-        assertEquals("Match not found", missing.body)
+        assertEquals("Match not found", (missing.body as Map<*, *>)["title"])
     }
 
     // --- Helpers ---
@@ -144,20 +144,20 @@ class MatchControllerTest {
         description: String = "desc"
     ): Int {
         val resp = lobbyController.createLobby(
+            AuthenticatedUser(User(userId, Name(name), Email("$name@example.com"), PasswordValidationInfo("Password123")), ""),
             LobbyInput(
-                name = name,
-                description = description,
-                userId = userId,
                 expectedUsers = expectedUsers,
                 rounds = rounds,
-                timePerRound = timePerRound
+                timePerRound = timePerRound,
+                name = name,
+                description = description
             )
         )
         return getIdFromLocation(resp)
     }
 
     private fun joinLobbyAndAssertOk(lobbyId: Int, userId: Int) {
-        val resp = lobbyController.joinLobby(lobbyId, userId)
+        val resp = lobbyController.joinLobby(AuthenticatedUser(User(userId, Name("User"), Email("user$userId@example.com"), PasswordValidationInfo("Password123")), ""), lobbyId)
         assertEquals(HttpStatus.OK, resp.statusCode)
     }
 
