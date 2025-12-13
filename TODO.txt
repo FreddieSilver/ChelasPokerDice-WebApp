@@ -1,4 +1,4 @@
 - Continue game screen
 - Use nginx
-- Fix Tests
+- Fix Tests (Still missing the Turn Services test)
 - invitation screen
