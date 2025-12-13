@@ -1,0 +1,4 @@
+- Continue game screen
+- Use nginx
+- Fix Tests
+- invitation screen

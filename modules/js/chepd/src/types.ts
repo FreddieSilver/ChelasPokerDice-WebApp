@@ -68,6 +68,16 @@ export interface Match {
     createdAt: string
 }
 
+export interface Round{
+    id: number;
+    match: Match;
+    roundNumber: number;
+    currentTurn: number;
+    totalAnte: number;
+    winner: User[] | null;
+    roundPlayers: User[];
+}
+
 export interface PlayerStats{
     user: User;
     gamesPlayed: number,

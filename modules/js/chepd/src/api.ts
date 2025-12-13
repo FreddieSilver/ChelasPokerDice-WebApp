@@ -1,5 +1,6 @@
 import type {
     Lobby,
+    Round,
   LobbyInput,
   UserLoginInput, TokenOutput,
   UserRegisterInput, Match,
@@ -136,6 +137,21 @@ export const api = {
             method: "POST",
             headers: getAuthHeaders(),
         });
+    },
+
+    async endMatch(matchId:number):Promise<void>{
+      return fetchApi<void>(`/match/${matchId}/end`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+      });
+    },
+
+    async startRound(matchId:number, roundNumber:number ):Promise<Round>{
+        return fetchApi<Round>(`/matches/${matchId}/rounds/${roundNumber}/start`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        });
+
     },
 
     async getMatch(matchId: number): Promise<Match> {
