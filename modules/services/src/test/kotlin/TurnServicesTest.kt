@@ -1,18 +1,20 @@
 package chepd.services
 
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.services.turn.TurnError
-import pt.isel.chepd.services.turn.TurnServices
-import pt.isel.chepd.services.match.MatchServices
-import pt.isel.chepd.services.Either
-import pt.isel.chepd.services.lobby.LobbyServices
-import pt.isel.chepd.services.Success
-import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.lobby.LobbyServices
+import pt.isel.chepd.services.match.MatchServices
 import pt.isel.chepd.services.round.RoundServices
-import kotlin.test.*
+import pt.isel.chepd.services.turn.TurnError
+import pt.isel.chepd.services.turn.TurnServices
+import pt.isel.chepd.services.user.UserServices
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @SpringJUnitConfig(
     TestConfiguration::class,
@@ -188,6 +190,7 @@ class TurnServicesTest {
             }
 
         val firstPlayer = startedRound.roundPlayers[0].id
+        val secondPlayer = startedRound.roundPlayers[1].id
 
         val turnNumber = startedRound.currentTurn
 
@@ -200,11 +203,12 @@ class TurnServicesTest {
             check(it is Success)
         }
         // 3rd roll -> should advance to next player's turn and return that turn
-        val final = turnService.playerTurn(match.id, 1, turnNumber, firstPlayer, emptyList()).let {
+        turnService.playerTurn(match.id, 1, turnNumber, firstPlayer, emptyList()).let {
             check(it is Success); it.value
         }
-
-
+        val final = turnService.playerTurn(match.id, 1, turnNumber + 1, secondPlayer, emptyList()).let {
+            check(it is Success); it.value
+        }
 
         assertTrue(final.turn.player.id != firstPlayer)
     }
