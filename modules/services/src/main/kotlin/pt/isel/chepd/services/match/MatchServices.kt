@@ -69,7 +69,7 @@ class MatchServices(
         }
     }
 
-    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, MatchDTO> {
+    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, MatchResult> {
         return trxManager.run {
             var match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             val rounds = repoRounds.findAllByMatch(matchId)
@@ -96,6 +96,7 @@ class MatchServices(
             }
             match = repoMatches.updateMatch(match.copy(status = Status.CLOSED))
             val lobbyId = match.lobby.id
+            val matchResult = buildMatchResult(match, earnings)
             try {
                 eventService.notifyLobby(
                     lobbyId,
@@ -103,14 +104,14 @@ class MatchServices(
                         type = EventType.MATCH_ENDED,
                         id = lobbyId,
                         message = "Match Ended",
-                        data = mapOf("match result" to buildMatchResult(match, earnings))
+                        data = mapOf("match result" to matchResult)
                     )
                 )
                 eventService.closeMatchConnections(lobbyId)
             } catch (_: Throwable) {
                 // non-fatal
             }
-            success(MatchDTO.from(match))
+            success(matchResult)
         }
     }
     private fun computeEarnings(rounds: List<Round>): Map<Int, Int> {
