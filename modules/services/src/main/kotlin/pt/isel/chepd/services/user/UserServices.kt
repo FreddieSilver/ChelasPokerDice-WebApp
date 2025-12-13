@@ -2,17 +2,7 @@ package pt.isel.chepd.services.user
 
 import jakarta.inject.Named
 import org.springframework.security.crypto.password.PasswordEncoder
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Invitation
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.PlayerStatsDTO
-import pt.isel.chepd.domain.Token
-import pt.isel.chepd.domain.TokenEncoder
-import pt.isel.chepd.domain.TokenExternalInfo
-import pt.isel.chepd.domain.User
-import pt.isel.chepd.domain.UsersDomainConfig
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
@@ -205,4 +195,9 @@ class UserServices(
             success(PlayerStatsDTO.from(aboutInfo))
         }
     }
+     fun getUserById(userId: Int): Either<UserError, User> {
+         return trxManager.run {
+             success(repoUsers.findById(userId) ?: return@run failure(UserError.UserNotFound))
+         }
+     }
 }

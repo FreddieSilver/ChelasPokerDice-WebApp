@@ -74,7 +74,7 @@ const initialState: State = {
 
 export function GameScreen() {
     const {id} = useParams();
-    const {user} = useAuth();
+    const {user, refreshUser} = useAuth(); // get refreshUser
     const [state, dispatch] = useReducer(reducer, initialState);
 
     const [heldIndices, setHeldIndices] = useState<number[]>([]);
@@ -113,8 +113,11 @@ export function GameScreen() {
 
         switch(msg.type){
             case "ROUND_STARTED":
-            case "PLAYER_FINISHED_TURN":
             case "ROUND_ENDED":
+                refreshGameData();
+                refreshUser(); // update user balance
+                break;
+            case "PLAYER_FINISHED_TURN":
             case "MATCH_ENDED":
                 refreshGameData();
                 break;
@@ -122,7 +125,7 @@ export function GameScreen() {
             default:
                 break;
         }
-    }, [refreshGameData]);
+    }, [refreshGameData, refreshUser]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 

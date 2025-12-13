@@ -50,7 +50,7 @@ const initialState: State = {
 }
 
 export default function Lobby() {
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
     const { id } = useParams();
     const navigate = useNavigate();
     const [state, dispatch] = useReducer(reducer, initialState);
@@ -91,6 +91,7 @@ export default function Lobby() {
         try {
             const match = await api.startMatch(Number(id));
             await api.startRound(match.id, 1);
+            await refreshUser(); // Update user balance after starting the game
             if (match && (match as any).id) {
                 navigate(`/matches/${(match as any).id}`);
             } else {
@@ -99,7 +100,7 @@ export default function Lobby() {
         } catch (err) {
             console.error("Failed to start match:", err);
         }
-    }, [id, navigate, refreshLobby]);
+    }, [id, navigate, refreshLobby, refreshUser]);
 
     const leaveLobby = useCallback(async () => {
         if (!id) return;

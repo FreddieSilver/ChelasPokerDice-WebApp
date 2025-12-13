@@ -138,17 +138,32 @@ class UserController(
     }
 
     @GetMapping("/api/me")
-    fun userHome(userAuthenticatedUser: AuthenticatedUser): ResponseEntity<UserHomeOutputModel> =
-        ResponseEntity
-            .status(HttpStatus.OK)
-            .body(
-                UserHomeOutputModel(
-                    id = userAuthenticatedUser.user.id,
-                    name = userAuthenticatedUser.user.name.name,
-                    email = userAuthenticatedUser.user.email.email,
-                    balance = userAuthenticatedUser.user.balance,
-                ),
-            )
+    fun userHome(user: AuthenticatedUser): ResponseEntity<*> {
+        return when (val res = userService.getUserById(user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(UserHomeOutputModel(
+                        id = res.value.id,
+                        name = res.value.name.name,
+                        email = res.value.email.email,
+                        balance = res.value.balance,
+                    ))
+            is Failure ->
+                when (res.value) {
+                    UserError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body(mapOf("title" to "User not found"))
+
+                    else -> {
+                        ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(mapOf("title" to "Couldn't retrieve user info"))
+                    }
+                }
+        }
+    }
 
     @GetMapping("/api/invite")
     fun createInvitation(user: AuthenticatedUser): ResponseEntity<*> {

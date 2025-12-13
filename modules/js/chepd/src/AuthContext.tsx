@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useState, useCallback, useEffect} from "react";
+import React, {createContext, useContext, useState, useCallback, useEffect, useMemo} from "react";
 import type { UserAuth } from "./types";
 import { api } from "./api";
 
@@ -8,6 +8,7 @@ interface AuthContextType {
     login: () => Promise<void>;
     logout: () => Promise<void>;
     isLoading: boolean;
+    refreshUser: () => Promise<void>; // Added
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -56,8 +57,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const contextValue = useMemo(() => ({
+        user,
+        login,
+        logout,
+        isLoading,
+        refreshUser: checkSession
+    }), [user, login, logout, isLoading, checkSession]);
+
     return (
-        <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+        <AuthContext.Provider value={contextValue}>
             {children}
         </AuthContext.Provider>
     );
