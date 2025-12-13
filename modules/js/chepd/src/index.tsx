@@ -13,6 +13,7 @@ import { AboutPage } from "./components/AboutPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import {CreateLobby} from "./components/CreateLobby.tsx";
 import {GameScreen} from "./components/GameScreen.tsx";
+import { InvitePage } from "./components/InvitePage";
 
 
 const router = createBrowserRouter([
@@ -75,6 +76,14 @@ const router = createBrowserRouter([
              element: (
                  <AboutPage/>
              )
+            },
+            {
+              path: "invite",
+              element: (
+                <ProtectedRoute>
+                  <InvitePage />
+                </ProtectedRoute>
+              ),
             }
         ],
     },

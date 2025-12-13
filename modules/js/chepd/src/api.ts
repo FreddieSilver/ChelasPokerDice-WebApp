@@ -4,7 +4,7 @@ import type {
     LobbyInput,
     UserLoginInput, TokenOutput,
     UserRegisterInput, Match,
-    PlayerStats, DiceFace, Turn, DiceRoll
+    PlayerStats, DiceFace, Turn, DiceRoll, Invitation
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -190,7 +190,12 @@ export const api = {
       })
     },
 
-
+    async getInviteCode():Promise<Invitation>{
+        return fetchApi<Invitation>(`/invite`,{
+            method: "GET",
+            headers:  getAuthHeaders(),
+        })
+    },
 
 
 

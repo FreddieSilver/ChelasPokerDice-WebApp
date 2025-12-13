@@ -38,6 +38,15 @@ export function Layout() {
                 >
                     About
                 </NavLink>
+                <NavLink
+                    to="/invite"
+                    className={({ isActive }) =>
+                        `nav-link ${isActive ? "active" : ""}`
+                    }
+                    end
+                >
+                    Invite Code
+                </NavLink>
             </nav>
 
             <div className="navbar-auth">

@@ -49,7 +49,10 @@ export interface UserRegisterInput {
   invitationCode: string;
 }
 
-
+export interface Invitation {
+    code: string;
+    createdAt: string;
+}
 
 
 export interface LobbyInput {
