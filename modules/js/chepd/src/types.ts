@@ -6,6 +6,15 @@ export type Status =
     |"FINISHED"
     |"CLOSED"
 
+export type DiceFace =
+    |"NONE"
+    |"NINE"
+    |"TEN"
+    |"JACK"
+    |"QUEEN"
+    |"KING"
+    |"ACE"
+
 export interface User {
   id: number;
   name: string;
@@ -77,6 +86,22 @@ export interface Round{
     winner: User[] | null;
     roundPlayers: User[];
 }
+
+export interface Turn{
+    id: number;
+    round: Round;
+    player: User;
+    turnNumber: number;
+}
+
+export interface DiceRoll{
+    id: number;
+    turn: Turn;
+    rollNumber: number;
+    faces: DiceFace[];
+}
+
+
 
 export interface PlayerStats{
     user: User;
