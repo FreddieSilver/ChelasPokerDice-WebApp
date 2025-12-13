@@ -68,10 +68,10 @@ class TurnServicesTest {
         println(startedRound.match.status)
 
         println("Match Players: ${startedRound.roundPlayers}")
-        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
+        val startPlayer = startedRound.roundPlayers[0].id
         val turnNumber = startedRound.currentTurn
 
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
+        turnService.playerTurn(match.id, 1, turnNumber, startPlayer, emptyList()).let {
             check(it is Success)
             assertNotNull(it.value)
         }
@@ -105,7 +105,7 @@ class TurnServicesTest {
             }
 
         println("Match Players: ${startedRound.roundPlayers}")
-        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
+        val starterPlayer = startedRound.roundPlayers[0].id
 
         val turnNumber = startedRound.currentTurn
 
@@ -113,7 +113,7 @@ class TurnServicesTest {
             match.id,
             1,
             turnNumber,
-            ownerMatchPlayerId,
+            starterPlayer,
             List(5){ DiceFace.NONE}
         ).also {
             assertIs<Either.Left<*>>(it)
@@ -149,14 +149,14 @@ class TurnServicesTest {
             }
 
         println("Match Players: ${startedRound.roundPlayers}")
-        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
-        val otherMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == other.id }.id
+        val starterPlayer = startedRound.roundPlayers[0].id
+        val notFirstPlayer = startedRound.roundPlayers[1].id
 
         val turnNumber = startedRound.currentTurn
 
-        turnService.playerTurn(match.id, 1, turnNumber, otherMatchPlayerId, List(5){ DiceFace.NONE}).also {
+        turnService.playerTurn(match.id, 1, turnNumber, notFirstPlayer,emptyList()).also {
             assertIs<Either.Left<*>>(it)
-            assertIs<TurnError>(it.value)
+            assertIs<TurnError.NotPlayerTurn>(it.value)
         }
     }
 
@@ -187,24 +187,26 @@ class TurnServicesTest {
                 check(it is Success); it.value
             }
 
-        val ownerMatchPlayerId = startedRound.roundPlayers.first { p -> p.id == owner.id }.id
+        val firstPlayer = startedRound.roundPlayers[0].id
 
         val turnNumber = startedRound.currentTurn
 
         // 1st roll
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
+        turnService.playerTurn(match.id, 1, turnNumber, firstPlayer, emptyList()).let {
             check(it is Success)
         }
         // 2nd roll
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
+        turnService.playerTurn(match.id, 1, turnNumber, firstPlayer, emptyList()).let {
             check(it is Success)
         }
         // 3rd roll -> should advance to next player's turn and return that turn
-        val final = turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
+        val final = turnService.playerTurn(match.id, 1, turnNumber, firstPlayer, emptyList()).let {
             check(it is Success); it.value
         }
 
-        assertTrue(final.turn.player.id != ownerMatchPlayerId)
+
+
+        assertTrue(final.turn.player.id != firstPlayer)
     }
 
     @Test
