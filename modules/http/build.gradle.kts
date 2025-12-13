@@ -28,6 +28,9 @@ dependencies {
     // To get password encode
     api("org.springframework.security:spring-security-core:6.5.5")
 
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
+    testImplementation("org.springframework:spring-test:6.0.0")
+    testImplementation(kotlin("test"))
 }
 
 kotlin {
