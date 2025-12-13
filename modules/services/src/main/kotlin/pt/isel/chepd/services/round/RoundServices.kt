@@ -146,6 +146,7 @@ class RoundServices(
                         winner = emptyList(),
                         roundPlayers = emptyList()
                     )
+                val finishedRound = repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(RoundError.RoundNotFound)
                 try {
                     eventService.notifyLobby(
                         match.lobby.id,
@@ -153,13 +154,13 @@ class RoundServices(
                             type = EventType.ROUND_ENDED,
                             id = match.lobby.id,
                             message = "Round Ended",
-                            data = mapOf("Round" to RoundDTO.from(newRound))
+                            data = mapOf("Round" to RoundDTO.from(finishedRound))
                         )
                     )
                 } catch (_: Throwable) {
                     // non-fatal
                 }
-                success(RoundDTO.from(newRound))
+                success(RoundDTO.from(finishedRound))
             }
         }
     }
