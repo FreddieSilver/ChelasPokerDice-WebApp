@@ -1,15 +1,17 @@
-- Continue game screen
-- Use nginx
-- Fix all Tests
-- invitation screen
+- Continue game screen (freddie)
+- Use nginx (jorge)
+x - Fix all Tests
+x - invitation screen
 
 X - FIX END ROUND RETURNING NEW ROUND INSTEAD OF PREVIOUS ROUND WITH THE WINNER
 x  - FIX THE BALANCE BUGS
 
 
 
-  - FIX BALANCE NOT UPDATING IN NAVBAR
-  - ADD ROUND and MATCH ENDING
+  - FIX BALANCE NOT UPDATING IN NAVBAR (arne or freddie)
 
+
+freddie
   - FIX PLAYER 3 ERROR
   - USE DICE SPRITES INSTEAD OF EMOJIS
+  - ADD ROUND and MATCH ENDING
