@@ -178,7 +178,10 @@ export const api = {
     async playerTurn(matchId:number, roundNumber:number, turnNumber:string, heldDice:DiceFace[] ):Promise<DiceRoll>{
         return fetchApi<DiceRoll>(`/matches/${matchId}/rounds/${roundNumber}/turns/${turnNumber}/start`, {
             method: "POST",
-            headers: getAuthHeaders(),
+            headers: {
+                ...getAuthHeaders(),
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({heldDice}),
         });
     },

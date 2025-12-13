@@ -110,12 +110,13 @@ class RoundController(
         }
     }
 
-    @GetMapping("/{roundId}")
+    @GetMapping("/{roundNumber}")
     fun getRound(
-        @PathVariable roundId: Int,
+        @PathVariable roundNumber: Int,
+        @PathVariable matchId: Int,
         user: AuthenticatedUser,
     ): ResponseEntity<*> {
-        return when (val res = roundServices.getRound(roundId, user.user.id)) {
+        return when (val res = roundServices.getRound(matchId, roundNumber, user.user.id)) {
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.OK)

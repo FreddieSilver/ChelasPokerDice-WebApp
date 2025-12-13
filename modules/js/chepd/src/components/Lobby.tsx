@@ -90,6 +90,7 @@ export default function Lobby() {
         if (!id) return;
         try {
             const match = await api.startMatch(Number(id));
+            await api.startRound(match.id, 1);
             if (match && (match as any).id) {
                 navigate(`/matches/${(match as any).id}`);
             } else {

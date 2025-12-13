@@ -165,13 +165,10 @@ class RoundServices(
         }
     }
 
-    fun getRound(
-        roundId: Int,
-        id: Int,
-    ): Either<RoundError, RoundDTO> {
+    fun getRound(matchId: Int, roundNumber: Int, playerId:Int ): Either<RoundError, RoundDTO> {
         return trxManager.run {
-            val round = repoRounds.findById(roundId) ?: return@run failure(RoundError.RoundNotFound)
-            round.match.lobby.players.find { it.id == id } ?: return@run failure(RoundError.UserNotFound)
+            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
+            round.match.lobby.players.find { it.id == playerId } ?: return@run failure(RoundError.UserNotFound)
             success(RoundDTO.from(round))
         }
     }
