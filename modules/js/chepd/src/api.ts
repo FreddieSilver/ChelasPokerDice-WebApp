@@ -175,7 +175,7 @@ export const api = {
         });
     },
 
-    async playerTurn(matchId:number, roundNumber:number, turnNumber:string, heldDice:DiceFace[] ):Promise<DiceRoll>{
+    async playerTurn(matchId:number, roundNumber:number, turnNumber:number, heldDice:DiceFace[] ):Promise<DiceRoll>{
         return fetchApi<DiceRoll>(`/matches/${matchId}/rounds/${roundNumber}/turns/${turnNumber}/start`, {
             method: "POST",
             headers: {
