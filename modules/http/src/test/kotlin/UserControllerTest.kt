@@ -1,28 +1,33 @@
 package pt.isel.chepd.http
 
-
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.http.model.UserCreateTokenInputModel
 import pt.isel.chepd.http.model.UserCreateTokenOutputModel
 import pt.isel.chepd.http.model.UserHomeOutputModel
 import pt.isel.chepd.http.model.UserInput
 import pt.isel.chepd.repository.TransactionManager
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @SpringJUnitConfig(TestConfig::class, UserController::class)
 class UserControllerTest {
-
     @Autowired
     private lateinit var controllerUser: UserController
 
     @Autowired
     private lateinit var trxManager: TransactionManager
-
 
     @BeforeEach
     fun cleanup() {
@@ -119,7 +124,7 @@ class UserControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
         assertEquals(
             "Password should have at least 4 characters, one uppercase letter, one lowercase letter and one number",
-            (response.body as Map<*, *>)["title"]
+            (response.body as Map<*, *>)["title"],
         )
     }
 }

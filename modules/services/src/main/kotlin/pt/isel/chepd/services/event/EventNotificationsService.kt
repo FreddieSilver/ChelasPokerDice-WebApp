@@ -19,20 +19,19 @@ data class Event(
 )
 
 enum class EventType {
-    PLAYER_JOINED,          //User that joined the lobby
-    PLAYER_LEFT,            //User that left the lobby
-    LOBBY_DELETED,          //Null
-    MATCH_STARTED,          //Match
-    ROUND_STARTED,          //Round that is Currently starting
-    PLAYER_ROLLED,          //DiceRoll
-    PLAYER_FINISHED_TURN,   //User that is next to play || null if last player finished
-    ROUND_ENDED,            //Round with winner
-    MATCH_ENDED,            //MatchResults
+    PLAYER_JOINED, // User that joined the lobby
+    PLAYER_LEFT, // User that left the lobby
+    LOBBY_DELETED, // Null
+    MATCH_STARTED, // Match
+    ROUND_STARTED, // Round that is Currently starting
+    PLAYER_ROLLED, // DiceRoll
+    PLAYER_FINISHED_TURN, // User that is next to play || null if last player finished
+    ROUND_ENDED, // Round with winner
+    MATCH_ENDED, // MatchResults
 }
 
 @Service
 class EventNotificationsService {
-
     private val lock = ReentrantLock()
 
     // Key: "userId-lobbyId", Value: Pair<LobbyId, Emitter>
@@ -41,19 +40,24 @@ class EventNotificationsService {
     // Map of lobbyId -> set of user IDs
     private val lobbyUsers = ConcurrentHashMap<Int, MutableSet<Int>>()
 
-    private val executor = Executors.newScheduledThreadPool(1) { r ->
-        Thread(r, "event-notifications-keepalive").apply { isDaemon = true }
-    }.also { scheduled ->
-        scheduled.scheduleAtFixedRate({
-            try {
-                keepAlive()
-            } catch (t: Throwable) {
-                logger.error("Unexpected error in keep-alive scheduler", t)
-            }
-        }, 2, 2, TimeUnit.SECONDS)
-    }
+    private val executor =
+        Executors.newScheduledThreadPool(1) { r ->
+            Thread(r, "event-notifications-keepalive").apply { isDaemon = true }
+        }.also { scheduled ->
+            scheduled.scheduleAtFixedRate({
+                try {
+                    keepAlive()
+                } catch (t: Throwable) {
+                    logger.error("Unexpected error in keep-alive scheduler", t)
+                }
+            }, 2, 2, TimeUnit.SECONDS)
+        }
 
-    fun subscribe(userId: Int, lobbyId: Int, emitter: SseEmitter) {
+    fun subscribe(
+        userId: Int,
+        lobbyId: Int,
+        emitter: SseEmitter,
+    ) {
         lock.withLock {
             val key = "$userId-$lobbyId"
 
@@ -82,7 +86,11 @@ class EventNotificationsService {
         }
     }
 
-    private fun unsubscribe(userId: Int, lobbyId: Int, emitter: SseEmitter?) {
+    private fun unsubscribe(
+        userId: Int,
+        lobbyId: Int,
+        emitter: SseEmitter?,
+    ) {
         lock.withLock {
             val key = "$userId-$lobbyId"
             val currentPair = userLobbyEmitters[key]
@@ -98,7 +106,10 @@ class EventNotificationsService {
         }
     }
 
-    fun removeUserConnection(userId: Int, lobbyId: Int) {
+    fun removeUserConnection(
+        userId: Int,
+        lobbyId: Int,
+    ) {
         lock.withLock {
             val key = "$userId-$lobbyId"
             userLobbyEmitters[key]?.let { (_, emitter) ->
@@ -112,16 +123,20 @@ class EventNotificationsService {
         }
     }
 
-    fun notifyLobby(lobbyId: Int, event: Event) {
+    fun notifyLobby(
+        lobbyId: Int,
+        event: Event,
+    ) {
         val userIds = lobbyUsers[lobbyId]?.toList() ?: return
 
-        val payload = mapOf(
-            "type" to event.type.name,
-            "id" to event.id,
-            "message" to event.message,
-            "data" to event.data,
-            "timestamp" to System.currentTimeMillis()
-        )
+        val payload =
+            mapOf(
+                "type" to event.type.name,
+                "id" to event.id,
+                "message" to event.message,
+                "data" to event.data,
+                "timestamp" to System.currentTimeMillis(),
+            )
 
         userIds.forEach { userId ->
             val key = "$userId-$lobbyId"
@@ -185,12 +200,16 @@ class EventNotificationsService {
         private val logger: Logger = LoggerFactory.getLogger(EventNotificationsService::class.java)
     }
 
-    private fun safeSend(emitter: SseEmitter, eventName: String, data: Any) {
+    private fun safeSend(
+        emitter: SseEmitter,
+        eventName: String,
+        data: Any,
+    ) {
         try {
             emitter.send(
                 SseEmitter.event()
                     .name(eventName)
-                    .data(data)
+                    .data(data),
             )
         } catch (ex: Exception) {
             logger.debug("Error sending event {}: {}", eventName, ex.message)

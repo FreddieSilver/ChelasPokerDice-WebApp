@@ -2,7 +2,17 @@ package pt.isel.chepd.services.user
 
 import jakarta.inject.Named
 import org.springframework.security.crypto.password.PasswordEncoder
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Invitation
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.PlayerStatsDTO
+import pt.isel.chepd.domain.Token
+import pt.isel.chepd.domain.TokenEncoder
+import pt.isel.chepd.domain.TokenExternalInfo
+import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.UsersDomainConfig
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.failure
@@ -48,22 +58,20 @@ class UserServices(
         name: String,
         email: String,
         password: String,
-        invitationCode: String
+        invitationCode: String,
     ): Either<UserError, AuthenticatedUser> {
         if (!isSafePassword(password)) {
             return failure(UserError.BadPassword)
         }
 
-
-
         val passwordValidationInfo = createPasswordValidationInfo(password)
 
         return trxManager.run {
+            val invitation =
+                repoUsers.findInvitationByCode(invitationCode)
+                    ?: return@run failure(UserError.InvalidInvitation)
 
-            val invitation = repoUsers.findInvitationByCode(invitationCode)
-                ?: return@run failure(UserError.InvalidInvitation)
-
-            if(LocalDateTime.now() > invitation.validUntil()){
+            if (LocalDateTime.now() > invitation.validUntil()) {
                 return@run failure(UserError.InvitationExpired)
             }
 
@@ -91,7 +99,7 @@ class UserServices(
             success(
                 AuthenticatedUser(
                     user = participant,
-                    token = newToken.tokenValidationInfo.validationInfo
+                    token = newToken.tokenValidationInfo.validationInfo,
                 ),
             )
         }
@@ -124,7 +132,7 @@ class UserServices(
             Either.Right(
                 AuthenticatedUser(
                     user = user,
-                    token = newToken.tokenValidationInfo.validationInfo
+                    token = newToken.tokenValidationInfo.validationInfo,
                 ),
             )
         }
@@ -184,16 +192,16 @@ class UserServices(
     }
 
     fun createInvitation(): Invitation {
-        return trxManager.run{
+        return trxManager.run {
             repoUsers.createInvitation(Invitation(generateToken(), LocalDateTime.now()))
         }
-
     }
 
     fun getInfo(userId: Int): Either<UserError, PlayerStatsDTO> {
         return trxManager.run {
-            val aboutInfo = repoUsers.findPlayerStats(userId = userId) ?:
-                return@run failure(UserError.UserNotFound)
+            val aboutInfo =
+                repoUsers.findPlayerStats(userId = userId)
+                    ?: return@run failure(UserError.UserNotFound)
             success(PlayerStatsDTO.from(aboutInfo))
         }
     }

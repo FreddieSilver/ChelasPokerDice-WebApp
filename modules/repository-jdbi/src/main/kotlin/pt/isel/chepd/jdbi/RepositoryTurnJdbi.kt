@@ -13,33 +13,34 @@ class RepositoryTurnJdbi(
     override fun createTurn(
         round: Round,
         player: User,
-        turnNumber: Int
+        turnNumber: Int,
     ): Turn {
-        val id = handle.createUpdate("INSERT INTO dbo.turns (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
-            .bind("rid", round.id)
-            .bind("pid", player.id)
-            .bind("tn", turnNumber)
-            .executeAndReturnGeneratedKeys()
-            .mapTo(Int::class.java)
-            .one()
+        val id =
+            handle.createUpdate("INSERT INTO dbo.turns (round_id, player_id, turn_number) VALUES (:rid, :pid, :tn)")
+                .bind("rid", round.id)
+                .bind("pid", player.id)
+                .bind("tn", turnNumber)
+                .executeAndReturnGeneratedKeys()
+                .mapTo(Int::class.java)
+                .one()
         return Turn(id, round, player, turnNumber)
     }
 
     override fun findByRound(
         round: Round,
-        turnNumber: Int
+        turnNumber: Int,
     ): Turn? {
         return handle.createQuery(
             """
                 SELECT * FROM dbo.turns 
                 WHERE round_id = :rid AND turn_number = :tn
-                """)
+                """,
+        )
             .bind("rid", round.id)
             .bind("tn", turnNumber)
             .map(TurnMapper(handle))
             .findOne()
             .orElse(null)
-
     }
 
     override fun findAllByRound(round: Round): List<Turn> {
@@ -47,7 +48,8 @@ class RepositoryTurnJdbi(
             """
                 SELECT * FROM dbo.turns 
                 WHERE round_id = :rid
-                """)
+                """,
+        )
             .bind("rid", round.id)
             .map(TurnMapper(handle))
             .list()
@@ -59,7 +61,7 @@ class RepositoryTurnJdbi(
                 UPDATE dbo.turns 
                 SET turn_number = :tn 
                 WHERE round_id = :rid AND player_id = :pid
-                """
+                """,
         )
             .bind("rid", turn.round.id)
             .bind("pid", turn.player.id)
@@ -67,6 +69,4 @@ class RepositoryTurnJdbi(
             .execute()
         return turn
     }
-
-
 }

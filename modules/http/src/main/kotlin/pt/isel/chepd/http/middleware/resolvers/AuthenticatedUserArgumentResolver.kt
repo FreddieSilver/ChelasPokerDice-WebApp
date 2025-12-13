@@ -1,6 +1,5 @@
 package pt.isel.chepd.http.middleware.resolvers
 
-import pt.isel.chepd.domain.AuthenticatedUser
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.core.MethodParameter
 import org.springframework.stereotype.Component
@@ -8,7 +7,7 @@ import org.springframework.web.bind.support.WebDataBinderFactory
 import org.springframework.web.context.request.NativeWebRequest
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.method.support.ModelAndViewContainer
-
+import pt.isel.chepd.domain.AuthenticatedUser
 
 @Component
 class AuthenticatedUserArgumentResolver : HandlerMethodArgumentResolver {

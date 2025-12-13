@@ -1,6 +1,5 @@
 package pt.isel.chepd.jdbi.mapper
 
-
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
@@ -12,7 +11,10 @@ import pt.isel.chepd.jdbi.RepositoryUserJdbi
 import java.sql.ResultSet
 
 class TurnMapper(private val handle: Handle) : RowMapper<Turn> {
-    override fun map(rs: ResultSet, ctx: StatementContext): Turn? {
+    override fun map(
+        rs: ResultSet,
+        ctx: StatementContext,
+    ): Turn? {
         val roundId = rs.getInt("round_id")
         val playerId = rs.getInt("player_id")
 

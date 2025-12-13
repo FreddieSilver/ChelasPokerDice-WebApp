@@ -1,20 +1,19 @@
 package chepd.services
 
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.services.match.MatchError
-import pt.isel.chepd.services.match.MatchServices
-import pt.isel.chepd.services.Either
-import pt.isel.chepd.services.lobby.LobbyServices
-import pt.isel.chepd.services.Success
-import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.lobby.LobbyServices
+import pt.isel.chepd.services.match.MatchError
+import pt.isel.chepd.services.match.MatchServices
+import pt.isel.chepd.services.user.UserServices
 import kotlin.test.*
 
 @SpringJUnitConfig(TestConfiguration::class, MatchServices::class, LobbyServices::class, UserServices::class)
 class MatchServicesTest {
-
     @Autowired
     private lateinit var service: MatchServices
 
@@ -83,10 +82,11 @@ class MatchServicesTest {
                 check(it is Success)
                 it.value.user
             }
-        val result = service.startMatch(
-            999999,
-            ownerId = owner.id
-        )
+        val result =
+            service.startMatch(
+                999999,
+                ownerId = owner.id,
+            )
         assertIs<Either.Left<*>>(result)
         assertIs<MatchError.LobbyNotFound>(result.value)
     }
@@ -113,7 +113,7 @@ class MatchServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            service.startMatch(lobby.id,owner.id).let {
+            service.startMatch(lobby.id, owner.id).let {
                 check(it is Success)
                 it.value
             }

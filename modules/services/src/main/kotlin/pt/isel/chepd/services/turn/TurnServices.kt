@@ -1,6 +1,5 @@
 package pt.isel.chepd.services.turn
 
-
 import jakarta.inject.Named
 import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
@@ -9,13 +8,12 @@ import pt.isel.chepd.services.event.Event
 import pt.isel.chepd.services.event.EventNotificationsService
 import pt.isel.chepd.services.event.EventType
 import pt.isel.chepd.services.failure
-import pt.isel.chepd.services.round.RoundError
 import pt.isel.chepd.services.success
 
 @Named
 class TurnServices(
     private val trxManager: TransactionManager,
-    private val eventService: EventNotificationsService
+    private val eventService: EventNotificationsService,
 ) {
     fun playerTurn(
         matchId: Int,
@@ -66,14 +64,20 @@ class TurnServices(
         }
     }
 
-    fun getTurns(matchId: Int, roundNumber: Int): List<TurnDTO> {
+    fun getTurns(
+        matchId: Int,
+        roundNumber: Int,
+    ): List<TurnDTO> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run emptyList()
             repoTurns.findAllByRound(round).map { TurnDTO.from(it) }
         }
     }
 
-    private fun eventThrower(lobbyId: Int, diceRoll: DiceRoll) {
+    private fun eventThrower(
+        lobbyId: Int,
+        diceRoll: DiceRoll,
+    ) {
         try {
             eventService.notifyLobby(
                 lobbyId,
@@ -81,14 +85,18 @@ class TurnServices(
                     type = EventType.PLAYER_ROLLED,
                     id = lobbyId,
                     message = "Player Rolled",
-                    data = mapOf("DiceRoll" to DiceRollDTO.from(diceRoll))
-                )
+                    data = mapOf("DiceRoll" to DiceRollDTO.from(diceRoll)),
+                ),
             )
         } catch (_: Throwable) {
             // non-fatal
         }
     }
-    private fun nextTurnEvent(lobbyId: Int, nextTurn: Turn?) {
+
+    private fun nextTurnEvent(
+        lobbyId: Int,
+        nextTurn: Turn?,
+    ) {
         try {
             eventService.notifyLobby(
                 lobbyId,
@@ -96,15 +104,20 @@ class TurnServices(
                     type = EventType.PLAYER_FINISHED_TURN,
                     id = lobbyId,
                     message = "Player Finished Turn",
-                    data = mapOf("Next Turn" to (nextTurn?.let { TurnDTO.from(it) }))
-                )
+                    data = mapOf("Next Turn" to (nextTurn?.let { TurnDTO.from(it) })),
+                ),
             )
         } catch (_: Throwable) {
             // non-fatal
         }
     }
 
-    fun getTurn(matchId: Int, roundNumber: Int, turnNumber: Int, id: Int): Either<TurnError, TurnDTO> {
+    fun getTurn(
+        matchId: Int,
+        roundNumber: Int,
+        turnNumber: Int,
+        id: Int,
+    ): Either<TurnError, TurnDTO> {
         return trxManager.run {
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.TurnNotFound)
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)

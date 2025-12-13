@@ -1,8 +1,7 @@
 package pt.isel.chepd.jdbi
 
-import pt.isel.chepd.repository.Transaction
-
 import org.jdbi.v3.core.Handle
+import pt.isel.chepd.repository.Transaction
 
 class TransactionJdbi(
     private val handle: Handle,

@@ -1,19 +1,28 @@
 package pt.isel.chepd.mem
 
-
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Invitation
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.PlayerStats
+import pt.isel.chepd.domain.Token
+import pt.isel.chepd.domain.TokenValidationInfo
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.repository.UserRepository
 import java.time.Instant
 import java.time.LocalDateTime
 
 class RepositoryUserInMem : UserRepository {
-    private val users = mutableListOf(User(
-        id = 0,
-        name = Name("admin"),
-        email = Email("admin@admin.com"),
-        passwordValidationInfo = PasswordValidationInfo("$2a$10\$y3zgD0zQvSdTIFWqxnO8uOxdh04h2k3A5YUWNJtHbJOQjOwkK08Hy"),
-        balance = 9999,
-    ))
+    private val users =
+        mutableListOf(
+            User(
+                id = 0,
+                name = Name("admin"),
+                email = Email("admin@admin.com"),
+                passwordValidationInfo = PasswordValidationInfo("$2a$10\$y3zgD0zQvSdTIFWqxnO8uOxdh04h2k3A5YUWNJtHbJOQjOwkK08Hy"),
+                balance = 9999,
+            ),
+        )
     private var nextId = 1
     private val tokens = mutableListOf<Token>()
     private val invitations = mutableListOf(Invitation("invite", LocalDateTime.now()))
@@ -23,12 +32,16 @@ class RepositoryUserInMem : UserRepository {
         name: Name,
         email: Email,
         password: PasswordValidationInfo,
-    ): User = User(
-                id = nextId++,
-                name = name,
-                email = email,
-                passwordValidationInfo = password,
-            ).also { users.add(it); createPlayerStats(it) }
+    ): User =
+        User(
+            id = nextId++,
+            name = name,
+            email = email,
+            passwordValidationInfo = password,
+        ).also {
+            users.add(it)
+            createPlayerStats(it)
+        }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }
 
@@ -77,14 +90,15 @@ class RepositoryUserInMem : UserRepository {
     }
 
     private fun createPlayerStats(user: User): PlayerStats {
-        val stats = PlayerStats(
-            player = user,
-            gamesPlayed = 0,
-            gamesWon = 0,
-            roundsPlayed = 0,
-            roundsWon = 0,
-            totalEarnings = 0,
-        )
+        val stats =
+            PlayerStats(
+                player = user,
+                gamesPlayed = 0,
+                gamesWon = 0,
+                roundsPlayed = 0,
+                roundsWon = 0,
+                totalEarnings = 0,
+            )
         playerStats.add(stats)
         return stats
     }

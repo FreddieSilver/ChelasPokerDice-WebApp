@@ -13,7 +13,7 @@ import pt.isel.chepd.services.success
 @Named
 class RoundServices(
     private val trxManager: TransactionManager,
-    private val eventService: EventNotificationsService
+    private val eventService: EventNotificationsService,
 ) {
     companion object {
         const val MINIMUM_ANTE_AMOUNT = 10
@@ -64,8 +64,8 @@ class RoundServices(
                         type = EventType.ROUND_STARTED,
                         id = match.lobby.id,
                         message = "Round Started",
-                        data = mapOf("Round" to RoundDTO.from(updatedRound))
-                    )
+                        data = mapOf("Round" to RoundDTO.from(updatedRound)),
+                    ),
                 )
             } catch (_: Throwable) {
                 // non-fatal
@@ -125,7 +125,7 @@ class RoundServices(
                 repoMatches.updateMatch(match.copy(status = Status.FINISHED))
                 val finishedRound =
                     repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(
-                        RoundError.RoundNotFound
+                        RoundError.RoundNotFound,
                     )
                 success(RoundDTO.from(finishedRound))
             } else {
@@ -134,7 +134,7 @@ class RoundServices(
                     repoMatches.updateMatch(
                         match.copy(
                             status = Status.PARTICIPATION,
-                            currentRound = nextRoundNumber
+                            currentRound = nextRoundNumber,
                         ),
                     )
                 val newRound =
@@ -144,7 +144,7 @@ class RoundServices(
                         currentTurn = 1,
                         totalAnte = 0,
                         winner = emptyList(),
-                        roundPlayers = emptyList()
+                        roundPlayers = emptyList(),
                     )
                 val finishedRound = repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(RoundError.RoundNotFound)
                 try {
@@ -154,8 +154,8 @@ class RoundServices(
                             type = EventType.ROUND_ENDED,
                             id = match.lobby.id,
                             message = "Round Ended",
-                            data = mapOf("Round" to RoundDTO.from(finishedRound))
-                        )
+                            data = mapOf("Round" to RoundDTO.from(finishedRound)),
+                        ),
                     )
                 } catch (_: Throwable) {
                     // non-fatal
@@ -165,7 +165,10 @@ class RoundServices(
         }
     }
 
-    fun getRound(roundId: Int, id: Int): Either<RoundError, RoundDTO> {
+    fun getRound(
+        roundId: Int,
+        id: Int,
+    ): Either<RoundError, RoundDTO> {
         return trxManager.run {
             val round = repoRounds.findById(roundId) ?: return@run failure(RoundError.RoundNotFound)
             round.match.lobby.players.find { it.id == id } ?: return@run failure(RoundError.UserNotFound)

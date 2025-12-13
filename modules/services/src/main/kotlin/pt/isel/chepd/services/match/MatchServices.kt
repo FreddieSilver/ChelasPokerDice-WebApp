@@ -1,7 +1,14 @@
 package pt.isel.chepd.services.match
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Match
+import pt.isel.chepd.domain.MatchDTO
+import pt.isel.chepd.domain.MatchResult
+import pt.isel.chepd.domain.PlayerResults
+import pt.isel.chepd.domain.Round
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.UserDTO
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.event.Event
@@ -15,14 +22,17 @@ import java.time.Instant
 @Named
 class MatchServices(
     private val trxManager: TransactionManager,
-    private val eventService: EventNotificationsService
+    private val eventService: EventNotificationsService,
 ) {
     companion object {
         const val WAIT_TIME_FOR_LOBBY_START_MINUTES = 5L
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
-    fun startMatch(lobbyId: Int, ownerId: Int): Either<MatchError, MatchDTO> {
+    fun startMatch(
+        lobbyId: Int,
+        ownerId: Int,
+    ): Either<MatchError, MatchDTO> {
         return trxManager.run {
             val lobby = repoLobbies.findById(lobbyId) ?: return@run failure(MatchError.LobbyNotFound)
 
@@ -50,7 +60,7 @@ class MatchServices(
                 currentTurn = 1,
                 totalAnte = 0,
                 winner = emptyList(),
-                roundPlayers = emptyList()
+                roundPlayers = emptyList(),
             )
             try {
                 eventService.notifyLobby(
@@ -59,8 +69,8 @@ class MatchServices(
                         type = EventType.MATCH_STARTED,
                         id = lobbyId,
                         message = "Match Started",
-                        data = mapOf("match" to MatchDTO.from(match))
-                    )
+                        data = mapOf("match" to MatchDTO.from(match)),
+                    ),
                 )
             } catch (_: Throwable) {
                 // non-fatal
@@ -69,7 +79,10 @@ class MatchServices(
         }
     }
 
-    fun endMatch(matchId: Int, ownerId: Int): Either<MatchError, MatchResult> {
+    fun endMatch(
+        matchId: Int,
+        ownerId: Int,
+    ): Either<MatchError, MatchResult> {
         return trxManager.run {
             var match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             val rounds = repoRounds.findAllByMatch(matchId)
@@ -87,7 +100,7 @@ class MatchServices(
                     repoUsers.updatePlayerStats(
                         playerStats.copy(
                             gamesPlayed = playerStats.gamesPlayed + 1,
-                            gamesWon = playerStats.gamesWon + 1
+                            gamesWon = playerStats.gamesWon + 1,
                         ),
                     )
                 } else {
@@ -104,8 +117,8 @@ class MatchServices(
                         type = EventType.MATCH_ENDED,
                         id = lobbyId,
                         message = "Match Ended",
-                        data = mapOf("match result" to matchResult)
-                    )
+                        data = mapOf("match result" to matchResult),
+                    ),
                 )
                 eventService.closeMatchConnections(lobbyId)
             } catch (_: Throwable) {
@@ -114,6 +127,7 @@ class MatchServices(
             success(matchResult)
         }
     }
+
     private fun computeEarnings(rounds: List<Round>): Map<Int, Int> {
         val earnings = mutableMapOf<Int, Int>()
         rounds.forEach { r ->
@@ -126,11 +140,16 @@ class MatchServices(
         }
         return earnings
     }
-    private fun buildMatchResult(match: Match, earnings: Map<Int, Int>): MatchResult {
+
+    private fun buildMatchResult(
+        match: Match,
+        earnings: Map<Int, Int>,
+    ): MatchResult {
         val playerEarnings = match.lobby.players.map { player -> player to earnings.getOrDefault(player.id, 0) }
-        val sorted = playerEarnings.sortedWith(
-            compareByDescending<Pair<User, Int>> { it.second }.thenBy { it.first.id }
-        )
+        val sorted =
+            playerEarnings.sortedWith(
+                compareByDescending<Pair<User, Int>> { it.second }.thenBy { it.first.id },
+            )
 
         val playerPositions = mutableListOf<PlayerResults>()
         var position = 0
@@ -147,16 +166,18 @@ class MatchServices(
 
         return MatchResult(
             match = MatchDTO.from(match),
-            playerPositions = playerPositions
+            playerPositions = playerPositions,
         )
     }
 
-    fun getMatch(matchId: Int, id: Int): Either<MatchError, MatchDTO> {
+    fun getMatch(
+        matchId: Int,
+        id: Int,
+    ): Either<MatchError, MatchDTO> {
         return trxManager.run {
             val match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
             match.lobby.players.find { it.id == id } ?: return@run failure(MatchError.UserNotFound)
             success(MatchDTO.from(match))
         }
     }
-
 }

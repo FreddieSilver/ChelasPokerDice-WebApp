@@ -2,7 +2,11 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.Failure
 import pt.isel.chepd.services.Success
@@ -105,10 +109,11 @@ class RoundController(
                 }
         }
     }
+
     @GetMapping("/{roundId}")
     fun getRound(
         @PathVariable roundId: Int,
-        user: AuthenticatedUser
+        user: AuthenticatedUser,
     ): ResponseEntity<*> {
         return when (val res = roundServices.getRound(roundId, user.user.id)) {
             is Success ->

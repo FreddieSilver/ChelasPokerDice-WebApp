@@ -1,6 +1,5 @@
 package pt.isel.chepd.mem
 
-
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User

@@ -8,7 +8,6 @@ import org.springframework.context.ApplicationContext
 
 @SpringBootTest
 class ChepdApplicationTests {
-
     @Autowired
     lateinit var ctx: ApplicationContext
 

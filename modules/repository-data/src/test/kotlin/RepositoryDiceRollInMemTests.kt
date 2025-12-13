@@ -1,25 +1,39 @@
 package chepd.repositoryMem
 
-import pt.isel.chepd.domain.*
-import pt.isel.chepd.mem.*
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.DiceRoll
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.User
+import pt.isel.chepd.mem.RepositoryDiceRollInMem
+import pt.isel.chepd.mem.RepositoryLobbyInMem
+import pt.isel.chepd.mem.RepositoryMatchInMem
+import pt.isel.chepd.mem.RepositoryRoundInMem
+import pt.isel.chepd.mem.RepositoryTurnInMem
 import java.time.LocalDateTime
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class RepositoryDiceRollInMemTests {
-
     @Test
     fun createDiceRoll_addsDiceRollAndCanBeRetrievedByTurn() {
         val owner = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
         val lobbyRepo = RepositoryLobbyInMem()
-        val lobby = lobbyRepo.createLobby(
-            Name("L1"),
-            Description("desc"),
-            owner,
-            4,
-            2,
-            90,
-            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC)
-        )
+        val lobby =
+            lobbyRepo.createLobby(
+                Name("L1"),
+                Description("desc"),
+                owner,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val matchRepo = RepositoryMatchInMem()
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
@@ -44,15 +58,16 @@ class RepositoryDiceRollInMemTests {
     fun updateDiceRoll_replacesFacesForGivenTurnAndRollNumber() {
         val owner = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
         val lobbyRepo = RepositoryLobbyInMem()
-        val lobby = lobbyRepo.createLobby(
-            Name("L1"),
-            Description("desc"),
-            owner,
-            4,
-            2,
-            90,
-            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC)
-        )
+        val lobby =
+            lobbyRepo.createLobby(
+                Name("L1"),
+                Description("desc"),
+                owner,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val matchRepo = RepositoryMatchInMem()
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
@@ -65,7 +80,7 @@ class RepositoryDiceRollInMemTests {
         val repo = RepositoryDiceRollInMem()
         repo.createDiceRoll(turn, 1, listOf(DiceFace.JACK))
 
-        val updated = repo.updateDiceRoll(DiceRoll(1,turn, 1, listOf(DiceFace.JACK, DiceFace.JACK)))
+        val updated = repo.updateDiceRoll(DiceRoll(1, turn, 1, listOf(DiceFace.JACK, DiceFace.JACK)))
 
         val found = repo.findByTurn(turn)
         assertNotNull(found)
@@ -77,15 +92,16 @@ class RepositoryDiceRollInMemTests {
     fun findByTurn_returnsNullWhenNoDiceRollPresent() {
         val owner = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
         val lobbyRepo = RepositoryLobbyInMem()
-        val lobby = lobbyRepo.createLobby(
-            Name("L1"),
-            Description("desc"),
-            owner,
-            4,
-            2,
-            90,
-            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC)
-        )
+        val lobby =
+            lobbyRepo.createLobby(
+                Name("L1"),
+                Description("desc"),
+                owner,
+                4,
+                2,
+                90,
+                LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC),
+            )
         val matchRepo = RepositoryMatchInMem()
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 

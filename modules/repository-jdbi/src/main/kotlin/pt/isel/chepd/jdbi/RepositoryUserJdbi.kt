@@ -4,7 +4,14 @@ import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 import org.jdbi.v3.core.statement.StatementContext
 import org.slf4j.LoggerFactory
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Invitation
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.PlayerStats
+import pt.isel.chepd.domain.Token
+import pt.isel.chepd.domain.TokenValidationInfo
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.jdbi.mapper.UserMapper
 import pt.isel.chepd.jdbi.utils.UserAndTokenModel
 import pt.isel.chepd.repository.UserRepository
@@ -86,14 +93,14 @@ class RepositoryUserJdbi(
 
     override fun updateUser(user: User): User {
         handle.createUpdate(
-                """
+            """
             UPDATE dbo.users
             SET name = :name,
                 email = :email,
                 balance = :balance
             WHERE id = :id
-            """
-            )
+            """,
+        )
             .bind("name", user.name.name)
             .bind("email", user.email.email)
             .bind("balance", user.balance)
@@ -184,9 +191,9 @@ class RepositoryUserJdbi(
         handle
             .createUpdate(
                 """
-            INSERT INTO dbo.player_stats (player_id, games_played, games_won, total_earnings, rounds_won, rounds_played)
-            VALUES (:playerId, 0, 0, 0, 0, 0)
-            """.trimIndent(),
+                INSERT INTO dbo.player_stats (player_id, games_played, games_won, total_earnings, rounds_won, rounds_played)
+                VALUES (:playerId, 0, 0, 0, 0, 0)
+                """.trimIndent(),
             )
             .bind("playerId", playerId)
             .execute()
@@ -247,9 +254,9 @@ class RepositoryUserJdbi(
         handle
             .createUpdate(
                 """
-            INSERT INTO dbo.invitations (code, created_at)
-            VALUES (:code, :created_at)
-            """.trimIndent(),
+                INSERT INTO dbo.invitations (code, created_at)
+                VALUES (:code, :created_at)
+                """.trimIndent(),
             )
             .bind("code", invitation.code)
             .bind("created_at", invitation.createdAt)
@@ -257,20 +264,20 @@ class RepositoryUserJdbi(
         return invitation
     }
 
-override fun findInvitationByCode(code: String): Invitation? =
-    handle
-        .createQuery("SELECT code, created_at FROM dbo.invitations WHERE code = :code")
-        .bind("code", code)
-        .map { rs: ResultSet, _: StatementContext ->
-            val ts = rs.getTimestamp("created_at")
-            val createdAt = ts.toLocalDateTime()
-            Invitation(
-                code = rs.getString("code"),
-                createdAt = createdAt
-            )
-        }
-        .findOne()
-        .orElse(null)
+    override fun findInvitationByCode(code: String): Invitation? =
+        handle
+            .createQuery("SELECT code, created_at FROM dbo.invitations WHERE code = :code")
+            .bind("code", code)
+            .map { rs: ResultSet, _: StatementContext ->
+                val ts = rs.getTimestamp("created_at")
+                val createdAt = ts.toLocalDateTime()
+                Invitation(
+                    code = rs.getString("code"),
+                    createdAt = createdAt,
+                )
+            }
+            .findOne()
+            .orElse(null)
 
     companion object {
         private val logger = LoggerFactory.getLogger(RepositoryUserJdbi::class.java)

@@ -1,15 +1,18 @@
 package chepd.repositoryJdbi
 
-
-import pt.isel.chepd.domain.*
-import pt.isel.chepd.jdbi.TransactionManagerJdbi
-import pt.isel.chepd.jdbi.utils.Environment
-import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.postgresql.ds.PGSimpleDataSource
-
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.Token
+import pt.isel.chepd.domain.TokenValidationInfo
+import pt.isel.chepd.domain.User
+import pt.isel.chepd.jdbi.TransactionManagerJdbi
+import pt.isel.chepd.jdbi.utils.Environment
+import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
 import java.time.Instant
 import java.time.temporal.ChronoUnit.SECONDS
 import kotlin.test.assertEquals

@@ -1,12 +1,12 @@
 package chepd.repositoryMem
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import pt.isel.chepd.domain.Email
 import pt.isel.chepd.domain.Name
 import pt.isel.chepd.domain.PasswordValidationInfo
 import pt.isel.chepd.domain.Token
 import pt.isel.chepd.domain.TokenValidationInfo
 import pt.isel.chepd.mem.RepositoryUserInMem
-import org.junit.jupiter.api.Assertions.assertEquals
 import java.time.Instant
 import kotlin.test.Test
 

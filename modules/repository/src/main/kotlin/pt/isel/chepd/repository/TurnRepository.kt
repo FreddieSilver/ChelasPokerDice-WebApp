@@ -4,7 +4,6 @@ import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.Turn
 import pt.isel.chepd.domain.User
 
-
 interface TurnRepository {
     fun createTurn(
         round: Round,
@@ -20,5 +19,4 @@ interface TurnRepository {
     fun findAllByRound(round: Round): List<Turn>
 
     fun updateTurn(turn: Turn): Turn
-
 }

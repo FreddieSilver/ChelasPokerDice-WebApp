@@ -5,7 +5,12 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.DiceFace
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
 import pt.isel.chepd.http.RoundController
@@ -19,9 +24,15 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-@SpringJUnitConfig(TestConfig::class, TurnController::class, RoundController::class, MatchController::class, LobbyController::class, UserController::class)
+@SpringJUnitConfig(
+    TestConfig::class,
+    TurnController::class,
+    RoundController::class,
+    MatchController::class,
+    LobbyController::class,
+    UserController::class,
+)
 class TurnControllerTest {
-
     @Autowired
     private lateinit var turnController: TurnController
 
@@ -57,13 +68,14 @@ class TurnControllerTest {
         val j1 = createUserAndGetId("J1", "j1_turn_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_turn_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "turnRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "turnRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -96,13 +108,14 @@ class TurnControllerTest {
         val j1 = createUserAndGetId("J1", "j1_turn2_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_turn2_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "turnRoom2",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "turnRoom2",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -132,13 +145,14 @@ class TurnControllerTest {
         val j1 = createUserAndGetId("J1", "j1_turn3_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_turn3_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "turnRoom3",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "turnRoom3",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -162,7 +176,10 @@ class TurnControllerTest {
 
     // --- Helpers ---
 
-    private fun createUserAndGetId(name: String, email: String): Int {
+    private fun createUserAndGetId(
+        name: String,
+        email: String,
+    ): Int {
         val resp = userController.createUser(UserInput(name, email, "Password123", "invite"))
         return getIdFromLocation(resp)
     }
@@ -173,22 +190,26 @@ class TurnControllerTest {
         expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
-        description: String = "desc"
+        description: String = "desc",
     ): Int {
-        val resp = lobbyController.createLobby(
-            createAuthenticatedUser(userId),
-            LobbyInput(
-                expectedUsers = expectedUsers,
-                rounds = rounds,
-                timePerRound = timePerRound,
-                name = name,
-                description = description
+        val resp =
+            lobbyController.createLobby(
+                createAuthenticatedUser(userId),
+                LobbyInput(
+                    expectedUsers = expectedUsers,
+                    rounds = rounds,
+                    timePerRound = timePerRound,
+                    name = name,
+                    description = description,
+                ),
             )
-        )
         return getIdFromLocation(resp)
     }
 
-    private fun joinLobbyAndAssertOk(lobbyId: Int, userId: Int) {
+    private fun joinLobbyAndAssertOk(
+        lobbyId: Int,
+        userId: Int,
+    ) {
         val resp = lobbyController.joinLobby(createAuthenticatedUser(userId), lobbyId)
         assertEquals(HttpStatus.OK, resp.statusCode)
     }
@@ -200,11 +221,13 @@ class TurnControllerTest {
     }
 
     private fun createAuthenticatedUser(userId: Int): AuthenticatedUser {
-        val user = User(
-            id = userId, name = Name("TestUser"), email = Email("test@test.test"),
-            passwordValidationInfo = PasswordValidationInfo(validationInfo = "test")
-        )
+        val user =
+            User(
+                id = userId,
+                name = Name("TestUser"),
+                email = Email("test@test.test"),
+                passwordValidationInfo = PasswordValidationInfo(validationInfo = "test"),
+            )
         return AuthenticatedUser(user, token = "test-token")
     }
 }
-

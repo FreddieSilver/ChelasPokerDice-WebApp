@@ -1,19 +1,18 @@
 package chepd.services
 
-import pt.isel.chepd.services.match.MatchServices
-import pt.isel.chepd.services.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.services.*
 import pt.isel.chepd.services.lobby.LobbyServices
-import pt.isel.chepd.services.round.RoundServices
+import pt.isel.chepd.services.match.MatchServices
 import pt.isel.chepd.services.round.RoundError
+import pt.isel.chepd.services.round.RoundServices
 import pt.isel.chepd.services.user.UserServices
 import kotlin.test.*
 
 @SpringJUnitConfig(TestConfiguration::class, RoundServices::class, MatchServices::class, LobbyServices::class, UserServices::class)
 class RoundServicesTest {
-
     @Autowired
     private lateinit var roundService: RoundServices
 
@@ -74,7 +73,6 @@ class RoundServicesTest {
         }
     }
 
-
     @Test
     fun `endRound returns RoundNotFound for invalid match or round id`() {
         val owner =
@@ -87,7 +85,7 @@ class RoundServicesTest {
                 check(it is Success)
                 it.value
             }
-        roundService.endRound(999999, 1,lobby.owner.id).also {
+        roundService.endRound(999999, 1, lobby.owner.id).also {
             assertIs<Either.Left<*>>(it)
             assertIs<RoundError.RoundNotFound>(it.value)
         }

@@ -4,7 +4,11 @@ import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.postgresql.ds.PGSimpleDataSource
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.Status
 import pt.isel.chepd.jdbi.TransactionManagerJdbi
 import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
@@ -31,10 +35,10 @@ class RepositoryTurnJdbiTest {
             repoUsers.clear()
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
-            val ana = repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt" ), PasswordValidationInfo("ana67"))
-            val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco,2,3, 60, Instant.now())
+            val ana = repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt"), PasswordValidationInfo("ana67"))
+            val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 60, Instant.now())
             val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())
-            repoRounds.createRound(match, 1,1,120, listOf(), listOf(marco, ana))
+            repoRounds.createRound(match, 1, 1, 120, listOf(), listOf(marco, ana))
         }
     }
 
@@ -45,9 +49,9 @@ class RepositoryTurnJdbiTest {
             val round = repoRounds.findAllByMatch(match.id).first()
             val marco = repoUsers.findByEmail("marco@gmail.com")!!
             val createdTurn = repoTurns.createTurn(round, marco, 1)
-            val foundTurn = repoTurns.findByRound(round,1)!!
+            val foundTurn = repoTurns.findByRound(round, 1)!!
             assertEquals(createdTurn, foundTurn)
-            }
+        }
     }
 
     @Test
@@ -87,5 +91,4 @@ class RepositoryTurnJdbiTest {
             assertEquals(updatedTurn, foundTurn)
         }
     }
-
 }

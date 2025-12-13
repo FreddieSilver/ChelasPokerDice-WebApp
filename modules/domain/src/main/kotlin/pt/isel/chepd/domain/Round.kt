@@ -1,6 +1,5 @@
 package pt.isel.chepd.domain
 
-
 data class Round(
     val id: Int,
     val match: Match,

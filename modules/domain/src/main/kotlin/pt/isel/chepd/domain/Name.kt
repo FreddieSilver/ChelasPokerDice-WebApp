@@ -1,6 +1,5 @@
 package pt.isel.chepd.domain
 
-
 data class Name(
     val name: String,
 ) {

@@ -4,7 +4,6 @@ import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.domain.DiceRoll
 import pt.isel.chepd.domain.Turn
 
-
 interface DiceRollRepository {
     fun createDiceRoll(
         turn: Turn,
@@ -12,9 +11,7 @@ interface DiceRollRepository {
         faces: List<DiceFace>,
     ): DiceRoll
 
-    fun updateDiceRoll(
-        diceRoll: DiceRoll
-    ): DiceRoll
+    fun updateDiceRoll(diceRoll: DiceRoll): DiceRoll
 
     fun findByTurn(turn: Turn): DiceRoll?
 }
