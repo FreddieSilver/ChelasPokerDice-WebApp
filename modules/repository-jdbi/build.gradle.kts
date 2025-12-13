@@ -30,13 +30,13 @@ kotlin {
 
 val dockerComposePath =
     rootProject.layout.projectDirectory
-        .file("modules/host/docker-compose.yml")
+        .file("docker-compose.yml")
         .asFile
         .absolutePath
 println("dockerComposePath = $dockerComposePath")
 
 tasks.register<Exec>("dbTestsUp") {
-    commandLine("docker", "compose", "-f", dockerComposePath, "up", "-d", "--build", "--force-recreate")
+    commandLine("docker", "compose", "-f", dockerComposePath, "up", "-d", "--build", "--force-recreate", "db-tests")
 }
 
 tasks.register<Exec>("dbTestsWait") {
