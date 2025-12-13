@@ -33,7 +33,12 @@ export function useEventListener(
         const eventSource = new EventSourcePolyfill(
             `/api/lobbies/${lobbyId}/events`,
             {
-                headers: getAuthHeaders() as Record<string, string>,
+                headers: {
+                    ...getAuthHeaders(),
+                    "Accept": "text/event-stream"
+                } as Record<string, string>,
+
+                withCredentials: true,
             }
         );
 
