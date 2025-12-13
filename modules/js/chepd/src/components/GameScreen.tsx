@@ -43,6 +43,7 @@ function reducer(state: State, action: Action): State {
             return {
                 ...state,
                 match: action.match,
+                round: action.round,
                 loading: false,
                 error: null,
                 currentRoll: (state.round?.roundNumber !== action.round?.roundNumber) ? null : state.currentRoll,
@@ -85,7 +86,7 @@ export function GameScreen() {
             const matchData =  await api.getMatch(Number(id));
 
             let roundData: Round | null = null;
-            if (matchData.status !== "PARTICIPATION" && matchData.currentRound > 0) {
+            if (matchData.currentRound > 0) {
                 roundData = await api.getRound(matchData.id, matchData.currentRound);
             }
             dispatch(

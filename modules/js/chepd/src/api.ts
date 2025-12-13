@@ -186,7 +186,7 @@ export const api = {
                 ...getAuthHeaders(),
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({heldDice}),
+            body: JSON.stringify(heldDice),
         });
     },
 

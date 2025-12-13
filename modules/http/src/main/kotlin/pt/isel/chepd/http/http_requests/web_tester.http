@@ -1,0 +1,23 @@
+###TEST CREATE TURN USER2
+POST http://localhost:8080/api/matches/3/rounds/2/turns/2/start
+Content-Type: application/json
+Authorization: Bearer FW_OGzkxkofTkgEj9tIaEiunET1zdGJLSgZ5xSULyaI=
+
+[
+  "KING",
+  "KING"
+]
+
+###TEST CREATE ROUND USER1
+POST http://localhost:8080/api/matches/3/rounds/2/start
+Authorization: Bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
+
+
+
+###TEST END ROUND
+POST http://localhost:8080/api/matches/3/rounds/2/end
+Authorization: bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
+
+###TEST END MATCH
+POST http://localhost:8080/api/match/3/end
+Authorization: bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
