@@ -79,5 +79,20 @@ Authorization: Bearer {{user1Token}}
 
 []
 
+###TEST CREATE TURN USER2
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/2/start
+Content-Type: application/json
+Authorization: Bearer {{user2Token}}
+
+[
+  "ACE",
+  "KING",
+  "QUEEN",
+  "JACK"
+]
+
+###TEST END ROUND
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/end
+Authorization: bearer {{user1Token}}
 
 

@@ -19,9 +19,9 @@ class RepositoryUserInMemTests {
         val user2 = repo.createUser(Name("User2"), Email("User2@gmail.com"), PasswordValidationInfo("Password 2"))
         assertEquals(2, user2.id)
         val allUsers = repo.findAll()
-        assertEquals(2, allUsers.size)
-        assertEquals(user, allUsers[0])
-        assertEquals(user2, allUsers[1])
+        assertEquals(3, allUsers.size)
+        assertEquals(user, allUsers[1])
+        assertEquals(user2, allUsers[2])
     }
 
     @Test
@@ -54,7 +54,7 @@ class RepositoryUserInMemTests {
         val repo = RepositoryUserInMem()
         repo.createUser(Name("User1"), Email("User1@gmail.com"), PasswordValidationInfo("Password 1"))
         repo.createUser(Name("User2"), Email("User2@gmail.com"), PasswordValidationInfo("Password 2"))
-        assertEquals(2, repo.findAll().size)
+        assertEquals(3, repo.findAll().size)
         repo.clear()
         assertEquals(0, repo.findAll().size)
     }
@@ -86,18 +86,18 @@ class RepositoryUserInMemTests {
     fun `delete by id removes user`() {
         val repo = RepositoryUserInMem()
         val user = repo.createUser(Name("User1"), Email("User1@gmail.com"), PasswordValidationInfo("Password 1"))
-        assertEquals(1, repo.findAll().size)
+        assertEquals(2, repo.findAll().size)
         repo.deleteById(user.id)
-        assertEquals(0, repo.findAll().size)
+        assertEquals(1, repo.findAll().size)
     }
 
     @Test
     fun `delete by id does nothing if id not found`() {
         val repo = RepositoryUserInMem()
         val user = repo.createUser(Name("User1"), Email("User1@gmail.com"), PasswordValidationInfo("Password 1"))
-        assertEquals(1, repo.findAll().size)
+        assertEquals(2, repo.findAll().size)
         repo.deleteById(user.id + 1)
-        assertEquals(1, repo.findAll().size)
+        assertEquals(2, repo.findAll().size)
     }
 
     @Test

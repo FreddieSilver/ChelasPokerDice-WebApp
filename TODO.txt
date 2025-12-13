@@ -1,0 +1,6 @@
+- Continue game screen
+- Use nginx
+- Fix Tests (Still missing the Turn Services test)
+- invitation screen
+
+-FIX END ROUND RETURNING NEW ROUND INSTEAD OF PREVIOUS ROUND WITH THE WINNER

@@ -30,8 +30,8 @@ class LobbyServicesTest {
                 check(it is Success)
                 it.value
             }
-        assertEquals("Room A", created.name.name)
-        assertEquals("Desc", created.description.description)
+        assertEquals("Room A", created.name)
+        assertEquals("Desc", created.description)
         assertEquals(3, created.expectedUsers)
         assertEquals(owner.id, created.owner.id)
     }

@@ -1,9 +1,10 @@
 import type {
     Lobby,
-  LobbyInput,
-  UserLoginInput, TokenOutput,
-  UserRegisterInput, Match,
-  PlayerStats
+    Round,
+    LobbyInput,
+    UserLoginInput, TokenOutput,
+    UserRegisterInput, Match,
+    PlayerStats, DiceFace, Turn, DiceRoll
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -138,11 +139,58 @@ export const api = {
         });
     },
 
-    async getMatch(matchId: number): Promise<Match> {
-      return fetchApi<Match>(`/match/${matchId}`, {
+    async endMatch(matchId:number):Promise<void>{
+      return fetchApi<void>(`/match/${matchId}/end`, {
+          method: "POST",
           headers: getAuthHeaders(),
       });
     },
+
+    async getMatch(matchId: number): Promise<Match> {
+        return fetchApi<Match>(`/match/${matchId}`, {
+            headers: getAuthHeaders(),
+        });
+    },
+
+
+    async startRound(matchId:number, roundNumber:number ):Promise<Round>{
+        return fetchApi<Round>(`/matches/${matchId}/rounds/${roundNumber}/start`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        });
+
+    },
+
+    async getRound(matchId:number, roundId:number ):Promise<Round>{
+      return fetchApi<Round>(`/matches/${matchId}/rounds/${roundId}`,{
+          method: "GET",
+          headers:  getAuthHeaders(),
+      });
+    },
+
+    async endRound(matchId:number, roundNumber:number ):Promise<void>{
+        return fetchApi<void>(`/matches/${matchId}/rounds/${roundNumber}/end`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        });
+    },
+
+    async playerTurn(matchId:number, roundNumber:number, turnNumber:string, heldDice:DiceFace[] ):Promise<DiceRoll>{
+        return fetchApi<DiceRoll>(`/matches/${matchId}/rounds/${roundNumber}/turns/${turnNumber}/start`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({heldDice}),
+        });
+    },
+
+    async getTurn(matchId:number, roundNumber:number ,turnNumber:number ):Promise<Turn>{
+      return fetchApi<Turn>(`/matches/${matchId}/rounds/${roundNumber}/turns/${turnNumber}`,{
+            method: "GET",
+            headers:  getAuthHeaders(),
+      })
+    },
+
+
 
 
 
