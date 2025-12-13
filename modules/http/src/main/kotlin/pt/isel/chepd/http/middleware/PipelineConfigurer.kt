@@ -1,11 +1,11 @@
 package pt.isel.chepd.http.middleware
 
-import pt.isel.chepd.http.middleware.authentication.AuthenticationInterceptor
-import pt.isel.chepd.http.middleware.resolvers.AuthenticatedUserArgumentResolver
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import pt.isel.chepd.http.middleware.authentication.AuthenticationInterceptor
+import pt.isel.chepd.http.middleware.resolvers.AuthenticatedUserArgumentResolver
 
 @Configuration
 class PipelineConfigurer(

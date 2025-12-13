@@ -1,13 +1,13 @@
 package chepd.services
 
-import pt.isel.chepd.services.Either
-import pt.isel.chepd.services.Success
-import pt.isel.chepd.services.user.TokenError
-import pt.isel.chepd.services.user.UserServices
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.services.Either
+import pt.isel.chepd.services.Success
+import pt.isel.chepd.services.user.TokenError
+import pt.isel.chepd.services.user.UserServices
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -16,7 +16,6 @@ import kotlin.test.assertTrue
 
 @SpringJUnitConfig(TestConfiguration::class, UserServices::class)
 class UserServicesTest {
-
     @Autowired
     private lateinit var service: UserServices
 
@@ -26,7 +25,7 @@ class UserServicesTest {
     @Test
     fun `createUser stores user and encodes password`() {
         val user =
-            service.createUser("Alice", "alice@isel.pt", "Password_123","invite").let {
+            service.createUser("Alice", "alice@isel.pt", "Password_123", "invite").let {
                 check(it is Success)
                 it.value
             }
@@ -37,7 +36,7 @@ class UserServicesTest {
 
     @Test
     fun `createToken returns token for valid credentials`() {
-        service.createUser("Bob", "bob@isel.pt", "Secret_123","invite")
+        service.createUser("Bob", "bob@isel.pt", "Secret_123", "invite")
         val tokenInfo =
             service.createToken("bob@isel.pt", "Secret_123").let {
                 check(it is Success)
@@ -79,7 +78,7 @@ class UserServicesTest {
 
     @Test
     fun `createToken throws for invalid password`() {
-        service.createUser("Eve", "eve@isel.pt", "Password_1","invite")
+        service.createUser("Eve", "eve@isel.pt", "Password_1", "invite")
         service.createToken("eve@isel.pt", "wrongpw").also {
             assertIs<Either.Left<*>>(it)
             assertIs<TokenError.UserOrPasswordAreInvalid>(it.value)

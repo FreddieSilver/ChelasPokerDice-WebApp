@@ -1,6 +1,5 @@
 package pt.isel.chepd.jdbi
 
-
 import org.jdbi.v3.core.Handle
 import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.domain.DiceRoll
@@ -17,18 +16,19 @@ class RepositoryDiceRollJdbi(
         faces: List<DiceFace>,
     ): DiceRoll {
         val facesArray = handle.connection.createArrayOf("text", faces.map { it.name }.toTypedArray())
-        val id = handle.createUpdate(
-            """
-            INSERT INTO dbo.dice_rolls (turn_id, roll_number, faces)
-            VALUES (:turnId, :rollNumber, :faces)
-            """.trimIndent(),
-        )
-            .bind("turnId", turn.id)
-            .bind("rollNumber", rollNumber)
-            .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
-            .executeAndReturnGeneratedKeys()
-            .mapTo(Int::class.java)
-            .one()
+        val id =
+            handle.createUpdate(
+                """
+                INSERT INTO dbo.dice_rolls (turn_id, roll_number, faces)
+                VALUES (:turnId, :rollNumber, :faces)
+                """.trimIndent(),
+            )
+                .bind("turnId", turn.id)
+                .bind("rollNumber", rollNumber)
+                .bindBySqlType("faces", facesArray, java.sql.Types.ARRAY)
+                .executeAndReturnGeneratedKeys()
+                .mapTo(Int::class.java)
+                .one()
         return DiceRoll(
             id = id,
             turn = turn,
@@ -37,9 +37,7 @@ class RepositoryDiceRollJdbi(
         )
     }
 
-    override fun updateDiceRoll(
-        diceRoll: DiceRoll,
-    ): DiceRoll {
+    override fun updateDiceRoll(diceRoll: DiceRoll): DiceRoll {
         val facesArray = handle.connection.createArrayOf("text", diceRoll.faces.map { it.name }.toTypedArray())
         handle.createUpdate(
             """
@@ -77,7 +75,7 @@ class RepositoryDiceRollJdbi(
                 """.trimIndent(),
             )
                 .bind("turnId", turn.id)
-                .map (DiceRollMapper(handle))
+                .map(DiceRollMapper(handle))
                 .firstOrNull()
         return result
     }

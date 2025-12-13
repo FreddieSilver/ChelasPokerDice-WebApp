@@ -1,12 +1,11 @@
 package pt.isel.chepd.jdbi
 
-
-import pt.isel.chepd.repository.RoundRepository
-import pt.isel.chepd.jdbi.mapper.RoundMapper
 import org.jdbi.v3.core.Handle
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User
+import pt.isel.chepd.jdbi.mapper.RoundMapper
+import pt.isel.chepd.repository.RoundRepository
 
 class RepositoryRoundJdbi(
     private val handle: Handle,
@@ -17,30 +16,31 @@ class RepositoryRoundJdbi(
         currentTurn: Int,
         totalAnte: Int,
         winner: List<User>,
-        roundPlayers: List<User>
+        roundPlayers: List<User>,
     ): Round {
         val id =
             handle.createUpdate(
-            """
-            INSERT INTO dbo.rounds (match_id, round_number, total_ante, current_turn)
-            VALUES (:matchId, :roundNumber, :totalAnte, :currentTurn)
-            """.trimIndent(),
-        )
-            .bind("matchId", match.id)
-            .bind("roundNumber", roundNumber)
-            .bind("totalAnte", totalAnte)
-            .bind("currentTurn", currentTurn)
-            .executeAndReturnGeneratedKeys()
-            .mapTo(Int::class.java)
-            .one()
+                """
+                INSERT INTO dbo.rounds (match_id, round_number, total_ante, current_turn)
+                VALUES (:matchId, :roundNumber, :totalAnte, :currentTurn)
+                """.trimIndent(),
+            )
+                .bind("matchId", match.id)
+                .bind("roundNumber", roundNumber)
+                .bind("totalAnte", totalAnte)
+                .bind("currentTurn", currentTurn)
+                .executeAndReturnGeneratedKeys()
+                .mapTo(Int::class.java)
+                .one()
 
         if (winner.isNotEmpty()) {
-            val winInsert = handle.createUpdate(
-                """
-                INSERT INTO dbo.round_winners (round_id, player_id)
-                VALUES (:roundId, :playerId)
-                """.trimIndent()
-            )
+            val winInsert =
+                handle.createUpdate(
+                    """
+                    INSERT INTO dbo.round_winners (round_id, player_id)
+                    VALUES (:roundId, :playerId)
+                    """.trimIndent(),
+                )
             for (u in winner) {
                 winInsert.bind("roundId", id)
                     .bind("playerId", u.id)
@@ -49,12 +49,13 @@ class RepositoryRoundJdbi(
         }
 
         if (roundPlayers.isNotEmpty()) {
-            val playerInsert = handle.createUpdate(
-                """
-                INSERT INTO dbo.round_players (round_id, player_id)
-                VALUES (:roundId, :playerId)
-                """.trimIndent()
-            )
+            val playerInsert =
+                handle.createUpdate(
+                    """
+                    INSERT INTO dbo.round_players (round_id, player_id)
+                    VALUES (:roundId, :playerId)
+                    """.trimIndent(),
+                )
             for (u in roundPlayers) {
                 playerInsert.bind("roundId", id)
                     .bind("playerId", u.id)
@@ -68,7 +69,7 @@ class RepositoryRoundJdbi(
             totalAnte = totalAnte,
             currentTurn = currentTurn,
             winner = winner,
-            roundPlayers = roundPlayers
+            roundPlayers = roundPlayers,
         )
     }
 
@@ -78,7 +79,7 @@ class RepositoryRoundJdbi(
         UPDATE dbo.rounds
         SET total_ante = :totalAnte, current_turn = :currentTurn
         WHERE id = :id
-        """
+        """,
         )
             .bind("id", round.id)
             .bind("totalAnte", round.totalAnte)
@@ -89,12 +90,13 @@ class RepositoryRoundJdbi(
             .bind("roundId", round.id)
             .execute()
         if (round.winner.isNotEmpty()) {
-            val winInsert = handle.createUpdate(
-                """
-                INSERT INTO dbo.round_winners (round_id, player_id)
-                VALUES (:roundId, :playerId)
-                """.trimIndent()
-            )
+            val winInsert =
+                handle.createUpdate(
+                    """
+                    INSERT INTO dbo.round_winners (round_id, player_id)
+                    VALUES (:roundId, :playerId)
+                    """.trimIndent(),
+                )
             for (u in round.winner) {
                 winInsert.bind("roundId", round.id)
                     .bind("playerId", u.id)
@@ -107,12 +109,13 @@ class RepositoryRoundJdbi(
             .bind("roundId", round.id)
             .execute()
         if (round.roundPlayers.isNotEmpty()) {
-            val playerInsert = handle.createUpdate(
-                """
-                INSERT INTO dbo.round_players (round_id, player_id)
-                VALUES (:roundId, :playerId)
-                """.trimIndent()
-            )
+            val playerInsert =
+                handle.createUpdate(
+                    """
+                    INSERT INTO dbo.round_players (round_id, player_id)
+                    VALUES (:roundId, :playerId)
+                    """.trimIndent(),
+                )
             for (u in round.roundPlayers) {
                 playerInsert.bind("roundId", round.id)
                     .bind("playerId", u.id)
@@ -176,5 +179,4 @@ class RepositoryRoundJdbi(
             .createUpdate("DELETE FROM dbo.rounds")
             .execute()
     }
-
 }

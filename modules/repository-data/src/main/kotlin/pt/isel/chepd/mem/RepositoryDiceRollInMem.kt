@@ -1,6 +1,5 @@
 package pt.isel.chepd.mem
 
-
 import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.domain.DiceRoll
 import pt.isel.chepd.domain.Turn
@@ -26,9 +25,7 @@ class RepositoryDiceRollInMem : DiceRollRepository {
         return diceRoll
     }
 
-    override fun updateDiceRoll(
-        diceRoll: DiceRoll
-    ): DiceRoll {
+    override fun updateDiceRoll(diceRoll: DiceRoll): DiceRoll {
         diceRolls.removeIf { it.id == diceRoll.id }
         diceRolls.add(diceRoll)
         return diceRoll

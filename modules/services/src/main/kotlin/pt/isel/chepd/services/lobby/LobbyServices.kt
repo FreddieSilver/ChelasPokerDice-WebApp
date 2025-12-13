@@ -16,10 +16,11 @@ import java.time.Clock
 
 @Named
 class LobbyServices(
-    private val trxManager : TransactionManager,
-    private val eventService: EventNotificationsService
+    private val trxManager: TransactionManager,
+    private val eventService: EventNotificationsService,
 ) {
     private val clock: Clock = Clock.systemUTC()
+
     fun createLobby(
         name: String,
         description: String,
@@ -50,7 +51,7 @@ class LobbyServices(
                         timePerRound = timePerRound,
                         createdAt = clock.instant(),
                     ),
-                )
+                ),
             )
         }
     }
@@ -79,8 +80,8 @@ class LobbyServices(
                         type = EventType.PLAYER_JOINED,
                         id = lobbyId,
                         message = "Player joined",
-                        data = mapOf("Lobby" to LobbyDTO.from(updated))
-                    )
+                        data = mapOf("Lobby" to LobbyDTO.from(updated)),
+                    ),
                 )
             } catch (_: Throwable) {
                 // non-fatal
@@ -119,8 +120,8 @@ class LobbyServices(
                         type = EventType.PLAYER_LEFT,
                         id = lobbyId,
                         message = "Player left",
-                        data = mapOf("Lobby" to LobbyDTO.from(updated))
-                    )
+                        data = mapOf("Lobby" to LobbyDTO.from(updated)),
+                    ),
                 )
                 eventService.removeUserConnection(userId, lobbyId)
             } catch (_: Throwable) {
@@ -133,7 +134,7 @@ class LobbyServices(
 
     fun getLobbies(): List<LobbyDTO> {
         return trxManager.run {
-             repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }.map { lobby -> LobbyDTO.from(lobby)}
+            repoLobbies.findAll().filter { lobby -> lobby.players.size < lobby.expectedUsers }.map { lobby -> LobbyDTO.from(lobby) }
         }
     }
 
@@ -159,8 +160,8 @@ class LobbyServices(
                         type = EventType.LOBBY_DELETED,
                         id = lobbyId,
                         message = "Lobby closed",
-                        data = mapOf("lobbyClosed" to null)
-                    )
+                        data = mapOf("lobbyClosed" to null),
+                    ),
                 )
                 eventService.closeMatchConnections(lobbyId)
             } catch (_: Throwable) {

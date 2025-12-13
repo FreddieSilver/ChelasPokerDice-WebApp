@@ -30,7 +30,7 @@ class UserController(
     ): ResponseEntity<*> {
         val result: Either<UserError, AuthenticatedUser> =
             userService
-                .createUser(userInput.name, userInput.email, userInput.password,userInput.invitationCode)
+                .createUser(userInput.name, userInput.email, userInput.password, userInput.invitationCode)
 
         return when (result) {
             is Success ->
@@ -51,7 +51,12 @@ class UserController(
                     UserError.BadPassword ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body(mapOf("title" to "Password should have at least 4 characters, one uppercase letter, one lowercase letter and one number"))
+                            .body(
+                                mapOf(
+                                    "title" to "Password should have at least 4 characters, " +
+                                        "one uppercase letter, one lowercase letter and one number",
+                                ),
+                            )
 
                     UserError.BadCredentials ->
                         ResponseEntity
@@ -64,11 +69,11 @@ class UserController(
                     UserError.InvalidInvitation ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body(mapOf("title" to "The invitation code is invalid" ))
+                            .body(mapOf("title" to "The invitation code is invalid"))
                     UserError.InvitationExpired ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
-                            .body(mapOf("title" to "The invitation code has expired" ))
+                            .body(mapOf("title" to "The invitation code has expired"))
                 }
         }
     }
@@ -80,8 +85,8 @@ class UserController(
         val res = userService.createToken(input.email, input.password)
         return when (res) {
             is Success -> {
-                val clientCookie = requestTokenProcessor.createClientCookie(res.value.token, 60*60*24L)
-                val sessionCookie = requestTokenProcessor.createSessionCookie("Session_Cookie", 60*60*24L)
+                val clientCookie = requestTokenProcessor.createClientCookie(res.value.token, 60 * 60 * 24L)
+                val sessionCookie = requestTokenProcessor.createSessionCookie("Session_Cookie", 60 * 60 * 24L)
 
                 ResponseEntity
                     .status(HttpStatus.OK)
@@ -110,8 +115,7 @@ class UserController(
     }
 
     @GetMapping("/api/users/about")
-    fun about(user: AuthenticatedUser):
-            ResponseEntity<*> {
+    fun about(user: AuthenticatedUser): ResponseEntity<*> {
         return when (val res = userService.getInfo(user.user.id)) {
             is Success ->
                 ResponseEntity
@@ -130,7 +134,7 @@ class UserController(
                             .body(mapOf("title" to "Couldn't retrieve user info"))
                     }
                 }
-                }
+        }
     }
 
     @GetMapping("/api/me")
@@ -147,9 +151,7 @@ class UserController(
             )
 
     @GetMapping("/api/invite")
-    fun createInvitation(
-        user: AuthenticatedUser
-    ): ResponseEntity<*> {
+    fun createInvitation(user: AuthenticatedUser): ResponseEntity<*> {
         val res = userService.createInvitation()
         return ResponseEntity.status(HttpStatus.OK).body(res)
     }

@@ -4,5 +4,5 @@ enum class Status {
     PARTICIPATION,
     ACTIVE,
     FINISHED,
-    CLOSED
+    CLOSED,
 }

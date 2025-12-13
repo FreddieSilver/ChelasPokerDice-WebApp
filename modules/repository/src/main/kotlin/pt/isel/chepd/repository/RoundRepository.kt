@@ -1,10 +1,8 @@
 package pt.isel.chepd.repository
 
-
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User
-
 
 interface RoundRepository {
     fun createRound(
@@ -13,7 +11,7 @@ interface RoundRepository {
         currentTurn: Int,
         totalAnte: Int,
         winner: List<User>,
-        roundPlayers: List<User>
+        roundPlayers: List<User>,
     ): Round
 
     fun updateRound(round: Round): Round

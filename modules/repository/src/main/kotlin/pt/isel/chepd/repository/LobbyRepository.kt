@@ -1,6 +1,5 @@
 package pt.isel.chepd.repository
 
-
 import pt.isel.chepd.domain.Description
 import pt.isel.chepd.domain.Lobby
 import pt.isel.chepd.domain.Name

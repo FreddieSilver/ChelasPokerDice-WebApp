@@ -1,6 +1,5 @@
 package pt.isel.chepd.repository
 
-
 import pt.isel.chepd.domain.Lobby
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Status
@@ -27,5 +26,4 @@ interface MatchRepository {
     fun clear()
 
     fun findByLobbyId(lobbyId: Int): Match?
-
 }

@@ -1,14 +1,20 @@
 package pt.isel.chepd.repository
 
-
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Invitation
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.PlayerStats
+import pt.isel.chepd.domain.Token
+import pt.isel.chepd.domain.TokenValidationInfo
+import pt.isel.chepd.domain.User
 import java.time.Instant
 
 interface UserRepository : Repository<User> {
     fun createUser(
         name: Name,
         email: Email,
-        password: PasswordValidationInfo
+        password: PasswordValidationInfo,
     ): User
 
     fun findByEmail(email: String): User?

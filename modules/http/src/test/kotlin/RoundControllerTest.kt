@@ -6,7 +6,11 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.AuthenticatedUser
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.User
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
 import pt.isel.chepd.http.RoundController
@@ -21,7 +25,6 @@ import kotlin.test.fail
 
 @SpringJUnitConfig(TestConfig::class, RoundController::class, MatchController::class, LobbyController::class, UserController::class)
 class RoundControllerTest {
-
     @Autowired
     private lateinit var roundController: RoundController
 
@@ -54,13 +57,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_start_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_start_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "startRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 2,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "startRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 2,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -97,13 +101,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_no_round_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_no_round_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "noRoundRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1, // Only 1 round configured
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "noRoundRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -126,13 +131,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_end_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_end_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "endRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 2,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "endRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 2,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -181,13 +187,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_no_turns_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_no_turns_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "noTurnsRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "noTurnsRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -216,13 +223,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_get_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_get_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "getRoom",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 2,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "getRoom",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 2,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -237,7 +245,6 @@ class RoundControllerTest {
         val startRoundResp = roundController.startRound(matchId = matchId, roundNumber = 1, userAuthenticatedUser = authUser)
         assertEquals(HttpStatus.OK, startRoundResp.statusCode)
         assertNotNull(startRoundResp.body)
-
     }
 
     @Test
@@ -247,13 +254,14 @@ class RoundControllerTest {
         val j1 = createUserAndGetId("J1", "j1_get_404_$suffix@example.com")
         val j2 = createUserAndGetId("J2", "j2_get_404_$suffix@example.com")
 
-        val lobbyId = createLobbyAndGetId(
-            name = "get404Room",
-            userId = ownerId,
-            expectedUsers = 3,
-            rounds = 1,
-            timePerRound = 60
-        )
+        val lobbyId =
+            createLobbyAndGetId(
+                name = "get404Room",
+                userId = ownerId,
+                expectedUsers = 3,
+                rounds = 1,
+                timePerRound = 60,
+            )
 
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
@@ -263,13 +271,21 @@ class RoundControllerTest {
         val matchId = getIdFromLocation(startResp)
 
         // Try to start round 2 which doesn't exist (same check)
-        val getResp = roundController.startRound(matchId = matchId, roundNumber = 2, userAuthenticatedUser = createAuthenticatedUser(ownerId))
+        val getResp =
+            roundController.startRound(
+                matchId = matchId,
+                roundNumber = 2,
+                userAuthenticatedUser = createAuthenticatedUser(ownerId),
+            )
         assertEquals(HttpStatus.NOT_FOUND, getResp.statusCode)
     }
 
     // --- Helpers ---
 
-    private fun createUserAndGetId(name: String, email: String): Int {
+    private fun createUserAndGetId(
+        name: String,
+        email: String,
+    ): Int {
         val resp = userController.createUser(UserInput(name, email, "Password123", "invite"))
         return getIdFromLocation(resp)
     }
@@ -280,22 +296,26 @@ class RoundControllerTest {
         expectedUsers: Int,
         rounds: Int,
         timePerRound: Int,
-        description: String = "desc"
+        description: String = "desc",
     ): Int {
-        val resp = lobbyController.createLobby(
-            createAuthenticatedUser(userId),
-            LobbyInput(
-                expectedUsers = expectedUsers,
-                rounds = rounds,
-                timePerRound = timePerRound,
-                name = name,
-                description = description
+        val resp =
+            lobbyController.createLobby(
+                createAuthenticatedUser(userId),
+                LobbyInput(
+                    expectedUsers = expectedUsers,
+                    rounds = rounds,
+                    timePerRound = timePerRound,
+                    name = name,
+                    description = description,
+                ),
             )
-        )
         return getIdFromLocation(resp)
     }
 
-    private fun joinLobbyAndAssertOk(lobbyId: Int, userId: Int) {
+    private fun joinLobbyAndAssertOk(
+        lobbyId: Int,
+        userId: Int,
+    ) {
         val resp = lobbyController.joinLobby(createAuthenticatedUser(userId), lobbyId)
         assertEquals(HttpStatus.OK, resp.statusCode)
     }
@@ -306,12 +326,14 @@ class RoundControllerTest {
         return loc.split("/").last().toInt()
     }
 
-
     private fun createAuthenticatedUser(userId: Int): AuthenticatedUser {
-        val user = User(
-            id = userId, name = Name("TestUser"), email = Email("test@test.test"),
-            passwordValidationInfo = PasswordValidationInfo(validationInfo = "test")
-        )
+        val user =
+            User(
+                id = userId,
+                name = Name("TestUser"),
+                email = Email("test@test.test"),
+                passwordValidationInfo = PasswordValidationInfo(validationInfo = "test"),
+            )
         return AuthenticatedUser(user, token = "test-token")
     }
 }

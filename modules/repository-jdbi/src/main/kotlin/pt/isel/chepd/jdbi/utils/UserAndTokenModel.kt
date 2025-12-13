@@ -1,6 +1,5 @@
 package pt.isel.chepd.jdbi.utils
 
-
 import org.jdbi.v3.core.mapper.reflect.ColumnName
 import pt.isel.chepd.domain.*
 import java.time.Instant

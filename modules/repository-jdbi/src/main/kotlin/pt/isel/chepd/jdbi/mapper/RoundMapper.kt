@@ -1,7 +1,5 @@
 package pt.isel.chepd.jdbi.mapper
 
-
-
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
@@ -19,10 +17,13 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
         ctx: StatementContext,
     ): Round? {
         val md = rs.metaData
-        fun hasColumn(name: String) =
-            (1..md.columnCount).any { md.getColumnLabel(it).equals(name, ignoreCase = true) }
 
-        fun getIntAny(vararg names: String, default: Int = 0): Int {
+        fun hasColumn(name: String) = (1..md.columnCount).any { md.getColumnLabel(it).equals(name, ignoreCase = true) }
+
+        fun getIntAny(
+            vararg names: String,
+            default: Int = 0,
+        ): Int {
             for (n in names) {
                 if (hasColumn(n)) return rs.getInt(n)
             }
@@ -47,14 +48,15 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
 
         val roundPlayers: List<User> =
             handle.createQuery(
-            "SELECT player_id FROM dbo.round_players WHERE round_id = :roundId")
-            .bind("roundId", id)
-            .mapTo(Int::class.java)
-            .list()
-            .map { playerId -> RepositoryUserJdbi(handle).findById(playerId)
-                ?: throw SQLException("User with id $playerId not found for Match with id $matchId")
-            }
-
+                "SELECT player_id FROM dbo.round_players WHERE round_id = :roundId",
+            )
+                .bind("roundId", id)
+                .mapTo(Int::class.java)
+                .list()
+                .map { playerId ->
+                    RepositoryUserJdbi(handle).findById(playerId)
+                        ?: throw SQLException("User with id $playerId not found for Match with id $matchId")
+                }
 
         return Round(
             id = id,
@@ -63,7 +65,7 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
             totalAnte = totalAnte,
             currentTurn = currentTurn,
             winner = winners,
-            roundPlayers = roundPlayers
+            roundPlayers = roundPlayers,
         )
     }
 }

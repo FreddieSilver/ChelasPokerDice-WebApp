@@ -1,6 +1,5 @@
 package pt.isel.chepd.domain
 
-
 import java.security.MessageDigest
 import java.util.Base64
 

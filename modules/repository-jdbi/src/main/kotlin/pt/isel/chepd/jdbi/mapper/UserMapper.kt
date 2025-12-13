@@ -1,6 +1,5 @@
 package pt.isel.chepd.jdbi.mapper
 
-
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
 import pt.isel.chepd.domain.Email

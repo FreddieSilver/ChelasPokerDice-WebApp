@@ -10,11 +10,9 @@ import pt.isel.chepd.mem.TransactionManagerInMem
 import java.time.Clock
 import java.time.Duration
 
-
 @Configuration
 @ComponentScan("pt.isel.chepd")
 class TestConfig {
-
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
 
@@ -33,6 +31,6 @@ class TestConfig {
             tokenSizeInBytes = 256 / 8,
             tokenTtl = Duration.ofHours(24),
             tokenRollingTtl = Duration.ofHours(1),
-            maxTokensPerUser = 3
+            maxTokensPerUser = 3,
         )
 }

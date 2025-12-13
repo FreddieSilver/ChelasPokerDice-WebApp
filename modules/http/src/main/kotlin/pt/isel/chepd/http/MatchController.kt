@@ -19,8 +19,8 @@ class MatchController(
     @PostMapping("/api/{lobbyId}/match")
     fun createMatch(
         @PathVariable lobbyId: Int,
-        user: AuthenticatedUser
-        ): ResponseEntity<*> {
+        user: AuthenticatedUser,
+    ): ResponseEntity<*> {
         return when (val result = matchServices.startMatch(lobbyId, user.user.id)) {
             is Success ->
                 ResponseEntity
@@ -61,7 +61,7 @@ class MatchController(
     @PostMapping("/api/match/{matchId}/end")
     fun endMatch(
         @PathVariable matchId: Int,
-        user: AuthenticatedUser
+        user: AuthenticatedUser,
     ): ResponseEntity<*> {
         return when (val result = matchServices.endMatch(matchId, user.user.id)) {
             is Success ->
@@ -102,10 +102,11 @@ class MatchController(
                 }
         }
     }
+
     @GetMapping("/api/match/{matchId}")
     fun getMatch(
         @PathVariable matchId: Int,
-        user: AuthenticatedUser
+        user: AuthenticatedUser,
     ): ResponseEntity<*> {
         return when (val result = matchServices.getMatch(matchId, user.user.id)) {
             is Success ->

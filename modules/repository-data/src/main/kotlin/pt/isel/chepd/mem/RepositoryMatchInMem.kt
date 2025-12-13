@@ -1,7 +1,5 @@
 package pt.isel.chepd.mem
 
-
-
 import pt.isel.chepd.domain.Lobby
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Status
@@ -60,5 +58,4 @@ class RepositoryMatchInMem : MatchRepository {
     override fun findByLobbyId(lobbyId: Int): Match? {
         return matches.firstOrNull { it.lobby.id == lobbyId }
     }
-
 }

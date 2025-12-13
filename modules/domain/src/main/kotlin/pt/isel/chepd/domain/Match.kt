@@ -1,6 +1,5 @@
 package pt.isel.chepd.domain
 
-
 import java.time.LocalDateTime
 
 data class Match(

@@ -1,10 +1,9 @@
 package pt.isel.chepd.http
 
 import org.springframework.http.ResponseCookie
+import org.springframework.stereotype.Component
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.services.user.UserServices
-import org.springframework.stereotype.Component
-
 
 @Component
 class RequestTokenProcessor(
@@ -24,12 +23,15 @@ class RequestTokenProcessor(
         return usersService.getUserByToken(parts[1])?.let {
             AuthenticatedUser(
                 it,
-                parts[1]
+                parts[1],
             )
         }
     }
 
-    fun createClientCookie(tokenValue: String, timetoLive: Long): ResponseCookie {
+    fun createClientCookie(
+        tokenValue: String,
+        timetoLive: Long,
+    ): ResponseCookie {
         return ResponseCookie.from(TOKEN_COOKIE_NAME, tokenValue)
             .httpOnly(true)
             .secure(true)
@@ -39,7 +41,10 @@ class RequestTokenProcessor(
             .build()
     }
 
-    fun createSessionCookie(tokenValue: String, timetoLive: Long): ResponseCookie {
+    fun createSessionCookie(
+        tokenValue: String,
+        timetoLive: Long,
+    ): ResponseCookie {
         return ResponseCookie.from(TOKEN_COOKIE_NAME, tokenValue)
             .httpOnly(true)
             .secure(true)

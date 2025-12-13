@@ -1,13 +1,13 @@
 package pt.isel.chepd.http.middleware.authentication
 
-import pt.isel.chepd.domain.AuthenticatedUser
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
-import pt.isel.chepd.http.middleware.resolvers.AuthenticatedUserArgumentResolver
 import org.springframework.stereotype.Component
 import org.springframework.web.method.HandlerMethod
 import org.springframework.web.servlet.HandlerInterceptor
+import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.http.RequestTokenProcessor
+import pt.isel.chepd.http.middleware.resolvers.AuthenticatedUserArgumentResolver
 
 @Component
 class AuthenticationInterceptor(

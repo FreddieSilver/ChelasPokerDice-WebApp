@@ -57,6 +57,10 @@ Authorization: Bearer {{user1Token}}
 
 > {% client.global.set("lobbyId", response.body.id) %}
 
+###TEST GET LOBBY EVENTS
+GET http://localhost:8080/api/lobbies/{{lobbyId}}/events
+Authorization: bearer {{user1Token}}
+
 ###TEST JOIN LOBBY
 PUT http://localhost:8080/api/lobbies/{{lobbyId}}
 Authorization: Bearer {{user2Token}}
@@ -67,32 +71,42 @@ Authorization: Bearer {{user1Token}}
 
 > {% client.global.set("matchId", response.body.id) %}
 
+
 ###TEST CREATE ROUND USER1
-POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/start
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/2/start
 Authorization: Bearer {{user1Token}}
 
 
 ###TEST CREATE TURN USER1
-POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/1/start
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/2/turns/2/start
 Content-Type: application/json
 Authorization: Bearer {{user1Token}}
 
-[]
+[
+  "NINE",
+  "NINE",
+  "ACE",
+  "ACE",
+  "ACE"
+]
 
 ###TEST CREATE TURN USER2
-POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/turns/2/start
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/2/turns/1/start
 Content-Type: application/json
 Authorization: Bearer {{user2Token}}
 
 [
-  "ACE",
-  "KING",
+  "TEN",
+  "JACK",
+  "NINE",
   "QUEEN",
-  "JACK"
+  "KING"
 ]
 
 ###TEST END ROUND
-POST http://localhost:8080/api/matches/{{matchId}}/rounds/1/end
+POST http://localhost:8080/api/matches/{{matchId}}/rounds/2/end
 Authorization: bearer {{user1Token}}
 
-
+###TEST END MATCH
+POST http://localhost:8080/api/match/{{matchId}}/end
+Authorization: bearer {{user1Token}}

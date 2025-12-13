@@ -1,9 +1,9 @@
 package chepd.services
 
-import pt.isel.chepd.services.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.services.*
 import pt.isel.chepd.services.lobby.LobbyError
 import pt.isel.chepd.services.lobby.LobbyServices
 import pt.isel.chepd.services.user.UserServices
@@ -11,7 +11,6 @@ import kotlin.test.*
 
 @SpringJUnitConfig(TestConfiguration::class, LobbyServices::class, UserServices::class)
 class LobbyServicesTest {
-
     @Autowired
     private lateinit var lobbyService: LobbyServices
 
@@ -164,7 +163,7 @@ class LobbyServicesTest {
         lobbyService.joinLobby(1, 99999).also {
             // depending on implementation this may return LobbyNotFound first; accept either UserNotFound or LobbyNotFound
             assertTrue(
-                it is Either.Left && (it.value is LobbyError.UserNotFound || it.value is LobbyError.LobbyNotFound)
+                it is Either.Left && (it.value is LobbyError.UserNotFound || it.value is LobbyError.LobbyNotFound),
             )
         }
     }

@@ -7,14 +7,14 @@ import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.domain.DiceRoll
 import java.sql.ResultSet
 
-
 class DiceRollMapper(
-    handle:Handle
-):RowMapper<DiceRoll> {
+    handle: Handle,
+) : RowMapper<DiceRoll> {
     private val turnMapper = TurnMapper(handle)
+
     override fun map(
         rs: ResultSet,
-        ctx: StatementContext
+        ctx: StatementContext,
     ): DiceRoll {
         val arr = rs.getArray("faces")?.array as? Array<*>
         val faces = arr?.map { DiceFace.valueOf(it.toString()) } ?: emptyList()
@@ -22,7 +22,7 @@ class DiceRollMapper(
             id = rs.getInt("id"),
             turn = turnMapper.map(rs, ctx)!!,
             rollNumber = rs.getInt("roll_number"),
-            faces = faces
+            faces = faces,
         )
     }
 }

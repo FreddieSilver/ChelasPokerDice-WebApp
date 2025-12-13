@@ -1,8 +1,8 @@
 package pt.isel.chepd.jdbi.mapper
 
-import pt.isel.chepd.domain.TokenValidationInfo
 import org.jdbi.v3.core.mapper.ColumnMapper
 import org.jdbi.v3.core.statement.StatementContext
+import pt.isel.chepd.domain.TokenValidationInfo
 import java.sql.ResultSet
 import java.sql.SQLException
 

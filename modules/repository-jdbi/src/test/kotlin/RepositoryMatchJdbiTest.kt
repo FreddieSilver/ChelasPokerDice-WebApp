@@ -5,7 +5,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.postgresql.ds.PGSimpleDataSource
-import pt.isel.chepd.domain.*
+import pt.isel.chepd.domain.Description
+import pt.isel.chepd.domain.Email
+import pt.isel.chepd.domain.Name
+import pt.isel.chepd.domain.PasswordValidationInfo
+import pt.isel.chepd.domain.Status
 import pt.isel.chepd.jdbi.TransactionManagerJdbi
 import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
@@ -25,15 +29,14 @@ class RepositoryMatchJdbiTest {
         val trxManager = TransactionManagerJdbi(jdbi)
     }
 
-
     @BeforeEach
     fun setup() {
         trxManager.run {
             repoUsers.clear()
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
-            repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt" ), PasswordValidationInfo("ana67"))
-            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco,2,3, 60, Instant.now())
+            repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt"), PasswordValidationInfo("ana67"))
+            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 60, Instant.now())
         }
     }
 
@@ -77,7 +80,6 @@ class RepositoryMatchJdbiTest {
             assertEquals(null, found)
         }
     }
-
 
     @Test
     fun `findAll returns matches created for specific lobbies`() {

@@ -1,6 +1,5 @@
 package pt.isel.chepd.jdbi.mapper
 
-
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
@@ -13,11 +12,13 @@ import java.sql.SQLException
 import kotlin.jvm.Throws
 
 class LobbyMapper(
-    private val handle: Handle
-):RowMapper<Lobby> {
-
+    private val handle: Handle,
+) : RowMapper<Lobby> {
     @Throws(SQLException::class)
-    override fun map(rs: ResultSet, ctx: StatementContext?): Lobby {
+    override fun map(
+        rs: ResultSet,
+        ctx: StatementContext?,
+    ): Lobby {
         val lobbyId = rs.getInt("id")
         val name = Name(rs.getString("name"))
         val description = Description(rs.getString("description"))
@@ -29,11 +30,12 @@ class LobbyMapper(
         val ownerId = rs.getInt("owner_id")
         val owner = RepositoryUserJdbi(handle).findById(ownerId)!!
 
-        val players = handle.createQuery("SELECT player_id FROM dbo.lobby_players WHERE lobby_id = :lobby_id")
-            .bind("lobby_id", lobbyId)
-            .map { playerRs, _ -> playerRs.getInt("player_id") }
-            .list()
-            .map { playerId -> RepositoryUserJdbi(handle).findById(playerId)!! }
+        val players =
+            handle.createQuery("SELECT player_id FROM dbo.lobby_players WHERE lobby_id = :lobby_id")
+                .bind("lobby_id", lobbyId)
+                .map { playerRs, _ -> playerRs.getInt("player_id") }
+                .list()
+                .map { playerId -> RepositoryUserJdbi(handle).findById(playerId)!! }
         return Lobby(
             id = lobbyId,
             expectedUsers = expectedUsers,
@@ -43,7 +45,7 @@ class LobbyMapper(
             timePerRound = timePerRound,
             name = name,
             description = description,
-            createdAt = createdAt
+            createdAt = createdAt,
         )
     }
 }
