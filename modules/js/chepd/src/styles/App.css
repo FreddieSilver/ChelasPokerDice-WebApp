@@ -337,15 +337,17 @@ form {
     }
 }
 
-
-.lobby-list-container {
-    width: 100%;
-}
-
 .lobby-list-header {
     margin-bottom: 2rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.lobby-list-container {
+    width: 100%;
 }
 
 /* The Grid Layout */
@@ -420,15 +422,6 @@ form {
     color: var(--color-primary);
     padding: 4px 8px;
     border-radius: var(--radius-sm);
-}
-
-.lobby-list-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
 }
 
 /* Ensure the H2 doesn't push the margin too much inside the flex container */
