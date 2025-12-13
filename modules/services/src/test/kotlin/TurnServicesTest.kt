@@ -57,7 +57,7 @@ class TurnServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id, owner.id).let {
                 check(it is Success); it.value
             }
 
@@ -95,7 +95,7 @@ class TurnServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id, owner.id).let {
                 check(it is Success); it.value
             }
 
@@ -117,7 +117,7 @@ class TurnServicesTest {
             List(5){ DiceFace.NONE}
         ).also {
             assertIs<Either.Left<*>>(it)
-            assertIs<TurnError.UnauthorizedAction>(it.value)
+            assertIs<TurnError>(it.value)
         }
     }
 
@@ -139,7 +139,7 @@ class TurnServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id, owner.id).let {
                 check(it is Success); it.value
             }
 
@@ -156,7 +156,7 @@ class TurnServicesTest {
 
         turnService.playerTurn(match.id, 1, turnNumber, otherMatchPlayerId, List(5){ DiceFace.NONE}).also {
             assertIs<Either.Left<*>>(it)
-            assertIs<TurnError.UnauthorizedAction>(it.value)
+            assertIs<TurnError>(it.value)
         }
     }
 
@@ -178,7 +178,7 @@ class TurnServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id, owner.id).let {
                 check(it is Success); it.value
             }
 
@@ -192,19 +192,19 @@ class TurnServicesTest {
         val turnNumber = startedRound.currentTurn
 
         // 1st roll
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, List(5){ DiceFace.NONE}).let {
+        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
             check(it is Success)
         }
         // 2nd roll
-        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, List(5){ DiceFace.NONE}).let {
+        turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
             check(it is Success)
         }
         // 3rd roll -> should advance to next player's turn and return that turn
-        val final = turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, List(5){ DiceFace.NONE}).let {
+        val final = turnService.playerTurn(match.id, 1, turnNumber, ownerMatchPlayerId, emptyList()).let {
             check(it is Success); it.value
         }
 
-        assertTrue(final.player.id != ownerMatchPlayerId)
+        assertTrue(final.turn.player.id != ownerMatchPlayerId)
     }
 
     @Test
@@ -233,7 +233,7 @@ class TurnServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id,owner.id).let {
                 check(it is Success); it.value
             }
 

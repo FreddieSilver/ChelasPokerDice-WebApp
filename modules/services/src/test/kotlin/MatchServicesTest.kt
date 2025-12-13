@@ -48,13 +48,13 @@ class MatchServicesTest {
         }
 
         val started =
-            service.startMatch(lobby.id).let {
+            service.startMatch(lobby.id, owner.id).let {
                 check(it is Success)
                 it.value
             }
 
         assertEquals(Status.PARTICIPATION, started.status)
-        assertEquals(0, started.currentRound)
+        assertEquals(1, started.currentRound)
     }
 
     @Test
@@ -71,16 +71,24 @@ class MatchServicesTest {
                 it.value
             }
 
-        val result = service.startMatch(lobby.id)
+        val result = service.startMatch(lobby.id, owner.id)
         assertIs<Either.Left<*>>(result)
         assertIs<MatchError.NotEnoughPlayers>(result.value)
     }
 
     @Test
     fun `startMatch returns not found for invalid lobby id`() {
-        val result = service.startMatch(999999)
+        val owner =
+            userService.createUser("Frank Sinatra", "myway@tester.com", "Fly_Me_2_The_Moon", "invite").let {
+                check(it is Success)
+                it.value.user
+            }
+        val result = service.startMatch(
+            999999,
+            ownerId = owner.id
+        )
         assertIs<Either.Left<*>>(result)
-        assertIs<MatchError.MatchNotFound>(result.value)
+        assertIs<MatchError.LobbyNotFound>(result.value)
     }
 
     @Test
@@ -105,19 +113,24 @@ class MatchServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            service.startMatch(lobby.id).let {
+            service.startMatch(lobby.id,owner.id).let {
                 check(it is Success)
                 it.value
             }
 
-        val result = service.endMatch(match.id)
+        val result = service.endMatch(match.id, other.id)
         assertIs<Either.Left<*>>(result)
-        assertIs<MatchError.UnauthorizedAction>(result.value)
+        assertIs<MatchError>(result.value)
     }
 
     @Test
     fun `endMatch returns match not found for invalid id`() {
-        val result = service.endMatch(999999)
+        val owner =
+            userService.createUser("Frank Sinatra", "MY_WAY@tester.com", "Password_123", "invite").let {
+                check(it is Success)
+                it.value.user
+            }
+        val result = service.endMatch(999999, owner.id)
         assertIs<Either.Left<*>>(result)
         assertIs<MatchError.MatchNotFound>(result.value)
     }

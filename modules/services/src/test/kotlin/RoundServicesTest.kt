@@ -48,7 +48,7 @@ class RoundServicesTest {
         lobbyService.joinLobby(lobby.id, other.id).let { check(it is Success) }
 
         val match =
-            matchService.startMatch(lobby.id).let {
+            matchService.startMatch(lobby.id, owner.id).let {
                 check(it is Success)
                 it.value
             }
@@ -77,7 +77,17 @@ class RoundServicesTest {
 
     @Test
     fun `endRound returns RoundNotFound for invalid match or round id`() {
-        roundService.endRound(999999, 1).also {
+        val owner =
+            userService.createUser("Alice", "Alice@tester.com", "Password_123", "invite").let {
+                check(it is Success)
+                it.value.user
+            }
+        val lobby =
+            lobbyService.createLobby("EndRoundRoom", "Desc", owner.id, 2, 1, 30).let {
+                check(it is Success)
+                it.value
+            }
+        roundService.endRound(999999, 1,lobby.owner.id).also {
             assertIs<Either.Left<*>>(it)
             assertIs<RoundError.RoundNotFound>(it.value)
         }
