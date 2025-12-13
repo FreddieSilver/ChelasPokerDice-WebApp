@@ -193,7 +193,7 @@ class UserServices(
 
     fun createInvitation(): Invitation {
         return trxManager.run {
-            repoUsers.createInvitation(Invitation(generateToken(), LocalDateTime.now()))
+            repoUsers.createInvitation(Invitation(generateToken().take(12), LocalDateTime.now()))
         }
     }
 
