@@ -1,25 +1,18 @@
 package pt.isel.chepd.http
 
+import TestConfig
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.model.UserCreateTokenInputModel
 import pt.isel.chepd.http.model.UserCreateTokenOutputModel
 import pt.isel.chepd.http.model.UserHomeOutputModel
 import pt.isel.chepd.http.model.UserInput
 import pt.isel.chepd.repository.TransactionManager
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 @SpringJUnitConfig(TestConfig::class, UserController::class)
 class UserControllerTest {
@@ -66,7 +59,7 @@ class UserControllerTest {
 
         // when: getting the user home with a valid token
         // then: the response is a 200 with the proper representation
-        val user = User(userId, Name(name), Email(email), PasswordValidationInfo(password))
+        val user = User(userId, Name(name), Email(email), PasswordValidationInfo(password), 100)
         controllerUser.userHome(AuthenticatedUser(user, token)).also { resp ->
             assertEquals(HttpStatus.OK, resp.statusCode)
             assertEquals(UserHomeOutputModel(userId, name, email, user.balance), resp.body)

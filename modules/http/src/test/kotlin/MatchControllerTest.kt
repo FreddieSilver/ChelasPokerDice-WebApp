@@ -5,11 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
 import pt.isel.chepd.http.UserController
@@ -71,6 +67,7 @@ class MatchControllerTest {
                         Name("Owner"),
                         Email("mowner$suffix@example.com"),
                         PasswordValidationInfo("Password123"),
+                        balance = 100,
                     ),
                     "",
                 ),
@@ -87,7 +84,7 @@ class MatchControllerTest {
         val resp =
             matchController.createMatch(
                 99999,
-                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123"), balance = 10), ""),
             )
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
         // controller returns error body as a map with a "title" key
@@ -110,7 +107,7 @@ class MatchControllerTest {
         val resp =
             matchController.createMatch(
                 lobbyId,
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner2@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("mowner2@example.com"), PasswordValidationInfo("Password123"), balance = 10), ""),
             )
         assertEquals(HttpStatus.BAD_REQUEST, resp.statusCode)
         assertEquals("Not enough players to start the match", (resp.body as Map<*, *>)["title"])
@@ -139,7 +136,7 @@ class MatchControllerTest {
             matchController.createMatch(
                 lobbyId,
                 AuthenticatedUser(
-                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")),
+                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123"), balance = 100),
                     "",
                 ),
             )
@@ -151,7 +148,7 @@ class MatchControllerTest {
             matchController.endMatch(
                 matchId,
                 AuthenticatedUser(
-                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")),
+                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123"), balance = 100),
                     "",
                 ),
             )
@@ -163,7 +160,7 @@ class MatchControllerTest {
             matchController.endMatch(
                 matchId,
                 AuthenticatedUser(
-                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123")),
+                    User(ownerId, Name("Owner"), Email("mowner3_$suffix@example.com"), PasswordValidationInfo("Password123"), balance = 100),
                     "",
                 ),
             )
@@ -173,7 +170,7 @@ class MatchControllerTest {
         val missing =
             matchController.endMatch(
                 999999,
-                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
             )
         assertEquals(HttpStatus.NOT_FOUND, missing.statusCode)
         assertEquals("Match not found", (missing.body as Map<*, *>)["title"])
@@ -199,7 +196,7 @@ class MatchControllerTest {
     ): Int {
         val resp =
             lobbyController.createLobby(
-                AuthenticatedUser(User(userId, Name(name), Email("$name@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(userId, Name(name), Email("$name@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = expectedUsers,
                     rounds = rounds,
@@ -217,7 +214,7 @@ class MatchControllerTest {
     ) {
         val resp =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(userId, Name("User"), Email("user$userId@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(userId, Name("User"), Email("user$userId@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.OK, resp.statusCode)

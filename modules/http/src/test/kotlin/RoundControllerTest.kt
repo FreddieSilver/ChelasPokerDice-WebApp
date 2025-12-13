@@ -6,11 +6,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
 import pt.isel.chepd.http.RoundController
@@ -333,6 +329,7 @@ class RoundControllerTest {
                 name = Name("TestUser"),
                 email = Email("test@test.test"),
                 passwordValidationInfo = PasswordValidationInfo(validationInfo = "test"),
+                balance = 100,
             )
         return AuthenticatedUser(user, token = "test-token")
     }

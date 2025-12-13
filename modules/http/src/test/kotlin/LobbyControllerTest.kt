@@ -1,14 +1,11 @@
+
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.UserController
 import pt.isel.chepd.http.model.LobbyInput
@@ -67,6 +64,7 @@ class LobbyControllerTest {
                         Name("Owner"),
                         Email("owner@example.com"),
                         PasswordValidationInfo("Password123"),
+                        10,
                     ),
                     "",
                 ),
@@ -80,7 +78,7 @@ class LobbyControllerTest {
     fun `deleteLobby returns 404 when lobby not found`() {
         val resp =
             lobbyController.deleteLobby(
-                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("p")), ""),
+                AuthenticatedUser(User(1, Name("User"), Email("u@example.com"), PasswordValidationInfo("p"), 10), ""),
                 1,
             )
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
@@ -104,7 +102,7 @@ class LobbyControllerTest {
 
         val lobbyId =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner2@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner2@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
@@ -122,7 +120,7 @@ class LobbyControllerTest {
         // attempt to join with non-existent user id
         val joinResp =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(999, Name("Ghost"), Email("ghost@example.com"), PasswordValidationInfo("p")), ""),
+                AuthenticatedUser(User(999, Name("Ghost"), Email("ghost@example.com"), PasswordValidationInfo("p"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.NOT_FOUND, joinResp.statusCode)
@@ -143,7 +141,7 @@ class LobbyControllerTest {
 
         val lobbyId =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner3@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner3@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
@@ -157,7 +155,7 @@ class LobbyControllerTest {
 
         val joinResp =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.OK, joinResp.statusCode)
@@ -173,7 +171,7 @@ class LobbyControllerTest {
 
         val resp =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner4@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner4@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 2,
@@ -198,7 +196,7 @@ class LobbyControllerTest {
             }
 
         lobbyController.createLobby(
-            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner5@example.com"), PasswordValidationInfo("Password123")), ""),
+            AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner5@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
             LobbyInput(
                 expectedUsers = 3,
                 rounds = 2,
@@ -221,7 +219,7 @@ class LobbyControllerTest {
 
         val lobbyId =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
@@ -235,7 +233,7 @@ class LobbyControllerTest {
 
         val delResp =
             lobbyController.deleteLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner6@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.NO_CONTENT, delResp.statusCode)
@@ -254,7 +252,7 @@ class LobbyControllerTest {
 
         val lobbyId =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner7@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner7@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
@@ -267,7 +265,7 @@ class LobbyControllerTest {
         // first join succeeds
         val first =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.OK, first.statusCode)
@@ -275,7 +273,7 @@ class LobbyControllerTest {
         // second join of same user fails with conflict
         val second =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(joinerId, Name("Joiner"), Email("joiner2@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.CONFLICT, second.statusCode)
@@ -300,7 +298,7 @@ class LobbyControllerTest {
         // create lobby with expectedUsers = 2 (owner + one joiner)
         val lobbyId =
             lobbyController.createLobby(
-                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner8@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(ownerId, Name("Owner"), Email("owner8@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 LobbyInput(
                     expectedUsers = 2,
                     rounds = 1,
@@ -313,7 +311,7 @@ class LobbyControllerTest {
         // one join fills the lobby
         val j1 =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(joiner1, Name("J1"), Email("j1@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(joiner1, Name("J1"), Email("j1@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.OK, j1.statusCode)
@@ -321,7 +319,7 @@ class LobbyControllerTest {
         // another join should return conflict (lobby full)
         val j2 =
             lobbyController.joinLobby(
-                AuthenticatedUser(User(joiner2, Name("J2"), Email("j2@example.com"), PasswordValidationInfo("Password123")), ""),
+                AuthenticatedUser(User(joiner2, Name("J2"), Email("j2@example.com"), PasswordValidationInfo("Password123"), balance = 100), ""),
                 lobbyId,
             )
         assertEquals(HttpStatus.CONFLICT, j2.statusCode)
