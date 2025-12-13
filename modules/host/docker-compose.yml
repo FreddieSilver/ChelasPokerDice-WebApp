@@ -1,10 +1,37 @@
 services:
-  agenda-postgres:
-    container_name: agenda-postgres
-    image: agenda-postgres
+  chepd-postgres-tests:
+    container_name: chepd-postgres-tests
+    image: chepd-postgres-test
     environment:
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=mysecret
-      - POSTGRES_DB=mydb
+      - POSTGRES_USER=dbuser
+      - POSTGRES_PASSWORD=changeit
+      - POSTGRES_DB=db
     ports:
-      - 5432:5432
+      - "5432:5432"
+
+  # chepd-jvm-1 and chepd-jvm-2 are used to illustrate scenarios with a fixed number of servers
+  # with static and well know names.
+  chepd-jvm:
+    container_name: chepd-jvm
+    hostname: chepd-jvm
+    image: chepd-jvm
+    environment:
+      PORT: 8080
+      DB_URL: "jdbc:postgresql://db-tests:5432/db?user=dbuser&password=changeit"
+    ports:
+      - "8080:8080"
+
+  # The service running the load-balancer
+  nginx:
+    container_name: chepd-nginx
+    image: chepd-nginx
+    ports:
+      - "8080:8080"
+    depends_on:
+      - chepd-jvm
+
+  # Just a machine running ubuntu, with 'dig' installed so that we can observe the docker compose environment.
+  ubuntu:
+    container_name: ubuntu
+    image: chepd-ubuntu
+    tty: true
