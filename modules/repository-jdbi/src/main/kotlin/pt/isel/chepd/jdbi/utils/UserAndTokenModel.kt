@@ -3,7 +3,6 @@ package pt.isel.chepd.jdbi.utils
 
 import org.jdbi.v3.core.mapper.reflect.ColumnName
 import pt.isel.chepd.domain.*
-import java.sql.Timestamp
 import java.time.Instant
 
 data class UserAndTokenModel(
@@ -21,7 +20,7 @@ data class UserAndTokenModel(
 ) {
     val userAndToken: Pair<User, Token>
         get() = Pair(
-            User(id, Name(name), Email(email), PasswordValidationInfo(passwordValidation)),
+            User(id, Name(name), Email(email), PasswordValidationInfo(passwordValidation), balance = 100),
             Token(
                 TokenValidationInfo(tokenValidation),
                 id,

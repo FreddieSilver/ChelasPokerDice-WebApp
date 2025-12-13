@@ -14,5 +14,5 @@ data class User @ConstructorProperties(
     val name: Name,
     val email: Email,
     val passwordValidationInfo: PasswordValidationInfo,
-    val balance: Int = 100
+    val balance: Int
 )

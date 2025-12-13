@@ -13,6 +13,7 @@ import java.time.Instant
 
 class RepositoryUserJdbi(
     private val handle: Handle,
+    private val startingValue: Int = 100,
 ) : UserRepository {
     override fun findById(id: Int): User? =
         handle
@@ -62,18 +63,19 @@ class RepositoryUserJdbi(
             handle
                 .createUpdate(
                     """
-            INSERT INTO dbo.users (name, email, password_validation) 
-            VALUES (:name, :email, :password_validation)
+            INSERT INTO dbo.users (name, email, password_validation, balance) 
+            VALUES (:name, :email, :password_validation, :balance)
             RETURNING id
             """,
                 ).bind("name", name.name)
                 .bind("email", email.email)
                 .bind("password_validation", password.validationInfo)
+                .bind ("balance", startingValue)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
                 .one()
         createPlayerStats(id)
-        return User(id, name, email, password)
+        return User(id, name, email, password, startingValue)
     }
 
     override fun findByEmail(email: String): User? =

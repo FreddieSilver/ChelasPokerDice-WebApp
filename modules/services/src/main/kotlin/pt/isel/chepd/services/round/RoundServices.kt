@@ -38,24 +38,24 @@ class RoundServices(
             match.lobby.owner.id == lobbyOwnerId || return@run failure(RoundError.PlayerCannotStartRound)
 
             val randomizedPlayers = eligiblePlayers.shuffled()
-
+            val updatedPlayers = mutableListOf<User>()
             for (player in randomizedPlayers) {
                 val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
                 totalAnte += MINIMUM_ANTE_AMOUNT
-                round = repoRounds.updateRound(round.copy(roundPlayers = round.roundPlayers + updatedPlayer))
+                updatedPlayers.add(updatedPlayer)
             }
-            round = repoRounds.updateRound(round.copy(totalAnte = totalAnte))
+            round = repoRounds.updateRound(round.copy(roundPlayers = updatedPlayers, totalAnte = totalAnte))
             match = round.match
 
             var turnNumber = 1
-            randomizedPlayers.forEach { player: User ->
+            updatedPlayers.forEach { player: User ->
                 val turn = repoTurns.createTurn(round = round, player = player, turnNumber = turnNumber)
                 repoDiceRolls.createDiceRoll(turn = turn, rollNumber = 1, faces = List(5) { DiceFace.NONE })
                 turnNumber++
             }
             match = repoMatches.updateMatch(match.copy(status = Status.ACTIVE))
             repoRounds.updateRound(round.copy(match = match))
-            val updatedRound = repoRounds.findByMatch(matchId, roundNumber)?.copy(match = match) ?: return@run failure(RoundError.RoundNotFound)
+            val refreshedRound = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
 
             try {
                 eventService.notifyLobby(
@@ -64,13 +64,13 @@ class RoundServices(
                         type = EventType.ROUND_STARTED,
                         id = match.lobby.id,
                         message = "Round Started",
-                        data = mapOf("Round" to RoundDTO.from(updatedRound))
+                        data = mapOf("Round" to RoundDTO.from(refreshedRound))
                     )
                 )
             } catch (_: Throwable) {
                 // non-fatal
             }
-            success(RoundDTO.from(updatedRound))
+            success(RoundDTO.from(refreshedRound))
         }
     }
 
@@ -137,15 +137,14 @@ class RoundServices(
                             currentRound = nextRoundNumber
                         ),
                     )
-                val newRound =
-                    repoRounds.createRound(
-                        match = newMatch,
-                        roundNumber = nextRoundNumber,
-                        currentTurn = 1,
-                        totalAnte = 0,
-                        winner = emptyList(),
-                        roundPlayers = emptyList()
-                    )
+                repoRounds.createRound(
+                    match = newMatch,
+                    roundNumber = nextRoundNumber,
+                    currentTurn = 1,
+                    totalAnte = 0,
+                    winner = emptyList(),
+                    roundPlayers = emptyList()
+                )
                 val finishedRound = repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(RoundError.RoundNotFound)
                 try {
                     eventService.notifyLobby(

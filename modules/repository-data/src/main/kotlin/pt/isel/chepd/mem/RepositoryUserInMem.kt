@@ -18,6 +18,7 @@ class RepositoryUserInMem : UserRepository {
     private val tokens = mutableListOf<Token>()
     private val invitations = mutableListOf(Invitation("invite", LocalDateTime.now()))
     private val playerStats = mutableListOf<PlayerStats>()
+    private val startingValue = 100
 
     override fun createUser(
         name: Name,
@@ -28,6 +29,7 @@ class RepositoryUserInMem : UserRepository {
                 name = name,
                 email = email,
                 passwordValidationInfo = password,
+                balance = startingValue,
             ).also { users.add(it); createPlayerStats(it) }
 
     override fun findByEmail(email: String): User? = users.firstOrNull { it.email.email == email }

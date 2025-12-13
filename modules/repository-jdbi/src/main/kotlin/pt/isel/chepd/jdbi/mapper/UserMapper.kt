@@ -19,5 +19,6 @@ class UserMapper : RowMapper<User> {
             name = Name(rs.getString("name")),
             email = Email(rs.getString("email")),
             passwordValidationInfo = PasswordValidationInfo(rs.getString("password_validation")),
+            balance = rs.getInt("balance"),
         )
 }
