@@ -1,14 +1,4 @@
-package chepd.http
 
-import pt.isel.chepd.domain.AuthenticatedUser
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.User
-
-import pt.isel.chepd.http.RoundController
-import pt.isel.chepd.http.UserController
-import pt.isel.chepd.repository.TransactionManager
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -16,10 +6,14 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.http.LobbyController
 import pt.isel.chepd.http.MatchController
+import pt.isel.chepd.http.RoundController
+import pt.isel.chepd.http.UserController
 import pt.isel.chepd.http.model.LobbyInput
 import pt.isel.chepd.http.model.UserInput
+import pt.isel.chepd.repository.TransactionManager
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -71,7 +65,7 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
@@ -84,7 +78,7 @@ class RoundControllerTest {
         // Verify that turns were created in the repository
         val round = trxManager.run { repoRounds.findByMatch(matchId, 1) } ?: fail("Expected round to exist")
         val turns = trxManager.run { repoTurns.findAllByRound(round) }
-        assertTrue(turns!!.isNotEmpty(), "Turns should be created for the round")
+        assertTrue(turns.isNotEmpty(), "Turns should be created for the round")
     }
 
     @Test
@@ -114,7 +108,7 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
@@ -143,7 +137,7 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
@@ -153,22 +147,28 @@ class RoundControllerTest {
         val startRoundResp = roundController.startRound(matchId = matchId, roundNumber = 1, userAuthenticatedUser = authUser)
         assertEquals(HttpStatus.OK, startRoundResp.statusCode)
 
+        // Advance the round currentTurn so the round is no longer active (simulate all turns played)
+        trxManager.run {
+            val rnd = repoRounds.findByMatch(matchId, 1) ?: throw AssertionError("Round not found after start")
+            // set currentTurn to one past number of players so endRound is allowed
+            repoRounds.updateRound(rnd.copy(currentTurn = rnd.roundPlayers.size + 1))
+        }
+
         // Now end the round
-        val endResp = roundController.endRound(matchId = matchId, roundNumber = 1)
+        val endResp = roundController.endRound(createAuthenticatedUser(ownerId), matchId = matchId, roundNumber = 1)
         assertEquals(HttpStatus.OK, endResp.statusCode)
         assertNotNull(endResp.body)
     }
 
     @Test
     fun `endRound returns 404 when round does not exist`() {
-        val resp = roundController.endRound(matchId = 1, roundNumber = 1)
+        val resp = roundController.endRound(createAuthenticatedUser(1), matchId = 1, roundNumber = 1)
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
 
         val body = resp.body
         assertNotNull(body)
         if (body is Map<*, *>) {
-            assertEquals("RoundNotFound", body["error"])
-            assertEquals("Round not found", body["message"])
+            assertEquals("Round number not found for match", body["title"])
         } else {
             fail("Expected response body to be a Map but was ${body.javaClass}")
         }
@@ -192,19 +192,18 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
         // No turns have been created yet for the initial round -> expect TurnNotFound
-        val endResp = roundController.endRound(matchId = matchId, roundNumber = 1)
+        val endResp = roundController.endRound(createAuthenticatedUser(ownerId), matchId = matchId, roundNumber = 1)
         assertEquals(HttpStatus.NOT_FOUND, endResp.statusCode)
 
         val body = endResp.body
         assertNotNull(body)
         if (body is Map<*, *>) {
-            assertEquals("TurnNotFound", body["error"])
-            assertEquals("No turns found for this round", body["message"])
+            assertEquals("No turns have been played", body["title"])
         } else {
             fail("Expected response body to be a Map but was ${body.javaClass}")
         }
@@ -228,7 +227,7 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
@@ -259,11 +258,11 @@ class RoundControllerTest {
         joinLobbyAndAssertOk(lobbyId, j1)
         joinLobbyAndAssertOk(lobbyId, j2)
 
-        val startResp = matchController.createMatch(lobbyId)
+        val startResp = matchController.createMatch(lobbyId, createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
-        // Try to get round 2 which doesn't exist
+        // Try to start round 2 which doesn't exist (same check)
         val getResp = roundController.startRound(matchId = matchId, roundNumber = 2, userAuthenticatedUser = createAuthenticatedUser(ownerId))
         assertEquals(HttpStatus.NOT_FOUND, getResp.statusCode)
     }
@@ -284,20 +283,20 @@ class RoundControllerTest {
         description: String = "desc"
     ): Int {
         val resp = lobbyController.createLobby(
+            createAuthenticatedUser(userId),
             LobbyInput(
-                name = name,
-                description = description,
-                userId = userId,
                 expectedUsers = expectedUsers,
                 rounds = rounds,
-                timePerRound = timePerRound
+                timePerRound = timePerRound,
+                name = name,
+                description = description
             )
         )
         return getIdFromLocation(resp)
     }
 
     private fun joinLobbyAndAssertOk(lobbyId: Int, userId: Int) {
-        val resp = lobbyController.joinLobby(lobbyId, userId)
+        val resp = lobbyController.joinLobby(createAuthenticatedUser(userId), lobbyId)
         assertEquals(HttpStatus.OK, resp.statusCode)
     }
 
