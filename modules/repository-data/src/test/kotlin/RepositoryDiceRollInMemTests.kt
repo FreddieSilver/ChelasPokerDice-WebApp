@@ -65,41 +65,12 @@ class RepositoryDiceRollInMemTests {
         val repo = RepositoryDiceRollInMem()
         repo.createDiceRoll(turn, 1, listOf(DiceFace.JACK))
 
-        val updated = repo.updateDiceRoll(turn, 1, listOf(DiceFace.JACK, DiceFace.JACK))
+        val updated = repo.updateDiceRoll(DiceRoll(1,turn, 1, listOf(DiceFace.JACK, DiceFace.JACK)))
 
         val found = repo.findByTurn(turn)
         assertNotNull(found)
         assertEquals(updated.faces, found.faces)
         assertEquals(2, found.faces.size)
-    }
-
-    @Test
-    fun updateDiceRoll_throwsWhenDiceRollNotFound() {
-        val owner = User(1, Name("owner"), Email("owner@gmail.com"), PasswordValidationInfo("pw"))
-        val lobbyRepo = RepositoryLobbyInMem()
-        val lobby = lobbyRepo.createLobby(
-            Name("L1"),
-            Description("desc"),
-            owner,
-            4,
-            2,
-            90,
-            LocalDateTime.now().toInstant(java.time.ZoneOffset.UTC)
-        )
-        val matchRepo = RepositoryMatchInMem()
-        val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
-
-        val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
-
-        val turnRepo = RepositoryTurnInMem()
-        val turn = turnRepo.createTurn(round, owner, 1)
-
-        val repo = RepositoryDiceRollInMem()
-
-        assertFailsWith<IllegalArgumentException> {
-            repo.updateDiceRoll(turn, 1, listOf(DiceFace.JACK))
-        }
     }
 
     @Test

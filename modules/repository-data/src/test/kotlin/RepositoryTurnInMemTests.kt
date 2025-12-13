@@ -110,6 +110,7 @@ class RepositoryTurnInMemTests {
 
         val updated = repo.updateTurn(
             Turn(
+                id = 1,
                 round = round,
                 player = owner2,
                 turnNumber = 1
