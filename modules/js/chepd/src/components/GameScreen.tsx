@@ -1,20 +1,35 @@
-import type {Match} from "../types";
+import type {DiceFace, DiceRoll, Match, Round} from "../types";
 import {useParams} from "react-router";
-import {useCallback, useEffect, useReducer} from "react";
+import {useCallback, useEffect, useReducer, useState} from "react";
 import {api} from "../api.ts";
 import {type SSEMessage, useEventListener} from "../hooks/useEventListener.ts";
+import {useAuth} from "../AuthContext.tsx";
+
+const FACE_MAP: Record<DiceFace, string> = {
+    ACE: "🅰️",
+    KING: "🤴",
+    QUEEN: "👸",
+    JACK: "💂",
+    TEN: "🔟",
+    NINE: "9️⃣",
+    NONE: " ",
+};
 
 
 type State = {
     match: Match | null;
+    round: Round | null;
+    currentRoll: DiceRoll | null;
     loading : boolean;
     error: string | null;
 };
 
 type Action =
     | { type: "fetching" }
-    | { type: "fetch-success"; match: Match }
-    | { type: "fetch-error"; message: string };
+    | { type: "fetch-success"; match: Match; round: Round | null }
+    | { type: "fetch-error"; message: string }
+    | { type: "roll_success"; roll: DiceRoll };
+
 
 function reducer(state: State, action: Action): State {
     switch (action.type) {
@@ -30,12 +45,18 @@ function reducer(state: State, action: Action): State {
                 match: action.match,
                 loading: false,
                 error: null,
+                currentRoll: (state.round?.roundNumber !== action.round?.roundNumber) ? null : state.currentRoll,
             }
         case "fetch-error":
             return {
                 ...state,
                 loading: false,
                 error: action.message,
+            }
+        case "roll_success":
+            return {
+                ...state,
+                currentRoll: action.roll,
             }
         default:
             return state;
@@ -44,102 +65,215 @@ function reducer(state: State, action: Action): State {
 
 const initialState: State = {
     match: null,
+    round: null,
+    currentRoll: null,
     loading: true,
     error: null,
 }
 
 export function GameScreen() {
     const {id} = useParams();
+    const {user} = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
 
-    const refreshMatch = useCallback(async () => {
+    const [heldIndices, setHeldIndices] = useState<number[]>([]);
+    const [isRolling, setIsRolling] = useState(false);
+
+    const refreshGameData = useCallback(async () => {
         if (!id) return;
-        try{
-            const data = await api.getMatch(Number(id))
-            dispatch({ type: "fetch-success", match: data });
-        }catch (err){
-            console.error(err);
-            dispatch({ type: "fetch-error", message: "Failed to load match." });
+        try {
+            const matchData =  await api.getMatch(Number(id));
+
+            let roundData: Round | null = null;
+            if (matchData.status !== "PARTICIPATION" && matchData.currentRound > 0) {
+                roundData = await api.getRound(matchData.id, matchData.currentRound);
+            }
+            dispatch(
+                {
+                   type: "fetch-success",
+                   match: matchData,
+                     round: roundData
+                });
+            setHeldIndices([]);
+
+        } catch (error){
+            console.error(error);
+            dispatch(({ type: "fetch-error", message: "Failed to load match data." }));
         }
     }, [id]);
 
     useEffect(() => {
         dispatch({ type: "fetching" });
-        refreshMatch();
-    }, [refreshMatch]);
+        refreshGameData();
+    }, [refreshGameData]);
 
     const handleMessage = useCallback((msg: SSEMessage) => {
         console.log("SSE Event:", msg.type, msg.data);
 
         switch(msg.type){
             case "ROUND_STARTED":
-            case "PLAYER_ROLLED":
+            case "PLAYER_FINISHED_TURN":
             case "ROUND_ENDED":
             case "MATCH_ENDED":
-                refreshMatch();
+                refreshGameData();
                 break;
+            case "PLAYER_ROLLED":
             default:
                 break;
         }
-    }, [refreshMatch]);
+    }, [refreshGameData]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 
     useEventListener(lobbyId, handleMessage);
 
+    const {match, round, currentRoll} = state;
+
+    const myPlayerIndex = round?.roundPlayers.findIndex(p => p.id === user?.id) ?? -1;
+    const myTurnNumber = myPlayerIndex + 1
+
+    const isMyTurn = round?.currentTurn === myTurnNumber;
+
+    const currentFaces = currentRoll?.faces || [];
+
+    const toggleHold = (index: number) => {
+        if (!currentRoll) return;
+        if (heldIndices.includes(index)) {
+            setHeldIndices(heldIndices.filter(i => i !== index));
+        } else {
+            setHeldIndices([...heldIndices, index]);
+        }
+    };
+
+    const handleRoll = async () => {
+        if (!round || !isMyTurn || !match) return;
+        setIsRolling(true);
+        try {
+            const facesToKeep = heldIndices.map(i => currentFaces[i]);
+
+            const result = await api.playerTurn(
+                match.id,
+                round.roundNumber,
+                myTurnNumber,
+                facesToKeep
+            );
+
+            dispatch({ type: "roll_success", roll: result });
+            setHeldIndices([]);
+        }catch (error){
+            console.error("Roll failed:", error);
+            alert("ERROR")
+        }finally {
+            setIsRolling(false);
+        }
+    }
+
     if (state.loading) return <div className="lobby-list-loading" >Loading Match...</div>;
     if (state.error || !state.match) return <div className="lobby-list-error" >{state.error || "Match not found."}</div>;
 
-    const {match} = state;
-    const isParticipation = match.status === "PARTICIPATION";
-
     return(
         <div className="card-container">
-            <div className="lobby-list-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
-                <div style={{display: 'flex', justifyContent: 'space-between', width: '100%'}}>
-                    <h2>{match.lobby.name}</h2>
-                    <span className="meta-badge" style={{ fontSize: '1.2em' }}>
-                        Round {match.currentRound} / {match.lobby.rounds}
-                    </span>
+            <div className="lobby-list-header">
+                <div style={{width: '100%', display: 'flex', justifyContent: 'space-between'}}>
+                    <div>
+                        <h2>{match?.lobby.name}</h2>
+                        <span style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>
+                            {match?.status} | Round {match?.currentRound}
+                        </span>
+                    </div>
+                    <div style={{textAlign: 'right'}}>
+                        <div style={{fontSize: '0.9rem', color: '#888'}}>Pot</div>
+                        <div style={{fontSize: '1.2rem', color: '#ffd700'}}>{round?.totalAnte || 0} 🪙</div>
+                    </div>
                 </div>
-                <div style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>
-                    Status: {match.status}
+            </div>
+            {round && (
+                <div style={{ textAlign: "center", margin: "1rem 0", padding: "0.5rem", background: "#333", borderRadius: "8px" }}>
+                    Current Turn: <strong>Player {round.currentTurn}</strong>
+                    {isMyTurn ? <span style={{color: "#4caf50", marginLeft: "10px"}}>(YOU)</span> : ""}
                 </div>
+            )}
+            <div className="lobby-list-grid" style={{ marginTop: '2rem' }}>
+                {round?.roundPlayers.map((player, index) => {
+                    const isMe = player.id === user?.id;
+                    const isPlayerTurn = (index + 1) === round.currentTurn;
+
+                    return (
+                        <div key={player.id} className="lobby-list-card"
+                             style={{
+                                 borderColor: isPlayerTurn ? 'var(--color-primary)' : 'var(--color-border)',
+                                 opacity: isPlayerTurn ? 1 : 0.7
+                             }}>
+                            <h3>{player.name} {isMe && "(Me)"}</h3>
+                            <div style={{marginBottom: '0.5rem'}}>Balance: {player.balance}</div>
+
+                            {isPlayerTurn && <div style={{color: 'var(--color-primary)'}}>Rolling...</div>}
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="lobby-list-grid" style={{ marginTop: '2rem' }}>
-                {match.lobby.players.map(player => (
-                    <div key={player.id} className="lobby-list-card" style={{ textAlign: 'center' }}>
-                        <h3>{player.name}</h3>
-                        <p style={{ fontSize: '2rem', margin: '1rem 0' }}>
-                            🎲
+            {isMyTurn && (
+                <div style={{ marginTop: "3rem", padding: "2rem", background: "rgba(0,0,0,0.2)", borderRadius: "16px", border: "1px solid #444", textAlign: "center" }}>
+                    <h3>Your Turn</h3>
+
+                    <div style={{ display: "flex", justifyContent: "center", gap: "1rem", margin: "2rem 0" }}>
+                        {currentFaces.length > 0 ? (
+                            currentFaces.map((face, index) => {
+                                const isHeld = heldIndices.includes(index);
+                                return (
+                                    <button
+                                        key={index}
+                                        onClick={() => toggleHold(index)}
+                                        style={{
+                                            fontSize: "3rem",
+                                            background: isHeld ? "var(--color-primary)" : "#2a2a2a",
+                                            border: isHeld ? "2px solid white" : "2px solid #555",
+                                            borderRadius: "12px",
+                                            width: "80px",
+                                            height: "80px",
+                                            cursor: "pointer",
+                                            transition: "all 0.1s"
+                                        }}
+                                    >
+                                        {FACE_MAP[face]}
+                                    </button>
+                                );
+                            })
+                        ) : (
+
+                            [1,2,3,4,5].map(i => (
+                                <div key={i} style={{ width: "80px", height: "80px", border: "2px dashed #555", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", opacity: 0.5 }}>
+                                    🎲
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
+                        <p style={{color: "#aaa", fontSize: "0.9rem"}}>
+                            {currentFaces.length === 0
+                                ? "Click Roll to start your turn."
+                                : "Click dice to KEEP them, then roll again."}
                         </p>
-                        <div style={{
-                            padding: '0.5rem',
-                            background: 'var(--color-bg)',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--color-border)'
-                        }}>
-                            Balance: {player.balance}
-                        </div>
+
+                        <button
+                            className="primary"
+                            style={{ padding: "1rem 4rem", fontSize: "1.2rem" }}
+                            onClick={handleRoll}
+                            disabled={isRolling}
+                        >
+                            {isRolling ? "Rolling..." : "ROLL DICE"}
+                        </button>
                     </div>
-                ))}
-            </div>
-            <div style={{ marginTop: '3rem', textAlign: 'center' }}>
-                {isParticipation ? (
-                    <button
-                        className="primary"
-                        style={{ padding: '1rem 3rem', fontSize: '1.2rem' }}
-                        onClick={() => {}}
-                    >
-                        ROLL DICE 🎲
-                    </button>
-                ) : (
-                    <div style={{ color: 'var(--color-text-muted)' }}>
-                        Waiting for round results...
-                    </div>
-                )}
-            </div>
+                </div>
+            )}
+
+            {!isMyTurn && match?.status === "PARTICIPATION" && (
+                <div style={{ marginTop: "3rem", textAlign: "center", color: "#888" }}>
+                    Waiting for opponent to finish their turn...
+                </div>
+            )}
         </div>
     );
 }
