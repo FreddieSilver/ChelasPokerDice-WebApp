@@ -46,7 +46,7 @@ class RequestTokenProcessor(
         timetoLive: Long,
     ): ResponseCookie {
         return ResponseCookie.from(TOKEN_COOKIE_NAME, tokenValue)
-            .httpOnly(true)
+            .httpOnly(false)
             .secure(true)
             .sameSite("Strict")
             .path("/")

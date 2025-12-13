@@ -86,7 +86,7 @@ class UserController(
         return when (res) {
             is Success -> {
                 val clientCookie = requestTokenProcessor.createClientCookie(res.value.token, 60 * 60 * 24L)
-                val sessionCookie = requestTokenProcessor.createSessionCookie("Session_Cookie", 60 * 60 * 24L)
+                val sessionCookie = requestTokenProcessor.createSessionCookie(res.value.token, 60 * 60 * 24L)
 
                 ResponseEntity
                     .status(HttpStatus.OK)

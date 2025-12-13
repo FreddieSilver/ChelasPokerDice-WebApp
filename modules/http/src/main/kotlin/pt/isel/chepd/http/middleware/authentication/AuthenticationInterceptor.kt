@@ -23,15 +23,24 @@ class AuthenticationInterceptor(
                 it.parameterType == AuthenticatedUser::class.java
             }
         ) {
-            // enforce authentication
-            val user =
-                authorizationHeaderProcessor.processAuthorizationHeaderValue(request.getHeader(NAME_AUTHORIZATION_HEADER))
+            var authHeaderValue = request.getHeader(NAME_AUTHORIZATION_HEADER)
+
+            if (authHeaderValue == null && request.cookies != null) {
+                val cookie = request.cookies.find { it.name == "token" }
+
+                if (cookie != null) {
+                    authHeaderValue = "${RequestTokenProcessor.SCHEME} ${cookie.value}"
+                }
+            }
+
+            val user = authorizationHeaderProcessor.processAuthorizationHeaderValue(authHeaderValue)
+
             return if (user == null) {
                 response.status = 401
                 response.addHeader(NAME_WWW_AUTHENTICATE_HEADER, RequestTokenProcessor.SCHEME)
                 false
             } else {
-                AuthenticatedUserArgumentResolver.Companion.addUserTo(user, request)
+                AuthenticatedUserArgumentResolver.addUserTo(user, request)
                 true
             }
         }

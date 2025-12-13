@@ -70,11 +70,11 @@ export function Login() {
     dispatch({ type: "post" });
 
     try {
-      const response = await api.login({
-        email: state.email,
-        password: state.password,
+        await api.login({
+            email: state.email,
+            password: state.password,
       });
-      await login(response.token);
+      await login();
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {

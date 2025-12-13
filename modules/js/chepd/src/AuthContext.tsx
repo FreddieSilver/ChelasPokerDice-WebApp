@@ -1,55 +1,66 @@
-import React, { createContext, useContext, useState, useMemo } from "react";
+import React, {createContext, useContext, useState, useCallback, useEffect} from "react";
 import type { UserAuth } from "./types";
-import { api, getAuthHeaders } from "./api";
-import { useFetch } from "./hooks/useFetch";
+import { api } from "./api";
+
 
 interface AuthContextType {
-  user: UserAuth | null;
-  token: string | null;
-  login: (token: string) => Promise<void>;
-  logout: () => void;
-  isLoading: boolean;
+    user: UserAuth | null;
+    login: () => Promise<void>;
+    logout: () => Promise<void>;
+    isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(() =>
-    localStorage.getItem("token")
-  );
+    const [user, setUser] = useState<UserAuth | null>(null);
+    // Start as true so we check session immediately on mount
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const authHeaders = useMemo(() => getAuthHeaders(), [token]);
-  const userState = useFetch<UserAuth>(token ? "/me" : undefined, {
-    headers: authHeaders,
-  });
+    // Function to check if the cookie is valid by asking the server
+    const checkSession = useCallback(async () => {
+        try {
+            setIsLoading(true);
+            const userData = await api.getMe(); // Calls /api/users/me
+            setUser(userData);
+        } catch (error) {
+            // If 401 or network error, we assume logged out
+            console.log("No active session found");
+            setUser(null);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
 
-  // Handle token removal on error
-  React.useEffect(() => {
-    if (userState.type === "error" && token) {
-      localStorage.removeItem("token");
-      setToken(null);
-    }
-  }, [userState.type]);
+    // Check session on mount (refreshing the page)
+    useEffect(() => {
+        checkSession();
+    }, [checkSession]);
 
-  const login = async (newToken: string) => {
-    localStorage.setItem("token", newToken);
-    setToken(newToken);
-  };
+    // LOGIN:
+    // The Login component calls API -> API sets Cookie -> We call this to update UI
+    const login = async () => {
+        await checkSession();
+    };
 
-  const logout = () => {
-    api.logout();
-    localStorage.removeItem("token");
-    setToken(null);
-  };
+    // LOGOUT:
+    // We must tell server to delete cookie, then clear local state
+    const logout = async () => {
+        try {
+            await api.logout();
+        } catch (e) {
+            console.error("Logout failed", e);
+        } finally {
+            setUser(null);
+            // Optional: Redirect to login is handled by Layout/Router usually
+        }
+    };
 
-  const user = userState.type === "loaded" ? userState.payload : null;
-  const isLoading = userState.type === "loading";
-
-  return (
-    <AuthContext.Provider value={{ user, token, login, logout, isLoading }}>
-      {children}
-    </AuthContext.Provider>
-  );
+    return (
+        <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+            {children}
+        </AuthContext.Provider>
+    );
 }
 
 export function useAuth() {

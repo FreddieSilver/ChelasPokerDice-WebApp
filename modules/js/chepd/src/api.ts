@@ -4,7 +4,7 @@ import type {
     LobbyInput,
     UserLoginInput, TokenOutput,
     UserRegisterInput, Match,
-    PlayerStats, DiceFace, Turn, DiceRoll, Invitation
+    PlayerStats, DiceFace, Turn, DiceRoll, Invitation, UserAuth
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -18,23 +18,23 @@ class ApiError extends Error {
   }
 }
 
-export function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+export function getAuthHeaders(): Record<string, string> {
+    return {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+    };
 }
 
-export async function fetchApi<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  await delay(1000)
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
+async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const response = await fetch(`/api${path}`, {
+        ...options,
+        headers: {
+            ...getAuthHeaders(),
+            ...options.headers,
+        },
+
+        credentials: "include",
+    });
 
   if (!response.ok) {
     const error = await response
@@ -83,6 +83,10 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
+
+    async getMe(): Promise<UserAuth> {
+      return fetchApi<UserAuth>("/me")
+    },
 
 
   async logout(): Promise<void> {
@@ -215,11 +219,3 @@ export const api = {
 
 export { ApiError };
 
-/*********************************************
- * Auxiliary Functions emulating IO latency
- */
-function delay(delayInMs: number) {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(undefined), delayInMs);
-  });
-}
