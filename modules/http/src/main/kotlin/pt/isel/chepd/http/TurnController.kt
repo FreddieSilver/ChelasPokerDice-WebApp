@@ -86,7 +86,7 @@ class TurnController(
         }
     }
     @GetMapping("/{turnNumber}")
-    fun getTurnById(
+    fun getTurn(
         @PathVariable matchId: Int,
         @PathVariable roundNumber: Int,
         @PathVariable turnNumber: Int,
