@@ -1,5 +1,5 @@
 import type {DiceFace, DiceRoll, Match, Round} from "../types";
-import {useParams} from "react-router";
+import {useParams, useNavigate} from "react-router";
 import {useCallback, useEffect, useReducer, useState} from "react";
 import {api} from "../api.ts";
 import {type SSEMessage, useEventListener} from "../hooks/useEventListener.ts";
@@ -95,6 +95,7 @@ const initialState: State = {
 
 export function GameScreen() {
     const {id} = useParams();
+    const navigate = useNavigate();
     const {user, refreshUser} = useAuth(); // get refreshUser
     const [state, dispatch] = useReducer(reducer, initialState);
 
@@ -154,10 +155,12 @@ export function GameScreen() {
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endMatch(Number(id));
+            // navigate to results page; the actual MatchResult will arrive via SSE and be consumed by the results page
+            navigate(`/matches/${id}/result`, { state: { lobbyId: state.match?.lobby.id } });
         } catch (error){
             console.error("Failed to end match:", error);
         }
-    }, [id, state, user]);
+    }, [id, state, user, navigate]);
 
     useEffect(() => {
         dispatch({ type: "fetching" });
@@ -202,6 +205,14 @@ export function GameScreen() {
                 refreshGameData();
                 break;
             case "MATCH_ENDED":
+                try {
+                    const matchResult = msg.data?.matchResult;
+                    const matchId = matchResult?.match?.id;
+                    if (matchResult && matchId != null) {
+                        navigate(`/matches/${matchId}/result`, { state: { matchResult } });
+                    }
+                } catch (err) {
+                }
                 refreshGameData();
                 break;
             case "PLAYER_ROLLED": {
@@ -228,7 +239,7 @@ export function GameScreen() {
             default:
                 break;
         }
-    }, [refreshGameData, refreshUser, endRound, user, state]);
+    }, [refreshGameData, refreshUser, endRound, user, state, navigate, id, endMatch]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 

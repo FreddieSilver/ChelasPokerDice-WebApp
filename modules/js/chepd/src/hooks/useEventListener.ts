@@ -14,7 +14,6 @@ const EVENT_TYPES = [
     "MATCH_ENDED"
 ];
 
-// SSE Message
 export interface SSEMessage {
     type: string
     id: number;
@@ -27,8 +26,6 @@ export function useEventListener(
     lobbyId: string | undefined,
     onMessage: (message: SSEMessage) => void
 ) {
-    // Keep a ref to the latest onMessage so the EventSource doesn't need to be re-created
-    // whenever the handler identity changes (which happens when parent state updates).
     const onMessageRef = useRef(onMessage);
     useEffect(() => {
         onMessageRef.current = onMessage;
