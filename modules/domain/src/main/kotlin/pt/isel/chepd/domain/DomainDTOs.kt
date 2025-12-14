@@ -51,13 +51,26 @@ data class TurnDTO(
     }
 }
 
+data class WinnerDTO(
+    val user: UserDTO,
+    val hand: String,
+) {
+    companion object {
+        fun from(w: Winner) =
+            WinnerDTO(
+                user = UserDTO.from(w.user),
+                hand = w.hand,
+            )
+    }
+}
+
 data class RoundDTO(
     val id: Int,
     val match: MatchDTO,
     val roundNumber: Int,
     val currentTurn: Int,
     val totalAnte: Int,
-    val winner: List<UserDTO>,
+    val winner: List<WinnerDTO>,
     val roundPlayers: List<UserDTO>,
 ) {
     companion object {
@@ -68,7 +81,7 @@ data class RoundDTO(
                 roundNumber = r.roundNumber,
                 currentTurn = r.currentTurn,
                 totalAnte = r.totalAnte,
-                winner = r.winner.map { UserDTO.from(it) },
+                winner = r.winner.map { WinnerDTO.from(it) },
                 roundPlayers = r.roundPlayers.map { UserDTO.from(it) },
             )
     }

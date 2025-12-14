@@ -3,6 +3,7 @@ package pt.isel.chepd.mem
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Winner
 import pt.isel.chepd.repository.RoundRepository
 
 class RepositoryRoundInMem : RoundRepository {
@@ -14,7 +15,7 @@ class RepositoryRoundInMem : RoundRepository {
         roundNumber: Int,
         currentTurn: Int,
         totalAnte: Int,
-        winner: List<User>,
+        winner: List<Winner>,
         roundPlayers: List<User>,
     ): Round {
         val round =

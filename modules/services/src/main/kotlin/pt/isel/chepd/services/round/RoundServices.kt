@@ -85,6 +85,7 @@ class RoundServices(
             val match = round.match
             val turns = repoTurns.findAllByRound(round)
 
+            if (match.status != Status.ACTIVE) return@run failure(RoundError.MatchNotActive)
             if (round.currentTurn <= round.roundPlayers.size) return@run failure(RoundError.CannotEndActiveRound)
             if (match.lobby.owner.id != ownerId) return@run failure(RoundError.PlayerCannotEndRound)
             if (turns.isEmpty()) return@run failure(RoundError.TurnNotFound)
@@ -92,12 +93,12 @@ class RoundServices(
             val playerHands =
                 turns.map { turn: Turn ->
                     val diceRoll = repoDiceRolls.findByTurn(turn) ?: return@run failure(RoundError.NoValidRolls)
-                    val score = diceRoll.calculateScore()
-                    PlayerHand(turn.player, score)
+                    val handValue = diceRoll.calculateScore()
+                    PlayerHand(turn.player, handValue.first, handValue.second)
                 }
 
             val best = playerHands.maxBy { it.score }
-            val winners = playerHands.filter { it.score == best.score }.map { it.player }
+            val winners = playerHands.filter { it.score == best.score }.map { Winner(it.player, it.hand) }
 
             val pot = round.totalAnte
             val share = pot / winners.size
@@ -107,7 +108,7 @@ class RoundServices(
             round.roundPlayers.forEach { user: User ->
                 val playerStats =
                     repoUsers.findPlayerStats(user.id) ?: return@run failure(RoundError.PlayerStatsNotFound)
-                if (user in winners) {
+                if (user in winners.map { it.user }) {
                     repoUsers.updateUser(user.copy(balance = user.balance + share))
                     repoUsers.updatePlayerStats(
                         playerStats.copy(

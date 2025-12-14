@@ -27,28 +27,51 @@ export function MatchResultPage() {
 
     if (!matchResult) {
         return (
-            <div className="card-container">
-                <div className="card">
-                    <h2>Match Results</h2>
-                    <p>Waiting for match results...</p>
-                    <button onClick={() => navigate('/lobbies')} className="primary">Skip</button>
+            <div className="card-container match-result-page">
+                <div className="card match-result-card">
+                    <h2 className="match-result-header">Match Results</h2>
+                    <p className="match-result-sub">Waiting for match results... (or skip)</p>
+                    <div className="result-actions">
+                        <button onClick={() => navigate('/lobbies')} className="primary">Skip</button>
+                    </div>
                 </div>
             </div>
         );
     }
 
+    const medals: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+    const positions = matchResult.playerPositions ?? [];
+
     return (
-        <div className="card-container">
-            <div className="card">
-                <h2>Match Results - {matchResult.match?.lobby?.name} </h2>
-                <ol>
-                    {matchResult.playerPositions?.map((p: any) => (
-                        <li key={p.player.id} style={{ marginBottom: "0.5rem" }}>
-                            <strong>{p.player.name}</strong> — Position: {p.position} — Earnings: {p.earnings}🔘
-                        </li>
-                    ))}
+        <div className="card-container match-result-page">
+            <div className="card match-result-card">
+                <div className="match-result-header-row">
+                    <h2 className="match-result-header">Match Results</h2>
+                    <div className="match-result-meta">
+                        <div className="match-result-lobby">{matchResult.match?.lobby?.name}</div>
+                        <div className="match-result-round">Final Standings</div>
+                    </div>
+                </div>
+
+                <ol className="player-list" aria-live="polite">
+                    {positions.map((p: any) => {
+                        const isWinner = p.position === 1;
+                        return (
+                            <li key={p.player.id} className={`player-row ${isWinner ? "player-winner" : ""}`}>
+                                <div className="player-left">
+                                    <span className="player-medal" aria-hidden>{medals[p.position] ?? ""}</span>
+                                    <span className="player-name">{p.player.name}</span>
+                                </div>
+                                <div className="player-right">
+                                    <span className="player-pos">#{p.position}</span>
+                                    <span className="player-earnings">{p.earnings}🔘</span>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ol>
-                <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
+
+                <div className="result-actions" style={{ marginTop: 16 }}>
                     <button onClick={() => navigate(`/lobbies`)} className="secondary">New Game</button>
                     <button onClick={() => navigate(`/`)} className="primary">Home</button>
                 </div>
