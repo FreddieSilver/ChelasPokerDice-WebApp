@@ -127,6 +127,7 @@ class RoundServices(
                     repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(
                         RoundError.RoundNotFound,
                     )
+                sendEventRoundEnded(match.lobby.id, finishedRound)
                 success(RoundDTO.from(finishedRound))
             } else {
                 val nextRoundNumber = match.currentRound + 1
@@ -146,19 +147,7 @@ class RoundServices(
                     roundPlayers = emptyList(),
                 )
                 val finishedRound = repoRounds.findByMatch(matchId = match.id, roundNumber = roundNumber) ?: return@run failure(RoundError.RoundNotFound)
-                try {
-                    eventService.notifyLobby(
-                        match.lobby.id,
-                        Event(
-                            type = EventType.ROUND_ENDED,
-                            id = match.lobby.id,
-                            message = "Round Ended",
-                            data = mapOf("Round" to RoundDTO.from(finishedRound)),
-                        ),
-                    )
-                } catch (_: Throwable) {
-                    // non-fatal
-                }
+                sendEventRoundEnded(match.lobby.id, finishedRound)
                 success(RoundDTO.from(finishedRound))
             }
         }
@@ -169,6 +158,25 @@ class RoundServices(
             val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(RoundError.RoundNotFound)
             round.match.lobby.players.find { it.id == playerId } ?: return@run failure(RoundError.UserNotFound)
             success(RoundDTO.from(round))
+        }
+    }
+
+    private fun sendEventRoundEnded(
+        lobbyId: Int,
+        round: Round,
+    ) {
+        try {
+            eventService.notifyLobby(
+                lobbyId,
+                Event(
+                    type = EventType.ROUND_ENDED,
+                    id = lobbyId,
+                    message = "Round Ended",
+                    data = mapOf("Round" to RoundDTO.from(round)),
+                ),
+            )
+        } catch (_: Throwable) {
+            // non-fatal
         }
     }
 }
