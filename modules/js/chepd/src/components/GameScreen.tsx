@@ -22,13 +22,16 @@ type State = {
     currentRoll: DiceRoll | null;
     loading : boolean;
     error: string | null;
+    lastRolls: Record<number, DiceRoll | null>;
 };
 
 type Action =
     | { type: "fetching" }
-    | { type: "fetch-success"; match: Match; round: Round | null }
+    | { type: "fetch-success"; match: Match; round: Round | null; lastRolls?: Record<number, DiceRoll | null> }
     | { type: "fetch-error"; message: string }
-    | { type: "roll_success"; roll: DiceRoll };
+    | { type: "roll_success"; roll: DiceRoll }
+    | { type: "turn_ended" }
+    | { type: "player_rolled"; playerId: number; roll: DiceRoll };
 
 
 function reducer(state: State, action: Action): State {
@@ -46,7 +49,8 @@ function reducer(state: State, action: Action): State {
                 round: action.round,
                 loading: false,
                 error: null,
-                currentRoll: (state.round?.roundNumber !== action.round?.roundNumber) ? null : state.currentRoll,
+                lastRolls: { ...state.lastRolls, ...(action.lastRolls ?? {}) },
+                currentRoll: state.round?.roundNumber === action.round?.roundNumber ? state.currentRoll : null,
             }
         case "fetch-error":
             return {
@@ -59,6 +63,19 @@ function reducer(state: State, action: Action): State {
                 ...state,
                 currentRoll: action.roll,
             }
+        case "turn_ended":
+            return {
+                ...state,
+                currentRoll: null,
+            }
+        case "player_rolled": {
+            const updated = { ...state.lastRolls };
+            updated[action.playerId] = action.roll;
+            return {
+                ...state,
+                lastRolls: updated,
+            };
+        }
         default:
             return state;
     }
@@ -70,6 +87,7 @@ const initialState: State = {
     currentRoll: null,
     loading: true,
     error: null,
+    lastRolls: {},
 }
 
 export function GameScreen() {
@@ -86,8 +104,22 @@ export function GameScreen() {
             const matchData =  await api.getMatch(Number(id));
 
             let roundData: Round | null = null;
+            let lastRolls: Record<number, DiceRoll | null> = {};
             if (matchData.currentRound > 0) {
                 roundData = await api.getRound(matchData.id, matchData.currentRound);
+
+                try {
+                    const allRolls = await api.getAllTurnDice(matchData.id, matchData.currentRound);
+                    for (const r of allRolls || []) {
+                        const diceRoll = r as DiceRoll;
+                        const playerId: number | undefined = diceRoll.turn?.player?.id;
+                        if (playerId != null) {
+                            lastRolls[playerId] = r;
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Failed to load all turn dice:", err);
+                }
             }
             dispatch(
                 {
@@ -126,6 +158,7 @@ export function GameScreen() {
                 refreshUser(); // update user balance
                 break;
             case "PLAYER_FINISHED_TURN":
+                setHeldIndices([]);
                 if (msg.data.nextTurn === null) {
                     endRound();
                 }
@@ -134,11 +167,30 @@ export function GameScreen() {
             case "MATCH_ENDED":
                 refreshGameData();
                 break;
-            case "PLAYER_ROLLED":
+            case "PLAYER_ROLLED": {
+                try {
+                    const payload: any = msg.data ?? {};
+                    const diceRoll: DiceRoll = payload.DiceRoll as DiceRoll;
+                    if (!diceRoll) {
+                        break;
+                    }
+                    const playerId: number | undefined = diceRoll.turn?.player?.id;
+                    if (playerId == null) {
+                        break;
+                    }
+                    dispatch({ type: 'player_rolled', playerId, roll: diceRoll });
+
+                    if (playerId === user?.id) {
+                        dispatch({ type: 'roll_success', roll: diceRoll });
+                    }
+                } catch (err) {
+                }
+                break;
+            }
             default:
                 break;
         }
-    }, [refreshGameData, refreshUser, endRound]);
+    }, [refreshGameData, refreshUser, endRound, user, state]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 
@@ -176,6 +228,9 @@ export function GameScreen() {
             );
 
             dispatch({ type: "roll_success", roll: result });
+            if (user?.id != null) {
+                dispatch({ type: "player_rolled", playerId: user.id, roll: result });
+            }
             setHeldIndices([]);
         }catch (error){
             console.error("Roll failed:", error);
@@ -215,6 +270,8 @@ export function GameScreen() {
                     const isMe = player.id === user?.id;
                     const isPlayerTurn = (index + 1) === round.currentTurn;
 
+                    const lastRoll: DiceRoll | null | undefined = state.lastRolls ? state.lastRolls[player.id] : null;
+
                     return (
                         <div key={player.id} className="lobby-list-card"
                              style={{
@@ -223,6 +280,16 @@ export function GameScreen() {
                              }}>
                             <h3>{player.name} {isMe && "(Me)"}</h3>
                             <div style={{marginBottom: '0.5rem'}}>Balance: {player.balance}</div>
+
+                            {lastRoll && lastRoll.faces && lastRoll.faces.length > 0 ? (
+                                <div style={{display: 'flex', gap: '0.25rem', justifyContent: 'center', marginBottom: '0.5rem'}}>
+                                    {lastRoll?.faces?.map((f: DiceFace, i: number) => (
+                                        <div key={`${f}-${i}`} style={{fontSize: '1.5rem'}}>{FACE_MAP[f]}</div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div style={{color: '#888', marginBottom: '0.5rem'}}>No roll yet</div>
+                            )}
 
                             {isPlayerTurn && <div style={{color: 'var(--color-primary)'}}>Rolling...</div>}
                         </div>
@@ -240,7 +307,7 @@ export function GameScreen() {
                                 const isHeld = heldIndices.includes(index);
                                 return (
                                     <button
-                                        key={index}
+                                        key={`${face}-${index}`}
                                         onClick={() => toggleHold(index)}
                                         style={{
                                             fontSize: "3rem",
@@ -260,11 +327,11 @@ export function GameScreen() {
                         ) : (
 
                             [1,2,3,4,5].map(i => (
-                                <div key={i} style={{ width: "80px", height: "80px", border: "2px dashed #555", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", opacity: 0.5 }}>
-                                    🎲
-                                </div>
-                            ))
-                        )}
+                                <div key={`placeholder-${i}`} style={{ width: "80px", height: "80px", border: "2px dashed #555", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", opacity: 0.5 }}>
+                                     🎲
+                                 </div>
+                             ))
+                         )}
                     </div>
 
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
