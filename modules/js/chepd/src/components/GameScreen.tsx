@@ -106,6 +106,7 @@ export function GameScreen() {
     const [state, dispatch] = useReducer(reducer, initialState);
     const [heldIndices, setHeldIndices] = useState<number[]>([]);
     const [isRolling, setIsRolling] = useState(false);
+    const FACE_ORDER: DiceFace[] = ["ACE","KING","QUEEN","JACK","TEN","NINE","NONE"];
 
     const refreshGameData = useCallback(async () => {
         if (!id) return;
@@ -116,12 +117,15 @@ export function GameScreen() {
             let lastRolls: Record<number, DiceRoll | null> = {};
             if (matchData.currentRound > 0) {
                 roundData = await api.getRound(matchData.id, matchData.currentRound);
-
+                if (roundData.roundPlayers.length === 0) {
+                    matchData.currentRound -= 1;
+                    roundData = await api.getRound(matchData.id, matchData.currentRound);
+                }
                 try {
                     const allRolls = await api.getAllTurnDice(matchData.id, matchData.currentRound);
                     for (const r of allRolls || []) {
                         const playerId: number | undefined = r.turn?.player?.id;
-                         if (playerId != null) {
+                        if (playerId != null) {
                             lastRolls[playerId] = r;
                         }
                     }
@@ -147,9 +151,7 @@ export function GameScreen() {
     const startNextRound = useCallback(async () => {
         if( !id || state.match?.lobby.owner.id !== user?.id) return;
         try{
-            await api.startRound(Number(id), (state.match?.currentRound ?? 0) + 1);
-            // refresh to pick up new match/round state after owner advanced
-            await refreshGameData();
+            await api.startRound(Number(id), (state.match?.currentRound ?? -1) + 1);
         }catch (error){
             console.error("Failed to start next round:", error);
         }
@@ -163,6 +165,7 @@ export function GameScreen() {
         } catch (error){
             console.error("Failed to end match:", error);
         }
+        setHeldIndices([]);
     }, [id, state, user, navigate]);
 
     useEffect(() => {
@@ -176,12 +179,10 @@ export function GameScreen() {
         switch(msg.type){
             case "ROUND_STARTED":
                 refreshGameData();
-                refreshUser();
                 break;
             case "ROUND_ENDED":
                 break;
             case "PLAYER_FINISHED_TURN":
-                setHeldIndices([]);
                 try {
                     const nextTurn = msg.data?.nextTurn;
                     dispatch({ type: 'turn_ended', nextTurn });
@@ -271,7 +272,7 @@ export function GameScreen() {
 
     const isMyTurn = round?.currentTurn === myTurnNumber;
 
-    const currentFaces = currentRoll?.faces || [];
+    const currentFaces = currentRoll?.faces.slice().sort((a, b) => FACE_ORDER.indexOf(a) - FACE_ORDER.indexOf(b)) || [];
 
     const toggleHold = (index: number) => {
         if (!currentRoll) return;
@@ -321,9 +322,9 @@ export function GameScreen() {
                         {match?.status} | Round {match?.currentRound}
                     </span>
                     </div>
-                    <div style={{textAlign: 'right'}}>
-                        <div style={{fontSize: '0.9rem', color: '#888'}}>Pot</div>
-                        <div style={{fontSize: '1.2rem', color: '#ffd700'}}>{round?.totalAnte || 0}🔘</div>
+                    <div className="game-pot">
+                        <div className="game-pot-label">Pot</div>
+                        <div className="game-pot-amount">{round?.totalAnte || 0}🔘</div>
                     </div>
                 </div>
             </div>
@@ -346,7 +347,7 @@ export function GameScreen() {
 
                             {((lastRoll?.faces?.length ?? 0) > 0) ? (
                                 <div style={{display: 'flex', gap: '0.25rem', justifyContent: 'center', marginBottom: '0.5rem'}}>
-                                    {lastRoll?.faces?.map((f: DiceFace, i: number) => (
+                                    {lastRoll?.faces?.slice().sort((a, b) => FACE_ORDER.indexOf(a) - FACE_ORDER.indexOf(b)).map((f: DiceFace, i: number) => (
                                         <img
                                             key={`${f}-${i}`}
                                             src={FACE_MAP[f]}
@@ -437,7 +438,7 @@ export function GameScreen() {
              {((state.round?.winner?.length ?? 0) > 0) && (
                 <>
                     <div className="winner-banner">
-                        <h2 className="winner-title">🎉 ROUND WINNER{((state.round?.winner?.length ?? 0) > 1) ? "S" : ""}</h2>
+                        <h2 className="winner-title">ROUND WINNER{((state.round?.winner?.length ?? 0) > 1) ? "S" : ""}</h2>
 
                         {(((state.round?.winner ?? round?.winner) ?? []).length ?? 0) === 1 ? (
                             <>
@@ -454,9 +455,8 @@ export function GameScreen() {
                         ) : (
                             <div className="multiple-winners">
                                 <div className="winners-list">
-                                    {(state.round?.winner ?? round?.winner)?.map((winner, index) => (
+                                    {(state.round?.winner ?? round?.winner)?.map((winner) => (
                                         <div key={winner.user.id} className="winner-item">
-                                            <span className="winner-rank">{index + 1}.</span>
                                             {<span className="winner-name-multiple">{winner.user.name}</span>}
                                         </div>
                                     ))}
@@ -504,7 +504,7 @@ export function GameScreen() {
                                 );
                             })()
                         ) : (
-                            <div className="owner-waiting" style={{padding: '1rem', color: '#ccc'}}>
+                            <div className="owner-waiting">
                                 <p>Waiting for the match owner to proceed to the next round or end the match.</p>
                             </div>
                         )}
