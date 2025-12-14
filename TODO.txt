@@ -1,5 +1,4 @@
-- Continue game screen (freddie, arne)
-- Use nginx (jorge)
+HELP!! - Use nginx (jorge)
 x - Fix all Tests
 x - invitation screen
 
@@ -16,7 +15,13 @@ FIX
 
 
 freddie
-  - FIX PLAYER 3 ERROR
-  - USE DICE SPRITES INSTEAD OF EMOJIS
-  - ADD ROUND and MATCH ENDING
+ x - FIX PLAYER 3 ERROR
+ x - USE DICE SPRITES INSTEAD OF EMOJIS
+ x - ADD ROUND and MATCH ENDING
 
+
+Optionals (ONLY AFTER TAGGING A STABLE RELEASE):
+
+ - ADD pot amount in lobby parameters
+ - ADD POINTS/HAND NAMES
+ - REMOVE THE ROUND TIME FROM LOBBY
