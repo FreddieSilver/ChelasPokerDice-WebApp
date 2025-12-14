@@ -877,3 +877,109 @@ button.logo-btn:active {
     .invite-code-row { flex-direction: column; }
     .btn-primary { width: 100%; min-width: unset; }
 }
+
+.winner-title {
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.multiple-winners {
+    text-align: center;
+}
+
+.winners-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 1.5rem auto;
+    max-width: 400px;
+}
+
+.winner-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.winner-rank {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ffeb3b;
+    min-width: 2rem;
+}
+
+.winner-name-multiple {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: white;
+    text-align: left;
+    flex: 1;
+}
+
+.split-prize {
+    color: #4caf50;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+}
+
+/* Single Winner Styles */
+.winner-name {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: white;
+    margin: 1rem 0;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+}
+
+.winner-prize {
+    color: #ffeb3b;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Responsive adjustments for multiple winners */
+@media (max-width: 768px) {
+    .winners-list {
+        max-width: 300px;
+    }
+
+    .winner-item {
+        padding: 0.6rem 1rem;
+    }
+
+    .winner-rank {
+        font-size: 1.2rem;
+        min-width: 1.8rem;
+    }
+
+    .winner-name-multiple {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .winners-list {
+        max-width: 250px;
+        gap: 0.6rem;
+    }
+
+    .winner-item {
+        padding: 0.5rem 0.8rem;
+    }
+
+    .winner-rank {
+        font-size: 1.1rem;
+        min-width: 1.5rem;
+    }
+
+    .winner-name-multiple {
+        font-size: 1.1rem;
+    }
+}

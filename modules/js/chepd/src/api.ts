@@ -172,8 +172,8 @@ export const api = {
       });
     },
 
-    async endRound(matchId:number, roundNumber:number ):Promise<void>{
-        return fetchApi<void>(`/matches/${matchId}/rounds/${roundNumber}/end`, {
+    async endRound(matchId:number, roundNumber:number ):Promise<Round>{
+        return fetchApi<Round>(`/matches/${matchId}/rounds/${roundNumber}/end`, {
             method: "POST",
             headers: getAuthHeaders(),
         });
