@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import {getAuthHeaders} from "../api.ts";
 
@@ -27,6 +27,13 @@ export function useEventListener(
     lobbyId: string | undefined,
     onMessage: (message: SSEMessage) => void
 ) {
+    // Keep a ref to the latest onMessage so the EventSource doesn't need to be re-created
+    // whenever the handler identity changes (which happens when parent state updates).
+    const onMessageRef = useRef(onMessage);
+    useEffect(() => {
+        onMessageRef.current = onMessage;
+    }, [onMessage]);
+
     useEffect(() => {
         if (!lobbyId) return;
 
@@ -45,7 +52,8 @@ export function useEventListener(
         const handleEvent = (event: any) => {
             try {
                 const message: SSEMessage = JSON.parse(event.data);
-                onMessage(message);
+                // Use the latest handler from the ref
+                onMessageRef.current(message);
             } catch (error) {
                 console.error("Error parsing SSE message:", error);
             }
@@ -66,5 +74,5 @@ export function useEventListener(
         return () => {
             eventSource.close();
         };
-    }, [lobbyId, onMessage]);
+    }, [lobbyId]);
 }

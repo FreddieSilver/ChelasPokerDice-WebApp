@@ -30,7 +30,7 @@ type Action =
     | { type: "fetch-success"; match: Match; round: Round | null; lastRolls?: Record<number, DiceRoll | null> }
     | { type: "fetch-error"; message: string }
     | { type: "roll_success"; roll: DiceRoll }
-    | { type: "turn_ended" }
+    | { type: "turn_ended"; nextTurn?: number | null }
     | { type: "player_rolled"; playerId: number; roll: DiceRoll };
 
 
@@ -49,7 +49,8 @@ function reducer(state: State, action: Action): State {
                 round: action.round,
                 loading: false,
                 error: null,
-                lastRolls: { ...state.lastRolls, ...(action.lastRolls ?? {}) },
+                // Use the fresh lastRolls provided by the fetch rather than merging with existing state
+                lastRolls: action.lastRolls ?? {},
                 currentRoll: state.round?.roundNumber === action.round?.roundNumber ? state.currentRoll : null,
             }
         case "fetch-error":
@@ -64,10 +65,12 @@ function reducer(state: State, action: Action): State {
                 currentRoll: action.roll,
             }
         case "turn_ended":
+            // If the next turn is provided, update the round's currentTurn immediately so the UI reflects the next player.
             return {
                 ...state,
                 currentRoll: null,
-            }
+                round: state.round ? { ...state.round, currentTurn: action.nextTurn ?? state.round.currentTurn } : state.round,
+            };
         case "player_rolled": {
             const updated = { ...state.lastRolls };
             updated[action.playerId] = action.roll;
@@ -111,9 +114,8 @@ export function GameScreen() {
                 try {
                     const allRolls = await api.getAllTurnDice(matchData.id, matchData.currentRound);
                     for (const r of allRolls || []) {
-                        const diceRoll = r as DiceRoll;
-                        const playerId: number | undefined = diceRoll.turn?.player?.id;
-                        if (playerId != null) {
+                        const playerId: number | undefined = r.turn?.player?.id;
+                         if (playerId != null) {
                             lastRolls[playerId] = r;
                         }
                     }
@@ -125,7 +127,8 @@ export function GameScreen() {
                 {
                    type: "fetch-success",
                    match: matchData,
-                     round: roundData
+                     round: roundData,
+                     lastRolls
                 });
             setHeldIndices([]);
 
@@ -137,7 +140,8 @@ export function GameScreen() {
 
     const endRound = useCallback(async () => {
         console.log(state.match);
-        if (!id && state.match?.lobby.owner.id != user?.id) return;
+        // only allow ending if we have an id and the current user is the lobby owner
+        if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endRound(Number(id), state.round?.roundNumber || 0);
         } catch (error){
@@ -146,7 +150,8 @@ export function GameScreen() {
     }, [id, state, user]);
 
     const endMatch = useCallback(async () => {
-        if (!id && state.match?.lobby.owner.id != user?.id) return;
+        // only allow ending if we have an id and the current user is the lobby owner
+        if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endMatch(Number(id));
         } catch (error){
@@ -173,9 +178,27 @@ export function GameScreen() {
                 break;
             case "PLAYER_FINISHED_TURN":
                 setHeldIndices([]);
-                if (msg.data.nextTurn === null) {
-                    endRound();
+                try {
+                    const nextTurn = msg.data?.nextTurn;
+                    // update UI immediately with the next turn, even before the full refresh completes
+                    dispatch({ type: 'turn_ended', nextTurn });
+
+                    // If the event includes the finished DiceRoll, update that player's last roll immediately
+                    const finishedRoll: DiceRoll | undefined = msg.data?.DiceRoll ?? msg.data?.diceRoll ?? msg.data?.roll;
+                    if (finishedRoll) {
+                        const playerId: number | undefined = finishedRoll.turn?.player?.id;
+                        if (playerId != null) {
+                            dispatch({ type: 'player_rolled', playerId, roll: finishedRoll });
+                        }
+                    }
+
+                    if (nextTurn === null) {
+                        endRound();
+                    }
+                } catch (err) {
+                    console.warn('Failed to process PLAYER_FINISHED_TURN payload', err);
                 }
+                // Always refresh to ensure complete state is in sync
                 refreshGameData();
                 break;
             case "MATCH_ENDED":
@@ -198,6 +221,7 @@ export function GameScreen() {
                         dispatch({ type: 'roll_success', roll: diceRoll });
                     }
                 } catch (err) {
+                    console.warn('Failed to process PLAYER_ROLLED payload', err);
                 }
                 break;
             }
@@ -275,7 +299,7 @@ export function GameScreen() {
             </div>
             {round && (
                 <div style={{ textAlign: "center", margin: "1rem 0", padding: "0.5rem", background: "#333", borderRadius: "8px" }}>
-                    Current Turn: <strong>Player {round.currentTurn}</strong>
+                    {/*Current Turn: <strong>Player {round?.currentTurn}</strong>*/}
                     {isMyTurn ? <span style={{color: "#4caf50", marginLeft: "10px"}}>(YOU)</span> : ""}
                 </div>
             )}
@@ -295,7 +319,7 @@ export function GameScreen() {
                             <h3>{player.name} {isMe && "(Me)"}</h3>
                             <div style={{marginBottom: '0.5rem'}}>Balance: {player.balance}</div>
 
-                            {lastRoll && lastRoll.faces && lastRoll.faces.length > 0 ? (
+                            {((lastRoll?.faces?.length ?? 0) > 0) ? (
                                 <div style={{display: 'flex', gap: '0.25rem', justifyContent: 'center', marginBottom: '0.5rem'}}>
                                     {lastRoll?.faces?.map((f: DiceFace, i: number) => (
                                         <div key={`${f}-${i}`} style={{fontSize: '1.5rem'}}>{FACE_MAP[f]}</div>
@@ -375,3 +399,4 @@ export function GameScreen() {
         </div>
     );
 }
+
