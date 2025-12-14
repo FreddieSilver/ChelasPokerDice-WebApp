@@ -14,6 +14,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import {CreateLobby} from "./components/CreateLobby.tsx";
 import {GameScreen} from "./components/GameScreen.tsx";
 import { InvitePage } from "./components/InvitePage";
+import { MatchResultPage }from "./components/MatchResultPage.tsx";
 
 
 const router = createBrowserRouter([
@@ -52,6 +53,14 @@ const router = createBrowserRouter([
               element: (
                   <ProtectedRoute>
                       <GameScreen />
+                  </ProtectedRoute>
+              )
+          },
+          {
+              path: "matches/:id/result",
+              element: (
+                  <ProtectedRoute>
+                      <MatchResultPage />
                   </ProtectedRoute>
               )
           },

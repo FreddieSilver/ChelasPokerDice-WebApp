@@ -1,5 +1,5 @@
 import type {DiceFace, DiceRoll, Match, Round} from "../types";
-import {useParams} from "react-router";
+import {useParams, useNavigate} from "react-router";
 import {useCallback, useEffect, useReducer, useState} from "react";
 import {api} from "../api.ts";
 import {type SSEMessage, useEventListener} from "../hooks/useEventListener.ts";
@@ -39,7 +39,8 @@ type Action =
     | { type: "fetch-error"; message: string }
     | { type: "roll_success"; roll: DiceRoll }
     | { type: "turn_ended"; nextTurn?: number | null }
-    | { type: "player_rolled"; playerId: number; roll: DiceRoll };
+    | { type: "player_rolled"; playerId: number; roll: DiceRoll }
+    | { type: "update-round"; roundPartial: Partial<Round> };
 
 
 function reducer(state: State, action: Action): State {
@@ -85,6 +86,13 @@ function reducer(state: State, action: Action): State {
                 lastRolls: updated,
             };
         }
+        case "update-round": {
+            const mergedRound: Round | null = state.round ? { ...state.round, ...action.roundPartial } as Round : (action.roundPartial as Round) ?? state.round;
+            return {
+                ...state,
+                round: mergedRound,
+            };
+        }
         default:
             return state;
     }
@@ -101,9 +109,12 @@ const initialState: State = {
 
 export function GameScreen() {
     const {id} = useParams();
-    const {user, refreshUser} = useAuth(); // get refreshUser
+    const navigate = useNavigate();
+    const {user, refreshUser} = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
-
+    const [showWinnerScreen, setShowWinnerScreen] = useState<boolean>(false);
+    const [finishedRound, setFinishedRound] = useState<Round | null>(null);
+    const [roundFinishedPending, setRoundFinishedPending] = useState<boolean>(false);
     const [heldIndices, setHeldIndices] = useState<number[]>([]);
     const [isRolling, setIsRolling] = useState(false);
 
@@ -128,70 +139,105 @@ export function GameScreen() {
                 } catch (err) {
                     console.warn("Failed to load all turn dice:", err);
                 }
+                if ((!roundData?.winner || roundData.winner.length === 0) && matchData.currentRound > 1) {
+                    try {
+                        const prev = await api.getRound(matchData.id, matchData.currentRound - 1);
+                        if (prev?.winner && prev.winner.length > 0) {
+                            // use the finished previous round as snapshot
+                            setFinishedRound(prev);
+                            dispatch({ type: "update-round", roundPartial: { winner: prev.winner } as Partial<Round> });
+                            setShowWinnerScreen(true);
+                            setRoundFinishedPending(false);
+                        }
+                    } catch (err) {
+                        // not fatal
+                    }
+                }
             }
             dispatch(
                 {
                    type: "fetch-success",
                    match: matchData,
-                     round: roundData,
-                     lastRolls
+                   round: roundData,
+                   lastRolls
                 });
             setHeldIndices([]);
+
+            if (!finishedRound) {
+                setShowWinnerScreen(Boolean(roundData?.winner?.length));
+            }
 
         } catch (error){
             console.error(error);
             dispatch(({ type: "fetch-error", message: "Failed to load match data." }));
         }
-    }, [id]);
-
-    const endRound = useCallback(async () => {
-        if (!id || state.match?.lobby.owner.id !== user?.id) return;
-        try {
-            await api.endRound(Number(id), state.round?.roundNumber || 0);
-        } catch (error){
-            console.error("Failed to end match:", error);
-        }
-    }, [id, state, user]);
+    }, [id, finishedRound]);
 
     const startNextRound = useCallback(async () => {
         if( !id || state.match?.lobby.owner.id !== user?.id) return;
         try{
             await api.startRound(Number(id), (state.match?.currentRound ?? 0) + 1);
+            // refresh to pick up new match/round state after owner advanced
+            await refreshGameData();
         }catch (error){
             console.error("Failed to start next round:", error);
+        } finally {
+            // hide winner screen when starting next round
+            setShowWinnerScreen(false);
+            setFinishedRound(null);
+            setRoundFinishedPending(false);
         }
-    }, [id, state, user]);
+    }, [id, state, user, refreshGameData]);
 
     const endMatch = useCallback(async () => {
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endMatch(Number(id));
+            navigate(`/matches/${id}/result`, { state: { lobbyId: state.match?.lobby.id } });
         } catch (error){
             console.error("Failed to end match:", error);
+        } finally {
+            // ensure UI flag is cleared
+            setShowWinnerScreen(false);
+            setFinishedRound(null);
+            setRoundFinishedPending(false);
         }
-    }, [id, state, user]);
+    }, [id, state, user, navigate]);
 
     useEffect(() => {
         dispatch({ type: "fetching" });
         refreshGameData();
     }, [refreshGameData]);
 
-    const handleMessage = useCallback((msg: SSEMessage) => {
+    // make handler async so owner can await endRound and apply winners immediately
+    const handleMessage = useCallback(async (msg: SSEMessage) => {
         console.log("SSE Event:", msg.type, msg.data);
 
         switch(msg.type){
             case "ROUND_STARTED":
-            case "ROUND_ENDED":
+                // a new round has started — refresh data
                 refreshGameData();
                 refreshUser();
-
-                const eventMatch = msg.data?.Round?.match
-                const totalRounds = state.match?.lobby?.rounds || eventMatch?.lobby?.rounds;
-                const finishedRoundNumber = msg.data?.Round?.roundNumber;
-                if(finishedRoundNumber >= totalRounds){
-                    endMatch();
-                }else{
-                    startNextRound();
+                break;
+            case "ROUND_ENDED":
+                // The server sends the finished round. Don't immediately refresh full
+                // game data (which already advanced match.currentRound) because that
+                // would make the UI look like the next round already started. Instead
+                // keep a snapshot of the finished round and show the winner UI. When
+                // the owner presses Start Next Round / End Match we'll refresh.
+                refreshUser();
+                try {
+                    const payloadRound: Round | undefined = msg.data?.Round as Round | undefined;
+                    if (payloadRound) {
+                        setFinishedRound(payloadRound);
+                        // also update local round winner so components that read state.round see it
+                        dispatch({ type: "update-round", roundPartial: { winner: payloadRound.winner } as Partial<Round> });
+                        setShowWinnerScreen(true);
+                        // clear any pending flag; we now have the definitive finished round
+                        setRoundFinishedPending(false);
+                    }
+                } catch (err) {
+                    console.warn('Failed to process ROUND_ENDED payload', err);
                 }
                 break;
             case "PLAYER_FINISHED_TURN":
@@ -208,15 +254,33 @@ export function GameScreen() {
                         }
                     }
 
+                    // If nextTurn is null the round finished. DON'T call endRound or
+                    // refresh full game data here — the server will emit ROUND_ENDED
+                    // with the finished round (winners). We rely on that event to
+                    // show the winner UI so the client doesn't appear to have started
+                    // the next round prematurely.
                     if (nextTurn === null) {
-                        endRound();
+                        // Round finished locally — the server will emit ROUND_ENDED with winners.
+                        // Mark pending so the owner can press an explicit End Round button.
+                        setRoundFinishedPending(true);
+                    } else {
+                        // only refresh when round is still active
+                        refreshGameData();
                     }
                 } catch (err) {
                     console.warn('Failed to process PLAYER_FINISHED_TURN payload', err);
                 }
-                refreshGameData();
                 break;
             case "MATCH_ENDED":
+                try {
+                    const matchResult = msg.data?.matchResult;
+                    const matchId = matchResult?.match?.id;
+                    if (matchResult && matchId != null) {
+                        navigate(`/matches/${matchId}/result`, { state: { matchResult } });
+                    }
+                } catch (err) {
+                    console.warn('MATCH_ENDED handler failed:', err);
+                }
                 refreshGameData();
                 break;
             case "PLAYER_ROLLED": {
@@ -243,13 +307,34 @@ export function GameScreen() {
             default:
                 break;
         }
-    }, [refreshGameData, refreshUser, endRound, user, state]);
+    }, [refreshGameData, refreshUser, user, state, navigate, id, endMatch]);
+
+    // Owner-invoked endRound: calculates winners on server and returns the finished round.
+    const endRound = useCallback(async () => {
+        if (!id || state.match?.lobby.owner.id !== user?.id) return;
+        try {
+            const result: Round | null = await api.endRound(Number(id), state.round?.roundNumber || 0);
+            if (result && (result.winner?.length ?? 0) > 0) {
+                // apply the winners snapshot locally so owner sees results immediately
+                setFinishedRound(result);
+                dispatch({ type: "update-round", roundPartial: { winner: result.winner } as Partial<Round> });
+                setShowWinnerScreen(true);
+                setRoundFinishedPending(false);
+            }
+        } catch (err) {
+            console.warn('Failed to call endRound:', err);
+        }
+    }, [id, state, user]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 
     useEventListener(lobbyId, handleMessage);
 
     const {match, round, currentRoll} = state;
+
+    const isOwner = Boolean(match?.lobby?.owner?.id === user?.id);
+    const currentRoundNumber = match?.currentRound ?? 0;
+    const totalRounds = match?.lobby?.rounds ?? 1;
 
     const myPlayerIndex = round?.roundPlayers.findIndex(p => p.id === user?.id) ?? -1;
     const myTurnNumber = myPlayerIndex + 1
@@ -296,15 +381,15 @@ export function GameScreen() {
     if (state.loading) return <div className="lobby-list-loading" >Loading Match...</div>;
     if (state.error || !state.match) return <div className="lobby-list-error" >{state.error || "Match not found."}</div>;
 
-    return(
-        <div className="card-container">
-            <div className="lobby-list-header">
-                <div style={{width: '100%', display: 'flex', justifyContent: 'space-between'}}>
-                    <div>
-                        <h2>{match?.lobby.name}</h2>
-                        <span style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>
-                            {match?.status} | Round {match?.currentRound}
-                        </span>
+    return (
+        <div className="game-container">
+            <div className="game-header">
+                <div className="header-content">
+                    <div className="game-info">
+                        <h2 className="game-title">{match?.lobby.name}</h2>
+                        <span className="game-status">
+                        {match?.status} | Round {match?.currentRound}
+                    </span>
                     </div>
                     <div style={{textAlign: 'right'}}>
                         <div style={{fontSize: '0.9rem', color: '#888'}}>Pot</div>
@@ -419,11 +504,92 @@ export function GameScreen() {
                     </div>
                 </div>
             )}
-
-            {!isMyTurn && match?.status === "PARTICIPATION" && (
-                <div style={{ marginTop: "3rem", textAlign: "center", color: "#888" }}>
-                    Waiting for opponent to finish their turn...
+            {/* If the owner is present and the round is finished locally but winners are not yet applied,
+                show a button to explicitly end the round (compute winners). */}
+            {isOwner && roundFinishedPending && !showWinnerScreen && (
+                <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                    <button className="btn btn-end-round primary" onClick={endRound}>
+                        END ROUND (Compute winners)
+                    </button>
                 </div>
+            )}
+             {showWinnerScreen && ((finishedRound?.winner ?? round?.winner) ?? []).length > 0 && (
+                <>
+                    <div className="winner-banner">
+                        <h2 className="winner-title">🎉 ROUND WINNER{(((finishedRound?.winner ?? round?.winner) ?? []).length ?? 0) > 1 ? "S" : ""}</h2>
+
+                        {(((finishedRound?.winner ?? round?.winner) ?? []).length ?? 0) === 1 ? (
+                            <>
+                                <div className="winner-name">
+                                    {(finishedRound?.winner ?? round?.winner)?.[0]?.name}
+                                </div>
+                                <div className="winner-prize">
+                                    Wins {(finishedRound?.totalAnte ?? round?.totalAnte) ?? 0}🔘
+                                </div>
+                            </>
+                        ) : (
+                            <div className="multiple-winners">
+                                <div className="winners-list">
+                                    {(finishedRound?.winner ?? round?.winner)?.map((winner, index) => (
+                                        <div key={winner.id} className="winner-item">
+                                            <span className="winner-rank">{index + 1}.</span>
+                                            <span className="winner-name-multiple">{winner.name}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="split-prize">
+                                    Pot split
+                                    between {(finishedRound?.winner ?? round?.winner)?.length} winner{(((finishedRound?.winner ?? round?.winner) ?? []).length ?? 0) > 1 ? 's' : ''}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <div className="round-navigation">
+                        <h3 className="round-completed">Round {finishedRound?.roundNumber ?? round?.roundNumber ?? currentRoundNumber} completed</h3>
+
+                        {isOwner ? (
+                            (() => {
+                                const isFinal = currentRoundNumber >= totalRounds;
+                                if (isFinal) {
+                                    return (
+                                        <div className="final-round">
+                                            <p className="final-round-text">Final round completed!</p>
+                                            <button
+                                                className="btn btn-end-match"
+                                                onClick={() => {
+                                                    endMatch();
+                                                    setShowWinnerScreen(false);
+                                                    dispatch({ type: "update-round", roundPartial: { winner: [] } as Partial<Round> });
+                                                }}
+                                            >
+                                                END MATCH & SEE RESULTS
+                                            </button>
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <div className="next-round">
+                                        <p className="next-round-text">Ready for next round?</p>
+                                        <button
+                                            className="btn btn-next-round"
+                                            onClick={() => {
+                                                startNextRound();
+                                                setShowWinnerScreen(false);
+                                                dispatch({ type: "update-round", roundPartial: { winner: [] } as Partial<Round> });
+                                            }}
+                                        >
+                                            START NEXT ROUND ({currentRoundNumber + 1}/{totalRounds})
+                                        </button>
+                                    </div>
+                                );
+                            })()
+                        ) : (
+                            <div className="owner-waiting" style={{padding: '1rem', color: '#ccc'}}>
+                                <p>Waiting for the match owner to proceed to the next round or end the match.</p>
+                            </div>
+                        )}
+                    </div>
+                </>
             )}
         </div>
     );

@@ -104,7 +104,14 @@ export interface DiceRoll{
     faces: DiceFace[];
 }
 
-
+export interface MatchResult{
+    match: Match;
+    playerPositions: {
+        player: User;
+        position: number;
+        earnings: number;
+    }[];
+}
 
 export interface PlayerStats{
     user: User;
