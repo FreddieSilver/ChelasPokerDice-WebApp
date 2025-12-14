@@ -37,7 +37,7 @@ class RepositoryDiceRollJdbiTest {
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
             val ana = repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt"), PasswordValidationInfo("ana67"))
-            val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 60, Instant.now())
+            val lobby = repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 10, Instant.now())
             val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())
             val round = repoRounds.createRound(match, 1, 1, 120, listOf(), listOf(marco, ana))
             repoTurns.createTurn(round, marco, 1)

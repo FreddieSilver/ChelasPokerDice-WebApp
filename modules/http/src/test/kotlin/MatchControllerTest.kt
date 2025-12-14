@@ -52,7 +52,7 @@ class MatchControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -101,7 +101,7 @@ class MatchControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         val resp =
@@ -126,7 +126,7 @@ class MatchControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -191,7 +191,7 @@ class MatchControllerTest {
         userId: Int,
         expectedUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
         description: String = "desc",
     ): Int {
         val resp =
@@ -200,7 +200,7 @@ class MatchControllerTest {
                 LobbyInput(
                     expectedUsers = expectedUsers,
                     rounds = rounds,
-                    timePerRound = timePerRound,
+                    anteValue = anteValue,
                     name = name,
                     description = description,
                 ),

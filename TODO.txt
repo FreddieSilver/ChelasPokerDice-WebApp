@@ -1,25 +1,8 @@
 HELP!! - Use nginx (jorge)
-x - Fix all Tests
-x - invitation screen
 
-X - FIX END ROUND RETURNING NEW ROUND INSTEAD OF PREVIOUS ROUND WITH THE WINNER
-x  - FIX THE BALANCE BUGS
-
-
-
-x - FIX BALANCE NOT UPDATING IN NAVBAR (arne or freddie)
-
-FIX
-
-x - ADD MATCH RESULTS PAGE (arne)
-
+- MATCH STARTS BUT NOT ROUND (NO CASH) NEEDS TO BE FIXED
 
 freddie
- x - FIX PLAYER 3 ERROR
- x - USE DICE SPRITES INSTEAD OF EMOJIS
- x - ADD ROUND and MATCH ENDING
-
-x - round should only be able to be ended once
 - rework hand value? (look at fullHouse how it uses everything)
 x - styling for matchResult/roundResult (keep the diceRolls of the round visible)
 
@@ -27,8 +10,4 @@ x - styling for matchResult/roundResult (keep the diceRolls of the round visible
 - when round ends, show the diceFaces
 
 Optionals (ONLY AFTER TAGGING A STABLE RELEASE):
-
- - ADD pot amount in lobby parameters (maybe use timePerRound)
- - ADD POINTS/HAND NAMES
  - Give an order to the diceRoll
- - REMOVE THE ROUND TIME FROM LOBBY

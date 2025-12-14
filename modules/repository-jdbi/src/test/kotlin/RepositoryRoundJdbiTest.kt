@@ -43,7 +43,7 @@ class RepositoryRoundJdbiTest {
                     marco,
                     2,
                     3,
-                    60,
+                    10,
                     Instant.now(),
                 )
             val match = repoMatches.createMatch(lobby, Status.ACTIVE, 1, LocalDateTime.now())

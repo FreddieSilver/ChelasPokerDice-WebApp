@@ -25,7 +25,7 @@ class LobbyServicesTest {
                 it.value.user
             }
         val created =
-            lobbyService.createLobby("Room A", "Desc", owner.id, 3, 3, 60).let {
+            lobbyService.createLobby("Room A", "Desc", owner.id, 3, 3, 10).let {
                 check(it is Success)
                 it.value
             }
@@ -42,7 +42,7 @@ class LobbyServicesTest {
                 check(it is Success)
                 it.value.user
             }
-        lobbyService.createLobby("Room B", "Desc", owner.id, 1, 3, 60).also {
+        lobbyService.createLobby("Room B", "Desc", owner.id, 1, 3, 10).also {
             assertIs<Either.Left<*>>(it)
             assertIs<LobbyError.InvalidNumberOfUsers>(it.value)
         }
@@ -55,7 +55,7 @@ class LobbyServicesTest {
                 check(it is Success)
                 it.value.user
             }
-        lobbyService.createLobby("Room C", "Desc", owner.id, 6, 3, 60).also {
+        lobbyService.createLobby("Room C", "Desc", owner.id, 6, 3, 10).also {
             assertIs<Either.Left<*>>(it)
             assertIs<LobbyError.InvalidNumberOfUsers>(it.value)
         }
@@ -68,28 +68,28 @@ class LobbyServicesTest {
                 check(it is Success)
                 it.value.user
             }
-        lobbyService.createLobby("Room D", "Desc", owner.id, 3, 0, 60).also {
+        lobbyService.createLobby("Room D", "Desc", owner.id, 3, 0, 10).also {
             assertIs<Either.Left<*>>(it)
             assertIs<LobbyError.InvalidNumberOfRounds>(it.value)
         }
     }
 
     @Test
-    fun `createLobby rejects invalid time per round`() {
+    fun `createLobby rejects invalid ante value `() {
         val owner =
             userService.createUser("Eve", "eve@isel.pt", "Password_1", "invite").let {
                 check(it is Success)
                 it.value.user
             }
-        lobbyService.createLobby("Room E", "Desc", owner.id, 3, 3, 5).also {
+        lobbyService.createLobby("Room E", "Desc", owner.id, 3, 3, 200).also {
             assertIs<Either.Left<*>>(it)
-            assertIs<LobbyError.InvalidTimePerRound>(it.value)
+            assertIs<LobbyError.InvalidAnteValue>(it.value)
         }
     }
 
     @Test
     fun `createLobby returns user not found for missing owner`() {
-        lobbyService.createLobby("Room F", "Desc", 99999, 3, 3, 60).also {
+        lobbyService.createLobby("Room F", "Desc", 99999, 3, 3, 10).also {
             assertIs<Either.Left<*>>(it)
             assertIs<LobbyError.UserNotFound>(it.value)
         }
@@ -114,7 +114,7 @@ class LobbyServicesTest {
             }
 
         val lobby =
-            lobbyService.createLobby("Room G", "Desc", owner.id, 3, 3, 60).let {
+            lobbyService.createLobby("Room G", "Desc", owner.id, 3, 3, 10).let {
                 check(it is Success)
                 it.value
             }
