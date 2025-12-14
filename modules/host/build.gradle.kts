@@ -56,23 +56,23 @@ kotlin {
 tasks.register<Copy>("extractUberJar") {
     dependsOn("assemble")
     // opens the JAR containing everything...
-    from(zipTree(layout.buildDirectory.file("libs/host-$version.jar").get().toString()))
+    from(zipTree(layout.buildDirectory.file("libs/host-plain.jar").get().toString()))
     // ... into the 'build/dependency' folder
     into("build/dependency")
 }
 
 val dockerImageTagJvm = "chepd-jvm"
 val dockerImageTagNginx = "chepd-nginx"
-val dockerImageTagPostgresTest = "chepd-test"
+val dockerImageTagPostgresTest = "chepd-postgres-test"
 val dockerImageTagUbuntu = "chepd-ubuntu"
 
 tasks.register<Exec>("buildImageJvm") {
     dependsOn("extractUberJar")
-    commandLine("docker", "build", "-t", dockerImageTagJvm, "-f", "tests/Dockerfile-jvm", ".")
+    commandLine("docker", "build", "-t", dockerImageTagJvm, "-f", "src/sql/docker/Dockerfile-jvm", ".")
 }
 
 tasks.register<Exec>("buildImageNginx") {
-    commandLine("docker", "build", "-t", dockerImageTagNginx, "-f", "tests/Dockerfile-nginx", ".")
+    commandLine("docker", "build", "-t", dockerImageTagNginx, "-f", "src/sql/docker/Dockerfile-nginx", "../..")
 }
 
 tasks.register<Exec>("buildImagePostgresTest") {
@@ -82,13 +82,13 @@ tasks.register<Exec>("buildImagePostgresTest") {
         "-t",
         dockerImageTagPostgresTest,
         "-f",
-        "tests/Dockerfile-postgres-test",
+        "src/sql/docker/Dockerfile-postgres",
         "../repository-jdbi",
     )
 }
 
 tasks.register<Exec>("buildImageUbuntu") {
-    commandLine("docker", "build", "-t", dockerImageTagUbuntu, "-f", "tests/Dockerfile-ubuntu", ".")
+    commandLine("docker", "build", "-t", dockerImageTagUbuntu, "-f", "src/sql/docker/Dockerfile-ubuntu", ".")
 }
 
 tasks.register("buildImageAll") {
@@ -99,6 +99,7 @@ tasks.register("buildImageAll") {
 }
 
 tasks.register<Exec>("allUp") {
+    dependsOn("buildImageAll")
     commandLine("docker", "compose", "up", "--force-recreate", "-d")
 }
 
