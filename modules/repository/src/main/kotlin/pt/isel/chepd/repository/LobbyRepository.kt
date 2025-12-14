@@ -13,7 +13,7 @@ interface LobbyRepository : Repository<Lobby> {
         owner: User,
         expectedUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
         createdAt: Instant,
     ): Lobby
 }

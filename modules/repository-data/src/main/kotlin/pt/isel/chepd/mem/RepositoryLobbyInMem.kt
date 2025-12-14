@@ -17,7 +17,7 @@ class RepositoryLobbyInMem : LobbyRepository {
         owner: User,
         expectedUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
         createdAt: Instant,
     ): Lobby {
         val lobby =
@@ -27,7 +27,7 @@ class RepositoryLobbyInMem : LobbyRepository {
                 owner = owner,
                 players = listOf(owner),
                 rounds = rounds,
-                timePerRound = timePerRound,
+                anteValue = anteValue,
                 description = description,
                 name = name,
                 createdAt = createdAt,

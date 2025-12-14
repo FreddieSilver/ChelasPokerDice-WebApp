@@ -37,7 +37,7 @@ class LobbyController(
                 ownerId = user.user.id,
                 nOfUsers = lobbyIn.expectedUsers,
                 rounds = lobbyIn.rounds,
-                timePerRound = lobbyIn.timePerRound,
+                anteValue = lobbyIn.anteValue,
             )
         return when (result) {
             is Success ->
@@ -58,7 +58,7 @@ class LobbyController(
                             .status(HttpStatus.BAD_REQUEST)
                             .body(mapOf("title" to "Number of rounds must be between 1 and 10"))
 
-                    LobbyError.InvalidTimePerRound ->
+                    LobbyError.InvalidAnteValue ->
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body(mapOf("title" to "Time per round must be between 10 and 300 seconds"))

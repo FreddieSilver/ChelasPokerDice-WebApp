@@ -51,7 +51,7 @@ class LobbyControllerTest {
                 // Invalid number of users
                 expectedUsers = 10,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
                 name = "room",
                 description = "desc",
             )
@@ -106,7 +106,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "room2",
                     description = "desc",
                 ),
@@ -145,7 +145,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "room3",
                     description = "desc",
                 ),
@@ -175,7 +175,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 2,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "successRoom",
                     description = "desc",
                 ),
@@ -200,7 +200,7 @@ class LobbyControllerTest {
             LobbyInput(
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60,
+                anteValue = 60,
                 name = "listRoom",
                 description = "desc",
             ),
@@ -223,7 +223,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "toDelete",
                     description = "desc",
                 ),
@@ -256,7 +256,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 3,
                     rounds = 1,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "dupJoin",
                     description = "desc",
                 ),
@@ -302,7 +302,7 @@ class LobbyControllerTest {
                 LobbyInput(
                     expectedUsers = 2,
                     rounds = 1,
-                    timePerRound = 60,
+                    anteValue = 10,
                     name = "fullRoom",
                     description = "desc",
                 ),

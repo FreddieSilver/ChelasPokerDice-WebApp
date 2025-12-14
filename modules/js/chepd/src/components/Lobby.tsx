@@ -183,6 +183,7 @@ export default function Lobby() {
                         <ul style={{ listStyle: "none", padding: 0, lineHeight: "2" }}>
                             <li><strong>Rounds:</strong> {state.lobby.rounds}</li>
                             <li><strong>Max Players:</strong> {state.lobby.expectedUsers}</li>
+                            <li><strong>Ante Value:</strong> {state.lobby.anteValue}</li>
                             <li><strong>Host:</strong> {state.lobby.owner.name}</li>
                         </ul>
                     </div>

@@ -15,5 +15,5 @@ data class User
         val name: Name,
         val email: Email,
         val passwordValidationInfo: PasswordValidationInfo,
-        val balance: Int,
+        val balance: Int = 100,
     )

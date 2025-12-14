@@ -36,7 +36,7 @@ class RepositoryMatchJdbiTest {
             repoLobbies.clear()
             val marco = repoUsers.createUser(Name("Marco Teste Marques"), Email("marco@gmail.com"), PasswordValidationInfo("qwerty"))
             repoUsers.createUser(Name("Ana Teste Silva"), Email("ana@isel.pt"), PasswordValidationInfo("ana67"))
-            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 60, Instant.now())
+            repoLobbies.createLobby(Name("Test Lobby 1"), Description("A lobby for testing 1"), marco, 2, 3, 10, Instant.now())
         }
     }
 
@@ -86,8 +86,8 @@ class RepositoryMatchJdbiTest {
         trxManager.run {
             val ownerMarco = repoUsers.findByEmail("marco@gmail.com")!!
             val ownerAna = repoUsers.findByEmail("ana@isel.pt")!!
-            val lobby1 = repoLobbies.createLobby(Name("Lobby A"), Description("First"), ownerMarco, 4, 3, 60, Instant.now())
-            val lobby2 = repoLobbies.createLobby(Name("Lobby B"), Description("Second"), ownerAna, 3, 2, 45, Instant.now())
+            val lobby1 = repoLobbies.createLobby(Name("Lobby A"), Description("First"), ownerMarco, 4, 3, 10, Instant.now())
+            val lobby2 = repoLobbies.createLobby(Name("Lobby B"), Description("Second"), ownerAna, 3, 2, 10, Instant.now())
             val match1 = repoMatches.createMatch(lobby1, Status.ACTIVE, 1, LocalDateTime.now())
             val match2 = repoMatches.createMatch(lobby2, Status.ACTIVE, 1, LocalDateTime.now())
             val matches = repoMatches.findAll()

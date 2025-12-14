@@ -42,7 +42,7 @@ class RepositoryLobbyJdbiTest {
     fun `createLobby and findById`() {
         trxManager.run {
             val marco = repoUsers.findByEmail("marco@gmail.com")
-            val lobby = repoLobbies.createLobby(Name("Test Lobby"), Description("A lobby for testing"), marco!!, 4, 5, 60, Instant.now())
+            val lobby = repoLobbies.createLobby(Name("Test Lobby"), Description("A lobby for testing"), marco!!, 4, 5, 10, Instant.now())
             val found = repoLobbies.findById(lobby.id)
             assertEquals(lobby, found)
         }
@@ -59,7 +59,7 @@ class RepositoryLobbyJdbiTest {
                     marco!!,
                     4,
                     5,
-                    60,
+                    10,
                     Instant.now(),
                 )
             repoLobbies.deleteById(lobby.id)
@@ -73,8 +73,8 @@ class RepositoryLobbyJdbiTest {
         trxManager.run {
             val marco = repoUsers.findByEmail("marco@gmail.com")
             val ana = repoUsers.findByEmail("ana@isel.pt")
-            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 60, Instant.now())
-            val lobby2 = repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3, 4, 45, Instant.now())
+            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 10, Instant.now())
+            val lobby2 = repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3, 4, 10, Instant.now())
             val lobbies = repoLobbies.findAll()
             assertEquals(2, lobbies.size)
             assert(lobbies.contains(lobby1))
@@ -86,7 +86,7 @@ class RepositoryLobbyJdbiTest {
     fun `createLobby adds owner as player`() {
         trxManager.run {
             val marco = repoUsers.findByEmail("marco@gmail.com")
-            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 60, Instant.now())
+            val lobby1 = repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 10, Instant.now())
             assert(lobby1.players.size == 1)
             assert(lobby1.players.contains(marco))
             assert(lobby1.owner == marco)
@@ -133,7 +133,7 @@ class RepositoryLobbyJdbiTest {
                     marco!!,
                     4,
                     5,
-                    60,
+                    10,
                     Instant.now(),
                 )
             val updatedLobby =
@@ -143,7 +143,7 @@ class RepositoryLobbyJdbiTest {
                     players = listOf(marco, ana!!),
                     expectedUsers = 6,
                     rounds = 7,
-                    timePerRound = 90,
+                    anteValue = 10,
                 )
             repoLobbies.update(updatedLobby)
             val found = repoLobbies.findById(lobby.id)
@@ -168,7 +168,7 @@ class RepositoryLobbyJdbiTest {
                     players = listOf(marco),
                     expectedUsers = 4,
                     rounds = 5,
-                    timePerRound = 60,
+                    anteValue = 10,
                     createdAt = Instant.now(),
                 )
             kotlin.runCatching {
@@ -186,8 +186,8 @@ class RepositoryLobbyJdbiTest {
         trxManager.run {
             val marco = repoUsers.findByEmail("marco@gmail.com")
             val ana = repoUsers.findByEmail("ana@isel.pt")
-            repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 60, Instant.now())
-            repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3, 4, 45, Instant.now())
+            repoLobbies.createLobby(Name("Lobby One"), Description("First lobby"), marco!!, 4, 5, 10, Instant.now())
+            repoLobbies.createLobby(Name("Lobby Two"), Description("Second lobby"), ana!!, 3, 4, 10, Instant.now())
             repoLobbies.clear()
             val lobbies = repoLobbies.findAll()
             assertEquals(0, lobbies.size)
