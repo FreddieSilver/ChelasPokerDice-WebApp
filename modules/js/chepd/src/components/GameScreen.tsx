@@ -187,7 +187,7 @@ export function GameScreen() {
                     </div>
                     <div style={{textAlign: 'right'}}>
                         <div style={{fontSize: '0.9rem', color: '#888'}}>Pot</div>
-                        <div style={{fontSize: '1.2rem', color: '#ffd700'}}>{round?.totalAnte || 0} 🪙</div>
+                        <div style={{fontSize: '1.2rem', color: '#ffd700'}}>{round?.totalAnte || 0}🔘</div>
                     </div>
                 </div>
             </div>
