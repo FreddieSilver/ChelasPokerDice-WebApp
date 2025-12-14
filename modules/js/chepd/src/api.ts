@@ -204,7 +204,12 @@ export const api = {
         })
     },
 
-
+    async getAllTurnDice(matchId:number, roundNumber:number ):Promise<DiceRoll[]>{
+      return fetchApi<DiceRoll[]>(`/matches/${matchId}/rounds/${roundNumber}/turns/dice`,{
+            method: "GET",
+            headers:  getAuthHeaders(),
+      })
+    },
 
 
 

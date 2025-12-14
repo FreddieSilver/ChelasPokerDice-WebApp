@@ -102,7 +102,15 @@ export function GameScreen() {
             dispatch(({ type: "fetch-error", message: "Failed to load match data." }));
         }
     }, [id]);
-
+    const endRound = useCallback(async () => {
+        console.log(state.match);
+        if (!id && state.match?.lobby.owner.id != user?.id) return;
+        try {
+            await api.endRound(Number(id), state.round?.roundNumber || 0);
+        } catch (error){
+            console.error("Failed to end match:", error);
+        }
+    }, [id, state, user]);
     useEffect(() => {
         dispatch({ type: "fetching" });
         refreshGameData();
@@ -118,6 +126,11 @@ export function GameScreen() {
                 refreshUser(); // update user balance
                 break;
             case "PLAYER_FINISHED_TURN":
+                if (msg.data.nextTurn === null) {
+                    endRound();
+                }
+                refreshGameData();
+                break;
             case "MATCH_ENDED":
                 refreshGameData();
                 break;
@@ -125,7 +138,7 @@ export function GameScreen() {
             default:
                 break;
         }
-    }, [refreshGameData, refreshUser]);
+    }, [refreshGameData, refreshUser, endRound]);
 
     const lobbyId = state.match?.lobby?.id.toString();
 

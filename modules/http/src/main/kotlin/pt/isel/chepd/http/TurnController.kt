@@ -2,12 +2,7 @@ package pt.isel.chepd.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import pt.isel.chepd.domain.AuthenticatedUser
 import pt.isel.chepd.domain.DiceFace
 import pt.isel.chepd.services.Failure
@@ -119,6 +114,35 @@ class TurnController(
                         ResponseEntity
                             .status(HttpStatus.BAD_REQUEST)
                             .body(mapOf("title" to "Unable to retrieve round"))
+                }
+        }
+    }
+    @GetMapping("/dice")
+    fun getAllTurnDice(
+        @PathVariable matchId: Int,
+        @PathVariable roundNumber: Int,
+        user: AuthenticatedUser,
+    ): ResponseEntity<*> {
+        return when (val res = turnServices.getAllTurnDice(matchId, roundNumber, user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(res.value)
+            is Failure ->
+                when (res.value) {
+                    TurnError.TurnNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body(mapOf("title" to "Turn not found"))
+
+                    TurnError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body(mapOf("title" to "User is not part of this match"))
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body(mapOf("title" to "Unable to retrieve turn dice"))
                 }
         }
     }

@@ -104,7 +104,7 @@ class TurnServices(
                     type = EventType.PLAYER_FINISHED_TURN,
                     id = lobbyId,
                     message = "Player Finished Turn",
-                    data = mapOf("Next Turn" to (nextTurn?.let { TurnDTO.from(it) })),
+                    data = mapOf("nextTurn" to (nextTurn?.let { TurnDTO.from(it) })),
                 ),
             )
         } catch (_: Throwable) {
@@ -123,6 +123,24 @@ class TurnServices(
             val turn = repoTurns.findByRound(round, turnNumber) ?: return@run failure(TurnError.TurnNotFound)
             turn.round.match.lobby.players.find { it.id == id } ?: return@run failure(TurnError.UserNotFound)
             success(TurnDTO.from(turn))
+        }
+    }
+
+    fun getAllTurnDice(
+        matchId: Int,
+        roundNumber: Int,
+        userId: Int,
+    ): Either<TurnError, List<DiceRollDTO>> {
+        return trxManager.run {
+            val round = repoRounds.findByMatch(matchId, roundNumber) ?: return@run failure(TurnError.TurnNotFound)
+            val turns = repoTurns.findAllByRound(round)
+            round.match.lobby.players.find { it.id == userId } ?: return@run failure(TurnError.UserNotFound)
+            val diceRolls = mutableListOf<DiceRoll>()
+            for (turn in turns) {
+                val diceRoll = repoDiceRolls.findByTurn(turn) ?: return@run failure(TurnError.DiceNotFound)
+                diceRolls.add(diceRoll)
+            }
+            success(diceRolls.map { DiceRollDTO.from(it) })
         }
     }
 }

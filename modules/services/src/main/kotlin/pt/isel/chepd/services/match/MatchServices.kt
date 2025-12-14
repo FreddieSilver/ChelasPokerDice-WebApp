@@ -1,14 +1,7 @@
 package pt.isel.chepd.services.match
 
 import jakarta.inject.Named
-import pt.isel.chepd.domain.Match
-import pt.isel.chepd.domain.MatchDTO
-import pt.isel.chepd.domain.MatchResult
-import pt.isel.chepd.domain.PlayerResults
-import pt.isel.chepd.domain.Round
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
-import pt.isel.chepd.domain.UserDTO
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.repository.TransactionManager
 import pt.isel.chepd.services.Either
 import pt.isel.chepd.services.event.Event
@@ -117,7 +110,7 @@ class MatchServices(
                         type = EventType.MATCH_ENDED,
                         id = lobbyId,
                         message = "Match Ended",
-                        data = mapOf("match result" to matchResult),
+                        data = mapOf("matchResult" to matchResult),
                     ),
                 )
                 eventService.closeMatchConnections(lobbyId)
