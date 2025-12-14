@@ -171,19 +171,6 @@ export function CreateLobby() {
                             />
                         </div>
 
-                        <div>
-                            <label htmlFor="timePerRound">Time (sec)</label>
-                            <input
-                                type="number"
-                                id="timePerRound"
-                                name="timePerRound"
-                                value={state.timePerRound}
-                                onChange={handleChange}
-                                min={10}
-                                step={10}
-                                required
-                            />
-                        </div>
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>

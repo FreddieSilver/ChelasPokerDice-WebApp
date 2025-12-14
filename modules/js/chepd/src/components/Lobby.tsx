@@ -182,7 +182,6 @@ export default function Lobby() {
                         <h3>Game Settings</h3>
                         <ul style={{ listStyle: "none", padding: 0, lineHeight: "2" }}>
                             <li><strong>Rounds:</strong> {state.lobby.rounds}</li>
-                            <li><strong>Time per Round:</strong> {state.lobby.timePerRound}s</li>
                             <li><strong>Max Players:</strong> {state.lobby.expectedUsers}</li>
                             <li><strong>Host:</strong> {state.lobby.owner.name}</li>
                         </ul>
