@@ -27,7 +27,7 @@ class LobbyServices(
         ownerId: Int,
         nOfUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
     ): Either<LobbyError, LobbyDTO> {
         return trxManager.run {
             if (nOfUsers !in 2..5) {
@@ -36,8 +36,8 @@ class LobbyServices(
             if (rounds !in 1..10) {
                 return@run failure(LobbyError.InvalidNumberOfRounds)
             }
-            if (timePerRound !in 10..300) {
-                return@run failure(LobbyError.InvalidTimePerRound)
+            if (anteValue !in 10..50) {
+                return@run failure(LobbyError.InvalidAnteValue)
             }
             val user = repoUsers.findById(ownerId) ?: return@run failure(LobbyError.UserNotFound)
             success(
@@ -48,7 +48,7 @@ class LobbyServices(
                         owner = user,
                         expectedUsers = nOfUsers,
                         rounds = rounds,
-                        timePerRound = timePerRound,
+                        anteValue = anteValue,
                         createdAt = clock.instant(),
                     ),
                 ),
@@ -68,6 +68,9 @@ class LobbyServices(
             }
             if (lobby.players.size >= lobby.expectedUsers) {
                 return@run failure(LobbyError.LobbyFull)
+            }
+            if(user.balance < lobby.anteValue){
+                return@run failure(LobbyError.InsufficientBalance)
             }
             val updated = lobby.copy(players = lobby.players + user)
             repoLobbies.update(updated)

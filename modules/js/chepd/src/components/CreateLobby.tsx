@@ -6,7 +6,7 @@ import "../styles/App.css";
 type State = {
     name: string;
     description: string;
-    timePerRound: number;
+    anteValue: number;
     rounds: number;
     expectedUsers: number;
     error: string | undefined;
@@ -52,7 +52,7 @@ function reducer(state: State, action: Action): State {
 const initialState: State = {
     name: "",
     description: "",
-    timePerRound: 60,
+    anteValue: 10,
     rounds: 3,
     expectedUsers: 4,
     error: undefined,
@@ -89,7 +89,7 @@ export function CreateLobby() {
                 {
                     name: state.name,
                     description: state.description,
-                    timePerRound: state.timePerRound,
+                    anteValue: state.anteValue,
                     rounds: state.rounds,
                     expectedUsers: state.expectedUsers,
                 }
@@ -171,6 +171,19 @@ export function CreateLobby() {
                             />
                         </div>
 
+                        <div>
+                            <label htmlFor="anteValue">Ante Value</label>
+                            <input
+                                type="number"
+                                id="anteValue"
+                                name="anteValue"
+                                value={state.anteValue}
+                                onChange={handleChange}
+                                min={10}
+                                max={50}
+                                required
+                            />
+                        </div>
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>

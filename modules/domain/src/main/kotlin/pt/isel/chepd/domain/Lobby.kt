@@ -8,7 +8,7 @@ data class Lobby(
     val owner: User,
     val players: List<User>,
     val rounds: Int,
-    val timePerRound: Int,
+    val anteValue: Int,
     val name: Name,
     val description: Description,
     var createdAt: Instant,

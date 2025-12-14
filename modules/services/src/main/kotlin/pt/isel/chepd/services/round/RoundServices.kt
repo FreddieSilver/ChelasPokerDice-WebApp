@@ -16,7 +16,6 @@ class RoundServices(
     private val eventService: EventNotificationsService,
 ) {
     companion object {
-        const val MINIMUM_ANTE_AMOUNT = 10
         const val MINIMUM_PLAYERS_TO_START = 2
     }
 
@@ -30,7 +29,9 @@ class RoundServices(
             var match = round.match
 
             var totalAnte = round.totalAnte
-            val eligiblePlayers = match.lobby.players.filter { it.balance >= MINIMUM_ANTE_AMOUNT }
+            val lobbyAnte = match.lobby.anteValue
+
+            val eligiblePlayers = match.lobby.players.filter { it.balance >= lobbyAnte }
 
             if (eligiblePlayers.size < MINIMUM_PLAYERS_TO_START) return@run failure(RoundError.NotEnoughPlayers)
             match.currentRound == roundNumber || return@run failure(RoundError.InActiveRound)
@@ -40,8 +41,8 @@ class RoundServices(
             val randomizedPlayers = eligiblePlayers.shuffled()
             val updatedPlayers = mutableListOf<User>()
             for (player in randomizedPlayers) {
-                val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - MINIMUM_ANTE_AMOUNT))
-                totalAnte += MINIMUM_ANTE_AMOUNT
+                val updatedPlayer = repoUsers.updateUser(player.copy(balance = player.balance - lobbyAnte))
+                totalAnte += lobbyAnte
                 updatedPlayers.add(updatedPlayer)
             }
             round = repoRounds.updateRound(round.copy(roundPlayers = updatedPlayers, totalAnte = totalAnte))

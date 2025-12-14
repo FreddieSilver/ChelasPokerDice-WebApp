@@ -17,9 +17,9 @@ INSERT INTO dbo.tokens (token_validation, user_id, created_at, last_used_at) VAL
     ('token_hash_2', 2, NOW(), NOW());
 
 -- LOBBIES
-INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, time_per_round, created_at) VALUES
-    ('Battle Arena',   'Competitive match with friends', 1, 4, 5, 60, NOW()),
-    ('Champions Room', 'High stakes lobby',              2, 3, 3, 90, NOW());
+INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, ante_value, created_at) VALUES
+    ('Battle Arena',   'Competitive match with friends', 1, 4, 5, 10, NOW()),
+    ('Champions Room', 'High stakes lobby',              2, 3, 3, 20, NOW());
 
 -- LOBBY PLAYERS (Optional: If you want these users to be "sitting" in the lobby)
 INSERT INTO dbo.lobby_players (lobby_id, player_id) VALUES

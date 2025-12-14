@@ -59,7 +59,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -103,7 +103,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -133,7 +133,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -189,7 +189,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -225,7 +225,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 2,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -256,7 +256,7 @@ class RoundControllerTest {
                 userId = ownerId,
                 expectedUsers = 3,
                 rounds = 1,
-                timePerRound = 60,
+                anteValue = 10,
             )
 
         joinLobbyAndAssertOk(lobbyId, j1)
@@ -291,7 +291,7 @@ class RoundControllerTest {
         userId: Int,
         expectedUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
         description: String = "desc",
     ): Int {
         val resp =
@@ -300,7 +300,7 @@ class RoundControllerTest {
                 LobbyInput(
                     expectedUsers = expectedUsers,
                     rounds = rounds,
-                    timePerRound = timePerRound,
+                    anteValue = anteValue,
                     name = name,
                     description = description,
                 ),

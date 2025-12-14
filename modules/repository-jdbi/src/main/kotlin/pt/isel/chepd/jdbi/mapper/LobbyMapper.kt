@@ -24,7 +24,7 @@ class LobbyMapper(
         val description = Description(rs.getString("description"))
         val expectedUsers = rs.getInt("expected_users")
         val rounds = rs.getInt("rounds")
-        val timePerRound = rs.getInt("time_per_round")
+        val anteValue = rs.getInt("ante_value")
         val createdAt = rs.getTimestamp("created_at").toInstant()
 
         val ownerId = rs.getInt("owner_id")
@@ -42,7 +42,7 @@ class LobbyMapper(
             owner = owner,
             players = players,
             rounds = rounds,
-            timePerRound = timePerRound,
+            anteValue = anteValue,
             name = name,
             description = description,
             createdAt = createdAt,

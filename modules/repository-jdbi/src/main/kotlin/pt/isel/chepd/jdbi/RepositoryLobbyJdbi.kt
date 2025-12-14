@@ -18,15 +18,15 @@ class RepositoryLobbyJdbi(
         owner: User,
         expectedUsers: Int,
         rounds: Int,
-        timePerRound: Int,
+        anteValue: Int,
         createdAt: Instant,
     ): Lobby {
         val id =
             handle
                 .createUpdate(
                     """
-                    INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, time_per_round, created_at)
-                    VALUES (:name, :description, :owner_id, :expected_users, :rounds, :time_per_round, :created_at)
+                    INSERT INTO dbo.lobbies (name, description, owner_id, expected_users, rounds, ante_value, created_at)
+                    VALUES (:name, :description, :owner_id, :expected_users, :rounds, :ante_value, :created_at)
                     """.trimIndent(),
                 )
                 .bind("name", name.name)
@@ -34,7 +34,7 @@ class RepositoryLobbyJdbi(
                 .bind("owner_id", owner.id)
                 .bind("expected_users", expectedUsers)
                 .bind("rounds", rounds)
-                .bind("time_per_round", timePerRound)
+                .bind("ante_value", anteValue)
                 .bind("created_at", createdAt)
                 .executeAndReturnGeneratedKeys()
                 .mapTo(Int::class.java)
@@ -98,7 +98,7 @@ class RepositoryLobbyJdbi(
                         owner_id = :owner_id,
                         expected_users = :expected_users,
                         rounds = :rounds,
-                        time_per_round = :time_per_round,
+                        ante_value = :ante_value,
                         created_at = :created_at
                     WHERE id = :id
                     """.trimIndent(),
@@ -108,7 +108,7 @@ class RepositoryLobbyJdbi(
                 .bind("owner_id", entity.owner.id)
                 .bind("expected_users", entity.expectedUsers)
                 .bind("rounds", entity.rounds)
-                .bind("time_per_round", entity.timePerRound)
+                .bind("ante_value", entity.anteValue)
                 .bind("created_at", entity.createdAt)
                 .bind("id", entity.id)
                 .execute()

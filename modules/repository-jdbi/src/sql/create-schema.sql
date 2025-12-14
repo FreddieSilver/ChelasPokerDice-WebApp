@@ -32,7 +32,7 @@ CREATE TABLE dbo.lobbies
     owner_id       INT          NOT NULL REFERENCES dbo.users (id),
     expected_users INT          NOT NULL CHECK (expected_users >= 2 AND expected_users <= 6),
     rounds         INT          NOT NULL CHECK (rounds >= 1 AND rounds < 60),
-    time_per_round INT          NOT NULL CHECK (time_per_round BETWEEN 30 AND 180),
+    ante_value INT          NOT NULL CHECK (ante_value BETWEEN 10 AND 50),
     created_at     TIMESTAMP    NOT NULL
 );
 

@@ -37,7 +37,7 @@ export interface Lobby {
   expectedUsers: number;
   players: User[];
   rounds: number;
-  timePerRound: number;
+  anteValue: number;
   createdAt: string;
 }
 
@@ -58,7 +58,7 @@ export interface Invitation {
 export interface LobbyInput {
   name: string;
   description: string;
-  timePerRound: number;
+  anteValue: number;
   rounds: number;
   expectedUsers: number;
 }
