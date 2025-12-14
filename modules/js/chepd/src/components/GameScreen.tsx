@@ -180,7 +180,6 @@ export function GameScreen() {
                 break;
             case "MATCH_ENDED":
                 refreshGameData();
-                navigate("/lobbies");
                 break;
             case "PLAYER_ROLLED": {
                 try {
