@@ -67,7 +67,7 @@ Authorization: Bearer {{user3Token}}
 
 
 ###TEST CREATE TURN USER2
-POST http://localhost:8080/api/matches/3/rounds/2/turns/2/start
+POST http://localhost:8080/api/matches/3/rounds/2/turns/3/start
 Content-Type: application/json
 Authorization: Bearer {{user2Token}}
 
@@ -76,7 +76,7 @@ Authorization: Bearer {{user2Token}}
 ]
 
 ###TEST CREATE TURN USER3
-POST http://localhost:8080/api/matches/3/rounds/2/turns/3/start
+POST http://localhost:8080/api/matches/3/rounds/2/turns/1/start
 Content-Type: application/json
 Authorization: Bearer {{user3Token}}
 

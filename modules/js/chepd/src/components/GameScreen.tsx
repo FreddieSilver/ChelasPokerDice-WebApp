@@ -5,14 +5,22 @@ import {api} from "../api.ts";
 import {type SSEMessage, useEventListener} from "../hooks/useEventListener.ts";
 import {useAuth} from "../AuthContext.tsx";
 
+import aceFace from "../assets/ace_face.svg";
+import kingFace from "../assets/king_face.svg";
+import queenFace from "../assets/queen_face.svg";
+import jackFace from "../assets/jack_face.svg";
+import tenFace from "../assets/ten_face.svg";
+import nineFace from "../assets/nine_face.svg";
+import none from "../assets/NONE.svg";
+
 const FACE_MAP: Record<DiceFace, string> = {
-    ACE: "🅰️",
-    KING: "🤴",
-    QUEEN: "👸",
-    JACK: "💂",
-    TEN: "🔟",
-    NINE: "9️⃣",
-    NONE: " ",
+    ACE: aceFace,
+    KING: kingFace,
+    QUEEN: queenFace,
+    JACK: jackFace,
+    TEN: tenFace,
+    NINE: nineFace,
+    NONE: none,
 };
 
 
@@ -304,12 +312,7 @@ export function GameScreen() {
                     </div>
                 </div>
             </div>
-            {round && (
-                <div style={{ textAlign: "center", margin: "1rem 0", padding: "0.5rem", background: "#333", borderRadius: "8px" }}>
-                    {/*Current Turn: <strong>Player {round?.currentTurn}</strong>*/}
-                    {isMyTurn ? <span style={{color: "#4caf50", marginLeft: "10px"}}>(YOU)</span> : ""}
-                </div>
-            )}
+
             <div className="lobby-list-grid" style={{ marginTop: '2rem' }}>
                 {round?.roundPlayers.map((player, index) => {
                     const isMe = player.id === user?.id;
@@ -329,7 +332,16 @@ export function GameScreen() {
                             {((lastRoll?.faces?.length ?? 0) > 0) ? (
                                 <div style={{display: 'flex', gap: '0.25rem', justifyContent: 'center', marginBottom: '0.5rem'}}>
                                     {lastRoll?.faces?.map((f: DiceFace, i: number) => (
-                                        <div key={`${f}-${i}`} style={{fontSize: '1.5rem'}}>{FACE_MAP[f]}</div>
+                                        <img
+                                            key={`${f}-${i}`}
+                                            src={FACE_MAP[f]}
+                                            alt={f}
+                                            style={{
+                                                width: '50px',
+                                                height: '50px',
+                                                filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.5))'
+                                            }}
+                                        />
                                     ))}
                                 </div>
                             ) : (
@@ -355,17 +367,27 @@ export function GameScreen() {
                                         key={`${face}-${index}`}
                                         onClick={() => toggleHold(index)}
                                         style={{
-                                            fontSize: "3rem",
-                                            background: isHeld ? "var(--color-primary)" : "#2a2a2a",
-                                            border: isHeld ? "2px solid white" : "2px solid #555",
-                                            borderRadius: "12px",
-                                            width: "80px",
-                                            height: "80px",
+                                            background: "transparent",
+                                            border: "none",
+                                            padding: 0,
+                                            width: "110px",
+                                            height: "110px",
                                             cursor: "pointer",
-                                            transition: "all 0.1s"
+                                            transform: isHeld ? "translateY(-15px)" : "none",
+                                            transition: "all 0.2s ease"
                                         }}
                                     >
-                                        {FACE_MAP[face]}
+                                        <img
+                                            src={FACE_MAP[face]}
+                                            alt={face}
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                                filter: isHeld ? "drop-shadow(0 0 8px var(--color-primary))" : "none",
+                                                border: isHeld ? "2px solid var(--color-primary)" : "2px solid transparent",
+                                                borderRadius: "12px"
+                                            }}
+                                        />
                                     </button>
                                 );
                             })
