@@ -49,7 +49,7 @@ Authorization: Bearer {{user1Token}}
 
 {
   "expectedUsers" : 2,
-  "rounds" : 5,
+  "rounds" : 2,
   "timePerRound" : 60,
   "name" : "lobby1",
   "description": "description1"
@@ -96,11 +96,7 @@ Content-Type: application/json
 Authorization: Bearer {{user2Token}}
 
 [
-  "TEN",
-  "JACK",
-  "NINE",
-  "QUEEN",
-  "KING"
+
 ]
 
 ###TEST END ROUND

@@ -10,8 +10,9 @@ x  - FIX THE BALANCE BUGS
 
 x - FIX BALANCE NOT UPDATING IN NAVBAR (arne or freddie)
 
+FIX
+
  - ADD MATCH RESULTS PAGE (arne)
- -
 
 
 freddie
