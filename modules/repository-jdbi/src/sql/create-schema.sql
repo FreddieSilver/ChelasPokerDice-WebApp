@@ -77,6 +77,7 @@ CREATE TABLE dbo.round_winners
 (
     round_id  INT NOT NULL REFERENCES dbo.rounds(id) ON DELETE CASCADE,
     player_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+    hand      VARCHAR(50) NOT NULL,
     PRIMARY KEY (round_id, player_id)
 );
 

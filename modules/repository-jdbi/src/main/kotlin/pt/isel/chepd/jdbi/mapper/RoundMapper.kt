@@ -6,6 +6,7 @@ import org.jdbi.v3.core.statement.StatementContext
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Winner
 import pt.isel.chepd.jdbi.RepositoryMatchJdbi
 import pt.isel.chepd.jdbi.RepositoryUserJdbi
 import java.sql.ResultSet
@@ -39,12 +40,17 @@ class RoundMapper(private val handle: Handle) : RowMapper<Round> {
         val totalAnte = getIntAny("total_ante", "total_Ante", "totalAnte")
         val currentTurn = getIntAny("current_turn", "currentTurn", "currentturn", "current")
 
-        val winners: List<User> =
-            handle.createQuery("SELECT player_id FROM dbo.round_winners WHERE round_id = :rid")
-                .bind("rid", id)
-                .mapTo(Int::class.java)
-                .list()
-                .mapNotNull { RepositoryUserJdbi(handle).findById(it) }
+        val winners: List<Winner> =
+        handle.createQuery("SELECT player_id, hand FROM dbo.round_winners WHERE round_id = :rid")
+            .bind("rid", id)
+            .map { row, _ ->
+                val playerId = row.getInt("player_id")
+                val hand = row.getString("hand") ?: ""
+                val user = RepositoryUserJdbi(handle).findById(playerId)
+                    ?: throw SQLException("User with id $playerId not found for Round with id $id")
+                Winner(user = user, hand = hand)
+            }
+            .list()
 
         val roundPlayers: List<User> =
             handle.createQuery(

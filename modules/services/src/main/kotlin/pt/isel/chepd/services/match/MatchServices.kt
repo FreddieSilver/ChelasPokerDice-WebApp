@@ -127,7 +127,7 @@ class MatchServices(
             if (r.winner.isNotEmpty()) {
                 val share = if (r.totalAnte > 0) r.totalAnte / r.winner.size else 0
                 r.winner.forEach { w ->
-                    earnings[w.id] = earnings.getOrDefault(w.id, 0) + share
+                    earnings[w.user.id] = earnings.getOrDefault(w.user.id, 0) + share
                 }
             }
         }

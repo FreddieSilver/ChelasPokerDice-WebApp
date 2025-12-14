@@ -4,8 +4,10 @@ import org.jdbi.v3.core.Handle
 import pt.isel.chepd.domain.Match
 import pt.isel.chepd.domain.Round
 import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.Winner
 import pt.isel.chepd.jdbi.mapper.RoundMapper
 import pt.isel.chepd.repository.RoundRepository
+import kotlin.collections.isNotEmpty
 
 class RepositoryRoundJdbi(
     private val handle: Handle,
@@ -15,7 +17,7 @@ class RepositoryRoundJdbi(
         roundNumber: Int,
         currentTurn: Int,
         totalAnte: Int,
-        winner: List<User>,
+        winner: List<Winner>,
         roundPlayers: List<User>,
     ): Round {
         val id =
@@ -37,13 +39,14 @@ class RepositoryRoundJdbi(
             val winInsert =
                 handle.createUpdate(
                     """
-                    INSERT INTO dbo.round_winners (round_id, player_id)
-                    VALUES (:roundId, :playerId)
+                    INSERT INTO dbo.round_winners (round_id, player_id, hand)
+                    VALUES (:roundId, :playerId, :hand)
                     """.trimIndent(),
                 )
             for (u in winner) {
                 winInsert.bind("roundId", id)
-                    .bind("playerId", u.id)
+                    .bind("playerId", u.user.id)
+                    .bind("hand", u.hand)
                     .execute()
             }
         }
@@ -93,13 +96,14 @@ class RepositoryRoundJdbi(
             val winInsert =
                 handle.createUpdate(
                     """
-                    INSERT INTO dbo.round_winners (round_id, player_id)
-                    VALUES (:roundId, :playerId)
+                    INSERT INTO dbo.round_winners (round_id, player_id, hand)
+                    VALUES (:roundId, :playerId, :hand)
                     """.trimIndent(),
                 )
             for (u in round.winner) {
                 winInsert.bind("roundId", round.id)
-                    .bind("playerId", u.id)
+                    .bind("playerId", u.user.id)
+                    .bind("hand", u.hand)
                     .execute()
             }
         }

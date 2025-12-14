@@ -9,6 +9,7 @@ data class DiceRoll(
     init {
         require(faces.isNotEmpty()) { "faces must not be empty" }
     }
+    private fun faceStr(face: DiceFace) = face.name.lowercase().replaceFirstChar { it.uppercase() }
 
     fun roll(heldDice: List<DiceFace> = emptyList()): DiceRoll {
         val diceCount = 5
@@ -19,7 +20,7 @@ data class DiceRoll(
         return this.copy(rollNumber = this.rollNumber + 1, faces = newFaces)
     }
 
-    fun calculateScore(): Int {
+    fun calculateScore(): Pair<String, Int> {
         val counts = faces.groupingBy { it }.eachCount()
         val countsDesc = counts.values.sortedDescending()
         val maxOrd = faces.maxOf { it.ordinal }
@@ -37,43 +38,48 @@ data class DiceRoll(
         return when {
             // five of a Kind
             countsDesc[0] == 5 -> {
-                val faceOrd = counts.entries.first { it.value == 5 }.key.ordinal
-                five + faceOrd
+                val face = counts.entries.first { it.value == 5 }.key
+                Pair("five of a kind with ${faceStr(face)}'s", five + face.ordinal)
             }
             // four of a Kind
             countsDesc[0] == 4 -> {
-                val faceOrd = counts.entries.first { it.value == 4 }.key.ordinal
-                four + faceOrd
+                val face = counts.entries.first { it.value == 4 }.key
+                Pair("four of a kind with ${faceStr(face)}'s", four + face.ordinal)
             }
             // full House (3 + 2)
             countsDesc[0] == 3 && countsDesc[1] == 2 -> {
-                val tripleOrd = counts.entries.first { it.value == 3 }.key.ordinal
-                val pairOrd = counts.entries.first { it.value == 2 }.key.ordinal
-                full + tripleOrd * 10 + pairOrd
+                val triple = counts.entries.first { it.value == 3 }.key
+                val pairFace = counts.entries.first { it.value == 2 }.key
+                Pair("full house with three${faceStr(triple)}'s and two ${faceStr(pairFace)}'s", full + triple.ordinal * 10 + pairFace.ordinal)
             }
             // straight: five unique and contiguous ordinals
             unique == 5 && maxOrd - minOrd == 4 -> {
-                straight + maxOrd
+                Pair("straight starting from at ${faces.maxByOrNull { it.ordinal }?.name?.lowercase()}", straight + maxOrd)
             }
             // three of a Kind
             countsDesc[0] == 3 -> {
-                val faceOrd = counts.entries.first { it.value == 3 }.key.ordinal
-                three + faceOrd
+                val face = counts.entries.first { it.value == 3 }.key
+                Pair("three of a kind with ${faceStr(face)}'s", three + face.ordinal)
             }
             // Two pair
             countsDesc[0] == 2 && countsDesc.getOrNull(1) == 2 -> {
-                val pairOrds = counts.filterValues { it == 2 }.keys.map { it.ordinal }
-                val highpair = pairOrds.maxOrNull() ?: 0
-                twoPair + highpair
+                val pairFaces = counts.filterValues { it == 2 }.keys.sortedByDescending { it.ordinal }
+                val highPairFace = pairFaces.getOrNull(0) ?: DiceFace.NONE
+                val lowPairFace = pairFaces.getOrNull(1) ?: DiceFace.NONE
+                Pair(
+                    "two pair with ${faceStr(highPairFace)}'s and ${faceStr(lowPairFace)}'s",
+                    twoPair + highPairFace.ordinal * 10 + lowPairFace.ordinal * 10 + maxOrd
+                )
             }
             // One pair
             countsDesc[0] == 2 -> {
-                val pairOrd = counts.entries.first { it.value == 2 }.key.ordinal
-                pair + pairOrd
+                val face = counts.entries.first { it.value == 2 }.key
+                Pair("one pair of ${faceStr(face)}'s", pair + face.ordinal)
             }
 
             else -> {
-                maxOrd + 1
+                val highest = faces.maxByOrNull { it.ordinal } ?: DiceFace.NONE
+                Pair("break with high card ${faceStr(highest)}", maxOrd + 1)
             }
         }
     }

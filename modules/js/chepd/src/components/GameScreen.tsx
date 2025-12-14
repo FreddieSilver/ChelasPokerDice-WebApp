@@ -442,7 +442,10 @@ export function GameScreen() {
                         {(((state.round?.winner ?? round?.winner) ?? []).length ?? 0) === 1 ? (
                             <>
                                 <div className="winner-name">
-                                    {(state.round?.winner ?? round?.winner)?.[0]?.name}
+                                    {(state.round?.winner ?? round?.winner)?.[0]?.user.name}
+                                </div>
+                                <div className="winner-name">
+                                    Got {(state.round?.winner ?? round?.winner)?.[0]?.hand}
                                 </div>
                                 <div className="winner-prize">
                                     Wins {(state.round?.totalAnte ?? round?.totalAnte) ?? 0}🔘
@@ -452,9 +455,9 @@ export function GameScreen() {
                             <div className="multiple-winners">
                                 <div className="winners-list">
                                     {(state.round?.winner ?? round?.winner)?.map((winner, index) => (
-                                        <div key={winner.id} className="winner-item">
+                                        <div key={winner.user.id} className="winner-item">
                                             <span className="winner-rank">{index + 1}.</span>
-                                            <span className="winner-name-multiple">{winner.name}</span>
+                                            {<span className="winner-name-multiple">{winner.user.name}</span>}
                                         </div>
                                     ))}
                                 </div>

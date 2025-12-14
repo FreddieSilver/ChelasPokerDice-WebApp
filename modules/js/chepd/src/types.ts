@@ -86,8 +86,13 @@ export interface Round{
     roundNumber: number;
     currentTurn: number;
     totalAnte: number;
-    winner: User[] | null;
+    winner: Winner[] | null;
     roundPlayers: User[];
+}
+
+export interface Winner{
+    user: User;
+    hand: string;
 }
 
 export interface Turn{
