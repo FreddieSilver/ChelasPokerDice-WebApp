@@ -22,4 +22,6 @@ sealed class RoundError {
     data object PlayerCannotEndRound : RoundError()
 
     data object UserNotFound : RoundError()
+
+    data object MatchNotActive : RoundError()
 }

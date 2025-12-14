@@ -84,6 +84,7 @@ class RoundServices(
             val match = round.match
             val turns = repoTurns.findAllByRound(round)
 
+            if (match.status != Status.ACTIVE) return@run failure(RoundError.MatchNotActive)
             if (round.currentTurn <= round.roundPlayers.size) return@run failure(RoundError.CannotEndActiveRound)
             if (match.lobby.owner.id != ownerId) return@run failure(RoundError.PlayerCannotEndRound)
             if (turns.isEmpty()) return@run failure(RoundError.TurnNotFound)
