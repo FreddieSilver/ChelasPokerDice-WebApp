@@ -1,23 +1,100 @@
+@user1 = 4MAkZCf1uyAeXPlVuXEStzl70kQhncP8YLR5NkBoAf4=
+
+###TEST CREATE USER1
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "user1",
+  "email": "user1@gmail.com",
+  "password": "Pass1_781",
+  "invitationCode": "invite"
+}
+
+###TEST CREATE USER2
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "user2",
+  "email": "user2@gmail.com",
+  "password": "Pass2_781",
+  "invitationCode": "invite"
+}
+
+###TEST CREATE USER3
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "name": "user3",
+  "email": "user3@gmail.com",
+  "password": "Pass3_781",
+  "invitationCode": "invite"
+}
+
+
+
+###TEST LOGIN USER2
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "user2@gmail.com",
+  "password": "Pass2_781"
+}
+
+> {% client.global.set("user2Token", response.body.token) %}
+
+###TEST LOGIN USER3
+POST http://localhost:8080/api/users/login
+Content-Type: application/json
+
+{
+  "email": "user3@gmail.com",
+  "password": "Pass3_781"
+}
+
+> {% client.global.set("user3Token", response.body.token) %}
+
+###TEST JOIN LOBBY
+PUT http://localhost:8080/api/lobbies/3
+Authorization: Bearer {{user2Token}}
+
+###TEST JOIN LOBBY
+PUT http://localhost:8080/api/lobbies/3
+Authorization: Bearer {{user3Token}}
+
+
 ###TEST CREATE TURN USER2
 POST http://localhost:8080/api/matches/3/rounds/2/turns/2/start
 Content-Type: application/json
-Authorization: Bearer FW_OGzkxkofTkgEj9tIaEiunET1zdGJLSgZ5xSULyaI=
+Authorization: Bearer {{user2Token}}
 
 [
-  "KING",
-  "KING"
+
 ]
+
+###TEST CREATE TURN USER3
+POST http://localhost:8080/api/matches/3/rounds/2/turns/3/start
+Content-Type: application/json
+Authorization: Bearer {{user3Token}}
+
+[
+
+]
+
 
 ###TEST CREATE ROUND USER1
 POST http://localhost:8080/api/matches/3/rounds/2/start
-Authorization: Bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
+Authorization: Bearer {{user1}}
 
 
 
 ###TEST END ROUND
-POST http://localhost:8080/api/matches/3/rounds/2/end
-Authorization: bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
+POST http://localhost:8080/api/matches/3/rounds/1/end
+Authorization: bearer {{user1}}
 
 ###TEST END MATCH
 POST http://localhost:8080/api/match/3/end
-Authorization: bearer zCwlHvIvBiix_IT0rJypPMCZtjnDM_Qpcv8qpXjkjmM=
+Authorization: bearer {{user1}}

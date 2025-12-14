@@ -49,7 +49,6 @@ function reducer(state: State, action: Action): State {
                 round: action.round,
                 loading: false,
                 error: null,
-                // Use the fresh lastRolls provided by the fetch rather than merging with existing state
                 lastRolls: action.lastRolls ?? {},
                 currentRoll: state.round?.roundNumber === action.round?.roundNumber ? state.currentRoll : null,
             }
@@ -65,7 +64,6 @@ function reducer(state: State, action: Action): State {
                 currentRoll: action.roll,
             }
         case "turn_ended":
-            // If the next turn is provided, update the round's currentTurn immediately so the UI reflects the next player.
             return {
                 ...state,
                 currentRoll: null,
@@ -140,8 +138,6 @@ export function GameScreen() {
     }, [id]);
 
     const endRound = useCallback(async () => {
-        console.log(state.match);
-        // only allow ending if we have an id and the current user is the lobby owner
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endRound(Number(id), state.round?.roundNumber || 0);
@@ -150,8 +146,16 @@ export function GameScreen() {
         }
     }, [id, state, user]);
 
+    const startNextRound = useCallback(async () => {
+        if( !id || state.match?.lobby.owner.id !== user?.id) return;
+        try{
+            await api.startRound(Number(id), (state.match?.currentRound ?? 0) + 1);
+        }catch (error){
+            console.error("Failed to start next round:", error);
+        }
+    }, [id, state, user]);
+
     const endMatch = useCallback(async () => {
-        // only allow ending if we have an id and the current user is the lobby owner
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endMatch(Number(id));
@@ -174,19 +178,23 @@ export function GameScreen() {
             case "ROUND_STARTED":
             case "ROUND_ENDED":
                 refreshGameData();
-                refreshUser(); // update user balance
-                if(state.match?.currentRound ?? msg.data.Round.match.currentRound >= (state.match?.lobby?.rounds || 0)){
+                refreshUser();
+
+                const eventMatch = msg.data?.Round?.match
+                const totalRounds = state.match?.lobby?.rounds || eventMatch?.lobby?.rounds;
+                const finishedRoundNumber = msg.data?.Round?.roundNumber;
+                if(finishedRoundNumber >= totalRounds){
                     endMatch();
+                }else{
+                    startNextRound();
                 }
                 break;
             case "PLAYER_FINISHED_TURN":
                 setHeldIndices([]);
                 try {
                     const nextTurn = msg.data?.nextTurn;
-                    // update UI immediately with the next turn, even before the full refresh completes
                     dispatch({ type: 'turn_ended', nextTurn });
 
-                    // If the event includes the finished DiceRoll, update that player's last roll immediately
                     const finishedRoll: DiceRoll | undefined = msg.data?.DiceRoll ?? msg.data?.diceRoll ?? msg.data?.roll;
                     if (finishedRoll) {
                         const playerId: number | undefined = finishedRoll.turn?.player?.id;
@@ -201,7 +209,6 @@ export function GameScreen() {
                 } catch (err) {
                     console.warn('Failed to process PLAYER_FINISHED_TURN payload', err);
                 }
-                // Always refresh to ensure complete state is in sync
                 refreshGameData();
                 break;
             case "MATCH_ENDED":
