@@ -2,14 +2,16 @@ HELP!! - Use nginx (jorge)
 
 - MATCH STARTS BUT NOT ROUND (NO CASH) NEEDS TO BE FIXED
 
+NOT OWNER PLAYER BUGS:
+ - Not owner player doesn't join when owner starts match
+ - The PLAYER_FINISHED_TURN(maybe end Round) SSE doesn't update when not owner
+
+Refresh issues:
+ - Money not updating properly on refresh (sometimes)
+ - Winner doesn't show up on the non-owner side on refresh
+
+
 freddie
 - rework hand value? (look at fullHouse how it uses everything)
-x - styling for matchResult/roundResult (keep the diceRolls of the round visible)
 
-- Check for bugs when player isn't owner
 - when round ends, show the diceFaces
-
-Optionals (ONLY AFTER TAGGING A STABLE RELEASE):
- - Give an order to the diceRoll
-
-
