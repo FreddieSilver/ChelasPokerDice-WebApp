@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.named
+
 plugins {
     kotlin("jvm")
     kotlin("plugin.spring")
@@ -53,11 +55,14 @@ kotlin {
 /**
  * Docker related tasks
  */
+
+val bootJar = tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar")
+
+
 tasks.register<Copy>("extractUberJar") {
-    dependsOn("assemble")
+    dependsOn(bootJar)
     // opens the JAR containing everything...
-    from(zipTree(layout.buildDirectory.file("libs/host-plain.jar").get().toString()))
-    // ... into the 'build/dependency' folder
+    from({ zipTree(bootJar.get().archiveFile.get().asFile) })
     into("build/dependency")
 }
 

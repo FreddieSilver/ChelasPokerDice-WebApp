@@ -11,3 +11,5 @@ x - styling for matchResult/roundResult (keep the diceRolls of the round visible
 
 Optionals (ONLY AFTER TAGGING A STABLE RELEASE):
  - Give an order to the diceRoll
+
+
