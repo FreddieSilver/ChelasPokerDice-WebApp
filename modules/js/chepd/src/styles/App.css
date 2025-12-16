@@ -1454,4 +1454,57 @@ button.logo-btn:active {
     }
 }
 
+/* Round - Waiting for winners */
+.round-waiting-winners {
+    margin: 2rem auto;
+    padding: 1.25rem 1.5rem;
+    max-width: 640px;
+    background: linear-gradient(180deg, rgba(100,108,255,0.04), transparent);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
 
+.round-waiting-winners::before {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid rgba(100,108,255,0.18);
+    border-top-color: var(--color-primary);
+    animation: spin 1s linear infinite;
+    margin-bottom: 0.25rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.waiting-winners-title {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.waiting-winners-text {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 520px) {
+    .round-waiting-winners {
+        padding: 1rem;
+        margin: 1.25rem 0;
+    }
+    .waiting-winners-title { font-size: 1rem; }
+    .waiting-winners-text { font-size: 0.9rem; }
+}
