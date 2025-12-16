@@ -117,7 +117,7 @@ export function GameScreen() {
             let lastRolls: Record<number, DiceRoll | null> = {};
             if (matchData.currentRound > 0) {
                 roundData = await api.getRound(matchData.id, matchData.currentRound);
-                if (roundData.roundPlayers.length === 0) {
+                if (roundData.roundPlayers.length === 0 && matchData.currentRound > 1) {
                     matchData.currentRound -= 1;
                     roundData = await api.getRound(matchData.id, matchData.currentRound);
                 }
@@ -178,7 +178,7 @@ export function GameScreen() {
 
         switch(msg.type){
             case "ROUND_STARTED":
-                refreshGameData();
+                await refreshGameData();
                 break;
             case "ROUND_ENDED":
                 break;

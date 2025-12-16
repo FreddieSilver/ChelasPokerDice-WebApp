@@ -59,7 +59,6 @@ export default function Lobby() {
         if (!id) return;
         try {
             await api.joinLobby(Number(id));
-            await refreshLobby();
         } catch (err) {
             console.error("Failed to join lobby:", err);
         }
@@ -135,8 +134,8 @@ export default function Lobby() {
                 }
                 break;
             case "MATCH_STARTED":
-                if (msg.data && msg.data.id) {
-                    navigate(`/matches/${msg.data.id}`);
+                if (msg.data && msg.data.match.id) {
+                    navigate(`/matches/${msg.data.match.id}`);
                 }
                 break;
             default:
