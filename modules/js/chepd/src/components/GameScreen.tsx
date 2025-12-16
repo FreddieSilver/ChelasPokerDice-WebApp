@@ -269,6 +269,7 @@ export function GameScreen() {
     const totalRounds = match?.lobby?.rounds ?? 1;
     const myPlayerIndex = round?.roundPlayers.findIndex(p => p.id === user?.id) ?? -1;
     const myTurnNumber = myPlayerIndex + 1
+    const isFinal = currentRoundNumber >= totalRounds;
 
     const isMyTurn = round?.currentTurn === myTurnNumber;
 
@@ -473,7 +474,6 @@ export function GameScreen() {
 
                         {isOwner ? (
                             (() => {
-                                const isFinal = currentRoundNumber >= totalRounds;
                                 if (isFinal) {
                                     return (
                                         <div className="final-round">
@@ -504,9 +504,15 @@ export function GameScreen() {
                                 );
                             })()
                         ) : (
-                            <div className="owner-waiting">
-                                <p>Waiting for the match owner to proceed to the next round or end the match.</p>
-                            </div>
+                            isFinal ? (
+                                <div className="owner-waiting">
+                                    <p>Waiting for the match owner to proceed to end the match.</p>
+                                </div>
+                            ) : (
+                                <div className="owner-waiting">
+                                    <p>Waiting for the match owner to proceed to the next round.</p>
+                                </div>
+                            )
                         )}
                     </div>
                 </>
