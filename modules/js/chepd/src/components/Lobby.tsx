@@ -90,7 +90,6 @@ export default function Lobby() {
         try {
             const match = await api.startMatch(Number(id));
             await api.startRound(match.id, 1);
-            await refreshUser(); // Update user balance after starting the game
             if (match && (match as any).id) {
                 navigate(`/matches/${(match as any).id}`);
             } else {

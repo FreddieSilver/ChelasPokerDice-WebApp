@@ -177,7 +177,7 @@ export function GameScreen() {
 
         switch(msg.type){
             case "ROUND_STARTED":
-                await refreshGameData();
+                await refreshUser();
                 break;
             case "ROUND_ENDED":
                 try{
@@ -191,6 +191,7 @@ export function GameScreen() {
                 } catch{
                     console.warn('ROUND_ENDED handler failed');
                 }
+                await refreshUser()
                 break;
             case "PLAYER_FINISHED_TURN":
                 try {
@@ -223,8 +224,8 @@ export function GameScreen() {
                     }
                 } catch (err) {
                     console.warn('MATCH_ENDED handler failed:', err);
+                    await refreshGameData();
                 }
-                await refreshGameData();
                 break;
             case "PLAYER_ROLLED": {
                 try {
@@ -445,12 +446,18 @@ export function GameScreen() {
                     </div>
                 </div>
             )}
-            {((state.round?.winner?.length ?? 1) === 0 && ((state.round?.currentTurn ?? 0) > (state.round?.roundPlayers?.length ?? 0))) && (
+            {((state.round?.winner?.length ?? 1) === 0 && (state.round?.roundPlayers.length ?? 0) !== 0 && ((state.round?.currentTurn ?? 0) > (state.round?.roundPlayers?.length ?? 0))) && (
                 <div className="round-waiting-winners">
                     <h2 className="waiting-winners-title">Determining Winners...</h2>
                     <p className="waiting-winners-text">Please wait while the round winners are being calculated.</p>
                 </div>
             )}
+            {((state.round?.roundPlayers.length ?? 1) === 0 && (
+                <div className="round-waiting-winners">
+                    <h2 className="waiting-winners-title">Waiting for owner to start round</h2>
+                    <p className="waiting-winners-text">Waiting for the match owner to start the next round.</p>
+                </div>
+            ))}
              {((state.round?.winner?.length ?? 0) > 0) && (
                 <>
                     <div className="winner-banner">

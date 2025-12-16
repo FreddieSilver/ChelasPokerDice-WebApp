@@ -4,7 +4,7 @@ import type {
     LobbyInput,
     UserLoginInput, TokenOutput,
     UserRegisterInput, Match,
-    PlayerStats, DiceFace, Turn, DiceRoll, Invitation, UserAuth
+    PlayerStats, DiceFace, Turn, DiceRoll, Invitation, UserAuth, MatchResult
 } from "./types";
 import { getErrorDescription } from "./errorDescriptions";
 
@@ -156,6 +156,12 @@ export const api = {
         });
     },
 
+    async getMatchResults(matchId: number): Promise<MatchResult> {
+        return fetchApi<MatchResult>(`/match/${matchId}/result`, {
+            method: "GET",
+            headers: getAuthHeaders(),
+        });
+    },
 
     async startRound(matchId:number, roundNumber:number ):Promise<Round>{
         return fetchApi<Round>(`/matches/${matchId}/rounds/${roundNumber}/start`, {

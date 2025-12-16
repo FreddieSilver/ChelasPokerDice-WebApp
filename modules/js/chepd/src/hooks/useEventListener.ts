@@ -25,7 +25,7 @@ export interface SSEMessage {
 type Entry = {
   source: EventSourcePolyfill;
   handlers: Set<(m: SSEMessage) => void>;
-  buffer: SSEMessage[];
+  buffer: Set<string>;
 };
 
 const registry = new Map<string, Entry>();
@@ -39,18 +39,26 @@ function createEventSource(lobbyId: string) {
 
   const handle = (ev: any) => {
     try {
-      const msg: SSEMessage = JSON.parse(ev.data);
+      const raw = ev.data;
+      const msg: SSEMessage = JSON.parse(raw);
       const entry = registry.get(lobbyId);
       if (!entry) return;
-      entry.buffer.push(msg);
-      if (entry.buffer.length > BUFFER_SIZE) entry.buffer.shift();
-      entry.handlers.forEach((h) => h(msg));
+
+      if (!entry.buffer.has(raw)) {
+        entry.buffer.add(raw);
+        if (entry.buffer.size > BUFFER_SIZE) {
+          const it = entry.buffer.values().next();
+          if (!it.done) entry.buffer.delete(it.value);
+        }
+
+        entry.handlers.forEach((h) => h(msg));
+      }
     } catch (err) {
       console.error("Error parsing SSE message:", err);
     }
   };
 
-  src.onmessage = handle;
+  src.addEventListener('message', handle as any);
   EVENT_TYPES.forEach((t) => src.addEventListener(t, handle as any));
   src.onopen = () => console.debug(`[SSE] open ${lobbyId}`);
   src.onerror = (e: any) => console.debug(`[SSE] error ${lobbyId}:`, e);
@@ -72,24 +80,24 @@ export function useEventListener(lobbyId: string | undefined, onMessage: (m: SSE
     onMessageRef.current = onMessage;
   }, [onMessage]);
 
+  const stableHandlerRef = useRef<((m: SSEMessage) => void) | null>(null);
+  stableHandlerRef.current ??= (m: SSEMessage) => {
+    onMessageRef.current(m);
+  };
+
   useEffect(() => {
     if (!lobbyId) return;
 
     let entry = registry.get(lobbyId);
     if (!entry) {
       const source = createEventSource(lobbyId);
-      entry = { source, handlers: new Set(), buffer: [] };
+      entry = { source, handlers: new Set(), buffer: new Set() };
       registry.set(lobbyId, entry);
     }
 
-    const handler = (m: SSEMessage) => onMessageRef.current(m);
-    entry.handlers.add(handler);
-
-    try {
-      entry.buffer.forEach((m) => handler(m));
-      entry.buffer.length = 0;
-    } catch (err) {
-      console.error("Error delivering buffered SSE events:", err);
+    const handler = stableHandlerRef.current as (m: SSEMessage) => void;
+    if (!entry.handlers.has(handler)) {
+      entry.handlers.add(handler);
     }
 
     return () => {
