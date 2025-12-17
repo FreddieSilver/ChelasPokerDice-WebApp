@@ -18,9 +18,7 @@ services:
     image: chepd-jvm
     environment:
       PORT: 8080
-      DB_URL: "jdbc:postgresql://db-tests:5432/mydb?user=myuser&password=mysecret"
-    ports:
-      - "8081:8080"
+      DB_URL: "jdbc:postgresql://chepd-postgres-tests:5432/mydb?user=myuser&password=mysecret"
 
   # The service running the load-balancer
   nginx:
@@ -30,9 +28,10 @@ services:
       dockerfile: modules/host/src/sql/docker/Dockerfile-nginx
     image: chepd-nginx
     ports:
-      - "8080:8080"
+      - "4000:4000"
     depends_on:
       - chepd-jvm
+      - chepd-postgres-tests
 
   # Just a machine running ubuntu, with 'dig' installed so that we can observe the docker compose environment.
   ubuntu:
