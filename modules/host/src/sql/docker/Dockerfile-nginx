@@ -1,7 +1,7 @@
 FROM nginx
 COPY modules/host/src/sql/docker/nginx/nginx.conf /etc/nginx
 # Copy frontend bundle to nginx web root
-COPY modules/js/chepd /usr/share/nginx/html
+COPY modules/js/chepd/dist /usr/share/nginx/html
 
 EXPOSE 4000
 

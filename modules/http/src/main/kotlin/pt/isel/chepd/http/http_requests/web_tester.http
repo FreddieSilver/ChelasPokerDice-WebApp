@@ -1,7 +1,7 @@
 @user1 = 4MAkZCf1uyAeXPlVuXEStzl70kQhncP8YLR5NkBoAf4=
 
 ###TEST CREATE USER1
-POST http://localhost:8080/api/users
+POST http://localhost:4000/api/users
 Content-Type: application/json
 
 {
@@ -12,7 +12,7 @@ Content-Type: application/json
 }
 
 ###TEST CREATE USER2
-POST http://localhost:8080/api/users
+POST http://localhost:4000/api/users
 Content-Type: application/json
 
 {
@@ -23,7 +23,7 @@ Content-Type: application/json
 }
 
 ###TEST CREATE USER3
-POST http://localhost:8080/api/users
+POST http://localhost:4000/api/users
 Content-Type: application/json
 
 {
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 
 ###TEST LOGIN USER2
-POST http://localhost:8080/api/users/login
+POST http://localhost:4000/api/users/login
 Content-Type: application/json
 
 {
@@ -47,7 +47,7 @@ Content-Type: application/json
 > {% client.global.set("user2Token", response.body.token) %}
 
 ###TEST LOGIN USER3
-POST http://localhost:8080/api/users/login
+POST http://localhost:4000/api/users/login
 Content-Type: application/json
 
 {
@@ -58,16 +58,16 @@ Content-Type: application/json
 > {% client.global.set("user3Token", response.body.token) %}
 
 ###TEST JOIN LOBBY
-PUT http://localhost:8080/api/lobbies/3
+PUT http://localhost:4000/api/lobbies/3
 Authorization: Bearer {{user2Token}}
 
 ###TEST JOIN LOBBY
-PUT http://localhost:8080/api/lobbies/3
+PUT http://localhost:4000/api/lobbies/3
 Authorization: Bearer {{user3Token}}
 
 
 ###TEST CREATE TURN USER2
-POST http://localhost:8080/api/matches/3/rounds/2/turns/3/start
+POST http://localhost:4000/api/matches/3/rounds/2/turns/3/start
 Content-Type: application/json
 Authorization: Bearer {{user2Token}}
 
@@ -76,7 +76,7 @@ Authorization: Bearer {{user2Token}}
 ]
 
 ###TEST CREATE TURN USER3
-POST http://localhost:8080/api/matches/3/rounds/2/turns/2/start
+POST http://localhost:4000/api/matches/3/rounds/2/turns/2/start
 Content-Type: application/json
 Authorization: Bearer {{user3Token}}
 
@@ -86,15 +86,15 @@ Authorization: Bearer {{user3Token}}
 
 
 ###TEST CREATE ROUND USER1
-POST http://localhost:8080/api/matches/3/rounds/2/start
+POST http://localhost:4000/api/matches/3/rounds/2/start
 Authorization: Bearer {{user1}}
 
 
 
 ###TEST END ROUND
-POST http://localhost:8080/api/matches/3/rounds/1/end
+POST http://localhost:4000/api/matches/3/rounds/1/end
 Authorization: bearer {{user1}}
 
 ###TEST END MATCH
-POST http://localhost:8080/api/match/3/end
+POST http://localhost:4000/api/match/3/end
 Authorization: bearer {{user1}}

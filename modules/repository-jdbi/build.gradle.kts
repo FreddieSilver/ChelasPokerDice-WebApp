@@ -35,15 +35,25 @@ val dockerComposePath =
         .absolutePath
 println("dockerComposePath = $dockerComposePath")
 
+val composeFile = rootProject.file("modules/host/docker-compose.yml")
+
 tasks.register<Exec>("dbTestsUp") {
-    commandLine("docker", "compose", "-f", dockerComposePath, "up", "-d", "--build", "--force-recreate")
+    workingDir = composeFile.parentFile
+    commandLine(
+        "docker", "compose",
+        "-f", composeFile.absolutePath,
+        "up", "--force-recreate", "-d", "chepd-postgres-tests"
+    )
 }
 
 tasks.register<Exec>("dbTestsWait") {
-    commandLine("docker", "exec", "db-tests", "/app/bin/wait-for-postgres.sh", "localhost")
+    // usar o nome real do container definido em docker-compose.yml
+    val containerName = "chepd-postgres-tests"
+    commandLine("docker", "exec", containerName, "/app/bin/wait-for-postgres.sh", "localhost")
     dependsOn("dbTestsUp")
 }
 
 tasks.register<Exec>("dbTestsDown") {
-    commandLine("docker", "compose", "-f", dockerComposePath, "down", "db-tests")
+    workingDir = composeFile.parentFile
+    commandLine("docker", "compose", "-f", composeFile.absolutePath, "down")
 }

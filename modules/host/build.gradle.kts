@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.named
+
 plugins {
     kotlin("jvm")
     kotlin("plugin.spring")
@@ -53,11 +55,14 @@ kotlin {
 /**
  * Docker related tasks
  */
+
+val bootJar = tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar")
+
+
 tasks.register<Copy>("extractUberJar") {
-    dependsOn("assemble")
+    dependsOn(bootJar)
     // opens the JAR containing everything...
-    from(zipTree(layout.buildDirectory.file("libs/host-plain.jar").get().toString()))
-    // ... into the 'build/dependency' folder
+    from({ zipTree(bootJar.get().archiveFile.get().asFile) })
     into("build/dependency")
 }
 
@@ -65,19 +70,28 @@ val dockerImageTagJvm = "chepd-jvm"
 val dockerImageTagNginx = "chepd-nginx"
 val dockerImageTagPostgresTest = "chepd-postgres-test"
 val dockerImageTagUbuntu = "chepd-ubuntu"
+val dockerExe =
+    when (
+        org.gradle.internal.os.OperatingSystem
+            .current()
+    ) {
+        org.gradle.internal.os.OperatingSystem.MAC_OS -> "/usr/local/bin/docker"
+        org.gradle.internal.os.OperatingSystem.WINDOWS -> "docker"
+        else -> "docker" // Linux and others
+    }
 
 tasks.register<Exec>("buildImageJvm") {
     dependsOn("extractUberJar")
-    commandLine("docker", "build", "-t", dockerImageTagJvm, "-f", "src/sql/docker/Dockerfile-jvm", ".")
+    commandLine(dockerExe, "build", "-t", dockerImageTagJvm, "-f", "src/sql/docker/Dockerfile-jvm", ".")
 }
 
 tasks.register<Exec>("buildImageNginx") {
-    commandLine("docker", "build", "-t", dockerImageTagNginx, "-f", "src/sql/docker/Dockerfile-nginx", "../..")
+    commandLine(dockerExe, "build", "-t", dockerImageTagNginx, "-f", "src/sql/docker/Dockerfile-nginx", "../..")
 }
 
 tasks.register<Exec>("buildImagePostgresTest") {
     commandLine(
-        "docker",
+        dockerExe,
         "build",
         "-t",
         dockerImageTagPostgresTest,
@@ -88,7 +102,7 @@ tasks.register<Exec>("buildImagePostgresTest") {
 }
 
 tasks.register<Exec>("buildImageUbuntu") {
-    commandLine("docker", "build", "-t", dockerImageTagUbuntu, "-f", "src/sql/docker/Dockerfile-ubuntu", ".")
+    commandLine(dockerExe, "build", "-t", dockerImageTagUbuntu, "-f", "src/sql/docker/Dockerfile-ubuntu", ".")
 }
 
 tasks.register("buildImageAll") {
@@ -100,9 +114,9 @@ tasks.register("buildImageAll") {
 
 tasks.register<Exec>("allUp") {
     dependsOn("buildImageAll")
-    commandLine("docker", "compose", "up", "--force-recreate", "-d")
+    commandLine(dockerExe, "compose", "up", "--force-recreate", "-d")
 }
 
 tasks.register<Exec>("allDown") {
-    commandLine("docker", "compose", "down")
+    commandLine(dockerExe, "compose", "down")
 }
