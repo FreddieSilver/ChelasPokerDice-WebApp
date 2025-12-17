@@ -50,7 +50,7 @@ data class DiceRoll(
             countsDesc[0] == 3 && countsDesc[1] == 2 -> {
                 val triple = counts.entries.first { it.value == 3 }.key
                 val pairFace = counts.entries.first { it.value == 2 }.key
-                Pair("full house with three${faceStr(triple)}'s and two ${faceStr(pairFace)}'s", full + triple.ordinal * 10 + pairFace.ordinal)
+                Pair("full house with three ${faceStr(triple)}'s and two ${faceStr(pairFace)}'s", full + triple.ordinal * 10 + pairFace.ordinal)
             }
             // straight: five unique and contiguous ordinals
             unique == 5 && maxOrd - minOrd == 4 -> {
