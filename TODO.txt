@@ -1,6 +1,6 @@
 HELP!! - Use nginx (jorge)
 
-- MATCH STARTS BUT NOT ROUND (NO CASH) NEEDS TO BE FIXED
+x - MATCH STARTS BUT NOT ROUND (NO CASH) NEEDS TO BE FIXED
 
 NOT OWNER PLAYER BUGS:
  - Not owner player doesn't join when owner starts match
@@ -12,6 +12,11 @@ Refresh issues:
 
 
 freddie
-- rework hand value? (look at fullHouse how it uses everything)
+x - rework hand value? (look at fullHouse how it uses everything)
+x - styling for matchResult/roundResult (keep the diceRolls of the round visible)
 
-- when round ends, show the diceFaces
+x - Check for bugs when player isn't owner
+x - when round ends, show the diceFaces
+
+Optionals (ONLY AFTER TAGGING A STABLE RELEASE):
+x - Give an order to the diceRoll

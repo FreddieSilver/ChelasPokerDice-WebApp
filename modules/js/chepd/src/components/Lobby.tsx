@@ -59,7 +59,6 @@ export default function Lobby() {
         if (!id) return;
         try {
             await api.joinLobby(Number(id));
-            await refreshLobby();
         } catch (err) {
             console.error("Failed to join lobby:", err);
         }
@@ -91,7 +90,6 @@ export default function Lobby() {
         try {
             const match = await api.startMatch(Number(id));
             await api.startRound(match.id, 1);
-            await refreshUser(); // Update user balance after starting the game
             if (match && (match as any).id) {
                 navigate(`/matches/${(match as any).id}`);
             } else {
@@ -135,8 +133,8 @@ export default function Lobby() {
                 }
                 break;
             case "MATCH_STARTED":
-                if (msg.data && msg.data.id) {
-                    navigate(`/matches/${msg.data.id}`);
+                if (msg.data && msg.data.match.id) {
+                    navigate(`/matches/${msg.data.match.id}`);
                 }
                 break;
             default:

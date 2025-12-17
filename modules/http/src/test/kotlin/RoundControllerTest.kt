@@ -199,14 +199,14 @@ class RoundControllerTest {
         assertEquals(HttpStatus.CREATED, startResp.statusCode)
         val matchId = getIdFromLocation(startResp)
 
-        // No turns have been created yet for the initial round -> expect TurnNotFound
+        // Match has not been started yet so the round can't be ended yet -> expect MatchNotActive
         val endResp = roundController.endRound(createAuthenticatedUser(ownerId), matchId = matchId, roundNumber = 1)
-        assertEquals(HttpStatus.NOT_FOUND, endResp.statusCode)
+        assertEquals(HttpStatus.CONFLICT, endResp.statusCode)
 
         val body = endResp.body
         assertNotNull(body)
         if (body is Map<*, *>) {
-            assertEquals("No turns have been played", body["title"])
+            assertEquals("Match is not in correct state", body["title"])
         } else {
             fail("Expected response body to be a Map but was ${body.javaClass}")
         }

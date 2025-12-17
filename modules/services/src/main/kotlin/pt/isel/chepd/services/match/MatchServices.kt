@@ -173,4 +173,19 @@ class MatchServices(
             success(MatchDTO.from(match))
         }
     }
+
+    fun getMatchResult(
+        matchId: Int,
+        id: Int,
+    ): Either<MatchError, MatchResult> {
+        return trxManager.run {
+            val match = repoMatches.findById(matchId) ?: return@run failure(MatchError.MatchNotFound)
+            match.lobby.players.find { it.id == id } ?: return@run failure(MatchError.UserNotFound)
+            if (match.status != Status.CLOSED) return@run failure(MatchError.MatchNotFinished)
+            val rounds = repoRounds.findAllByMatch(matchId)
+            val earnings = computeEarnings(rounds)
+            val matchResult = buildMatchResult(match, earnings)
+            success(matchResult)
+        }
+    }
 }

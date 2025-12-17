@@ -13,20 +13,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
     const [user, setUser] = useState<UserAuth | null>(null);
-    // Start as true so we check session immediately on mount
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     // Function to check if the cookie is valid by asking the server
     const checkSession = useCallback(async () => {
         try {
             setIsLoading(true);
-            const userData = await api.getMe(); // Calls /api/users/me
+            const userData = await api.getMe();
             setUser(userData);
         } catch (error) {
-            // If 401 or network error, we assume logged out
-            console.log("No active session found");
+            console.log(error || "No active session found");
             setUser(null);
         } finally {
             setIsLoading(false);
@@ -53,7 +51,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             console.error("Logout failed", e);
         } finally {
             setUser(null);
-            // Optional: Redirect to login is handled by Layout/Router usually
         }
     };
 

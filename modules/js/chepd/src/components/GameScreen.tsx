@@ -117,7 +117,7 @@ export function GameScreen() {
             let lastRolls: Record<number, DiceRoll | null> = {};
             if (matchData.currentRound > 0) {
                 roundData = await api.getRound(matchData.id, matchData.currentRound);
-                if (roundData.roundPlayers.length === 0) {
+                if (roundData.roundPlayers.length === 0 && matchData.currentRound > 1) {
                     matchData.currentRound -= 1;
                     roundData = await api.getRound(matchData.id, matchData.currentRound);
                 }
@@ -161,7 +161,6 @@ export function GameScreen() {
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
         try {
             await api.endMatch(Number(id));
-            navigate(`/matches/${id}/result`, { state: { lobbyId: state.match?.lobby.id } });
         } catch (error){
             console.error("Failed to end match:", error);
         }
@@ -178,9 +177,21 @@ export function GameScreen() {
 
         switch(msg.type){
             case "ROUND_STARTED":
-                refreshGameData();
+                await refreshUser();
                 break;
             case "ROUND_ENDED":
+                try{
+                    const round = msg.data.Round as Round
+                    dispatch(
+                        {
+                            type: "fetch-success",
+                            match: state.match as Match,
+                            round: round
+                        });
+                } catch{
+                    console.warn('ROUND_ENDED handler failed');
+                }
+                await refreshUser()
                 break;
             case "PLAYER_FINISHED_TURN":
                 try {
@@ -195,11 +206,10 @@ export function GameScreen() {
                         }
                     }
 
-                    if (nextTurn === null) {
-                        endRound();
+                    if (nextTurn === null && state.match?.lobby.owner.id === user?.id) {
+                        await endRound();
                     } else {
-                        // only refresh when round is still active
-                        refreshGameData();
+                        await refreshGameData();
                     }
                 } catch (err) {
                     console.warn('Failed to process PLAYER_FINISHED_TURN payload', err);
@@ -214,8 +224,8 @@ export function GameScreen() {
                     }
                 } catch (err) {
                     console.warn('MATCH_ENDED handler failed:', err);
+                    await refreshGameData();
                 }
-                refreshGameData();
                 break;
             case "PLAYER_ROLLED": {
                 try {
@@ -244,7 +254,7 @@ export function GameScreen() {
     }, [refreshGameData, refreshUser, user, state, navigate, id, endMatch]);
 
     const endRound = useCallback(async () => {
-        if (!id || state.match?.lobby.owner.id !== user?.id) return;
+        if (!id) return;
         try {
             const result: Round  = await api.endRound(Number(id), state.round?.roundNumber as number);
             dispatch(
@@ -269,6 +279,7 @@ export function GameScreen() {
     const totalRounds = match?.lobby?.rounds ?? 1;
     const myPlayerIndex = round?.roundPlayers.findIndex(p => p.id === user?.id) ?? -1;
     const myTurnNumber = myPlayerIndex + 1
+    const isFinal = currentRoundNumber >= totalRounds;
 
     const isMyTurn = round?.currentTurn === myTurnNumber;
 
@@ -435,6 +446,18 @@ export function GameScreen() {
                     </div>
                 </div>
             )}
+            {((state.round?.winner?.length ?? 1) === 0 && (state.round?.roundPlayers.length ?? 0) !== 0 && ((state.round?.currentTurn ?? 0) > (state.round?.roundPlayers?.length ?? 0))) && (
+                <div className="round-waiting-winners">
+                    <h2 className="waiting-winners-title">Determining Winners...</h2>
+                    <p className="waiting-winners-text">Please wait while the round winners are being calculated.</p>
+                </div>
+            )}
+            {((state.round?.roundPlayers.length ?? 1) === 0 && (
+                <div className="round-waiting-winners">
+                    <h2 className="waiting-winners-title">Waiting for owner to start round</h2>
+                    <p className="waiting-winners-text">Waiting for the match owner to start the next round.</p>
+                </div>
+            ))}
              {((state.round?.winner?.length ?? 0) > 0) && (
                 <>
                     <div className="winner-banner">
@@ -473,7 +496,6 @@ export function GameScreen() {
 
                         {isOwner ? (
                             (() => {
-                                const isFinal = currentRoundNumber >= totalRounds;
                                 if (isFinal) {
                                     return (
                                         <div className="final-round">
@@ -504,9 +526,15 @@ export function GameScreen() {
                                 );
                             })()
                         ) : (
-                            <div className="owner-waiting">
-                                <p>Waiting for the match owner to proceed to the next round or end the match.</p>
-                            </div>
+                            isFinal ? (
+                                <div className="owner-waiting">
+                                    <p>Waiting for the match owner to proceed to end the match.</p>
+                                </div>
+                            ) : (
+                                <div className="owner-waiting">
+                                    <p>Waiting for the match owner to proceed to the next round.</p>
+                                </div>
+                            )
                         )}
                     </div>
                 </>

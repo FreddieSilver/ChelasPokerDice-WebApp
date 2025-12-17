@@ -133,4 +133,40 @@ class MatchController(
                 }
         }
     }
+
+    @GetMapping("/api/match/{matchId}/result" )
+    fun getMatchResult(
+        @PathVariable matchId: Int,
+        user: AuthenticatedUser,
+    ): ResponseEntity<*> {
+        return when (val result = matchServices.getMatchResult(matchId, user.user.id)) {
+            is Success ->
+                ResponseEntity
+                    .status(200)
+                    .body(result.value)
+
+            is Failure ->
+                when (result.value) {
+                    MatchError.MatchNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body(mapOf("title" to "Match not found"))
+
+                    MatchError.UserNotFound ->
+                        ResponseEntity
+                            .status(HttpStatus.UNAUTHORIZED)
+                            .body(mapOf("title" to "User is not part of this match"))
+
+                    MatchError.MatchNotFinished ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body(mapOf("title" to "Match has not finished yet"))
+
+                    else ->
+                        ResponseEntity
+                            .status(HttpStatus.BAD_REQUEST)
+                            .body(mapOf("title" to "Unable to retrieve match result"))
+                }
+        }
+    }
 }
