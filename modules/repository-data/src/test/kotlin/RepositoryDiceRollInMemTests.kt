@@ -1,18 +1,7 @@
 package chepd.repositoryMem
 
-import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.DiceFace
-import pt.isel.chepd.domain.DiceRoll
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
-import pt.isel.chepd.mem.RepositoryDiceRollInMem
-import pt.isel.chepd.mem.RepositoryLobbyInMem
-import pt.isel.chepd.mem.RepositoryMatchInMem
-import pt.isel.chepd.mem.RepositoryRoundInMem
-import pt.isel.chepd.mem.RepositoryTurnInMem
+import pt.isel.chepd.domain.*
+import pt.isel.chepd.mem.*
 import java.time.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +27,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)
@@ -72,7 +61,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)
@@ -106,7 +95,7 @@ class RepositoryDiceRollInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val roundRepo = RepositoryRoundInMem()
-        val round = roundRepo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        val round = roundRepo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
 
         val turnRepo = RepositoryTurnInMem()
         val turn = turnRepo.createTurn(round, owner, 1)

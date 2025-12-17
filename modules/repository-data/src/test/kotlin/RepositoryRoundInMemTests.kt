@@ -1,20 +1,11 @@
 package chepd.repositoryMem
 
-import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.Status
-import pt.isel.chepd.domain.User
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.mem.RepositoryLobbyInMem
 import pt.isel.chepd.mem.RepositoryMatchInMem
 import pt.isel.chepd.mem.RepositoryRoundInMem
 import java.time.LocalDateTime
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 class RepositoryRoundInMemTests {
     @Test
@@ -36,8 +27,8 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        val round1 = repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
-        val round2 = repo.createRound(match, 2, 0, 100, listOf(owner), listOf(owner))
+        val round1 = repo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
+        val round2 = repo.createRound(match, 2, 0, 100, listOf(), listOf(owner))
 
         val all = repo.findAllByMatch(match.id)
         assertNotNull(all)
@@ -74,7 +65,7 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        val round = repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
+        val round = repo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
 
         val updated = round.copy(totalAnte = 999)
         repo.updateRound(updated)
@@ -110,8 +101,8 @@ class RepositoryRoundInMemTests {
         val match = matchRepo.createMatch(lobby, Status.ACTIVE, 0, LocalDateTime.now())
 
         val repo = RepositoryRoundInMem()
-        repo.createRound(match, 1, 0, 50, listOf(owner), listOf(owner))
-        repo.createRound(match, 2, 0, 60, listOf(owner), listOf(owner))
+        repo.createRound(match, 1, 0, 50, listOf(), listOf(owner))
+        repo.createRound(match, 2, 0, 60, listOf(), listOf(owner))
 
         repo.clear()
 

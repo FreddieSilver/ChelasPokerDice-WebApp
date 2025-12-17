@@ -4,11 +4,7 @@ import org.jdbi.v3.core.Jdbi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.postgresql.ds.PGSimpleDataSource
-import pt.isel.chepd.domain.Description
-import pt.isel.chepd.domain.Email
-import pt.isel.chepd.domain.Name
-import pt.isel.chepd.domain.PasswordValidationInfo
-import pt.isel.chepd.domain.Status
+import pt.isel.chepd.domain.*
 import pt.isel.chepd.jdbi.TransactionManagerJdbi
 import pt.isel.chepd.jdbi.utils.Environment
 import pt.isel.chepd.jdbi.utils.configureWithAppRequirements
@@ -55,7 +51,7 @@ class RepositoryRoundJdbiTest {
         trxManager.run {
             val match = repoMatches.findAll().first()
             val winner = listOf(repoUsers.findByEmail("ana@isel.pt")!!)
-            val createdRound = repoRounds.createRound(match, 1, 1, 100, winner, winner)
+            val createdRound = repoRounds.createRound(match, 1, 1, 100, listOf(), winner)
             val foundRound = repoRounds.findByMatch(match.id, 1)!!
             assertEquals(createdRound.copy(currentTurn = foundRound.currentTurn), foundRound)
         }
@@ -75,8 +71,8 @@ class RepositoryRoundJdbiTest {
         trxManager.run {
             val match = repoMatches.findAll().first()
             val winner = listOf(repoUsers.findByEmail("ana@isel.pt")!!)
-            repoRounds.createRound(match, 1, 1, 100, winner, winner)
-            repoRounds.createRound(match, 2, 1, 200, winner, winner)
+            repoRounds.createRound(match, 1, 1, 100, listOf(), winner)
+            repoRounds.createRound(match, 2, 1, 200, listOf(), winner)
             val rounds = repoRounds.findAllByMatch(match.id)
             assertEquals(2, rounds.size)
         }
@@ -87,7 +83,7 @@ class RepositoryRoundJdbiTest {
         trxManager.run {
             val match = repoMatches.findAll().first()
             val winner = listOf(repoUsers.findByEmail("ana@isel.pt")!!)
-            val round = repoRounds.createRound(match, 1, 1, 100, winner, winner)
+            val round = repoRounds.createRound(match, 1, 1, 100, listOf(), winner)
             val updatedRound = round.copy(totalAnte = 150)
             repoRounds.updateRound(updatedRound)
             val foundRound = repoRounds.findByMatch(match.id, 1)!!
@@ -100,7 +96,7 @@ class RepositoryRoundJdbiTest {
         trxManager.run {
             val match = repoMatches.findAll().first()
             val winner = listOf(repoUsers.findByEmail("ana@isel.pt")!!)
-            val createdRound = repoRounds.createRound(match, 1, 1, 100, winner, winner)
+            val createdRound = repoRounds.createRound(match, 1, 1, 100, listOf(), winner)
             val foundRound = repoRounds.findById(createdRound.id)!!
             val expected = createdRound.copy(currentTurn = foundRound.currentTurn)
             assertEquals(expected, foundRound)
