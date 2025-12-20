@@ -105,7 +105,7 @@ export function GameScreen() {
     const {user, refreshUser} = useAuth();
     const [state, dispatch] = useReducer(reducer, initialState);
     const [heldIndices, setHeldIndices] = useState<number[]>([]);
-    const [isRolling, setIsRolling] = useState(false);
+    const [isFetching, setIsFetching] = useState(false);
     const FACE_ORDER: DiceFace[] = ["ACE","KING","QUEEN","JACK","TEN","NINE","NONE"];
 
     const refreshGameData = useCallback(async () => {
@@ -150,19 +150,26 @@ export function GameScreen() {
 
     const startNextRound = useCallback(async () => {
         if( !id || state.match?.lobby.owner.id !== user?.id) return;
+        setIsFetching(true);
         try{
-            await api.startRound(Number(id), (state.match?.currentRound ?? -1) + 1);
+            const current = (state.round?.roundPlayers.length ?? 0) === 0 ? 0 : state.round?.roundNumber ?? 0;
+            await api.startRound(Number(id), current + 1);
         }catch (error){
             console.error("Failed to start next round:", error);
+        }finally {
+            setIsFetching(false);
         }
     }, [id, state, user, refreshGameData]);
 
     const endMatch = useCallback(async () => {
         if (!id || state.match?.lobby.owner.id !== user?.id) return;
+        setIsFetching(true);
         try {
             await api.endMatch(Number(id));
         } catch (error){
             console.error("Failed to end match:", error);
+        } finally {
+            setIsFetching(false);
         }
         setHeldIndices([]);
     }, [id, state, user, navigate]);
@@ -296,7 +303,7 @@ export function GameScreen() {
 
     const handleRoll = async () => {
         if (!round || !isMyTurn || !match) return;
-        setIsRolling(true);
+        setIsFetching(true);
         try {
             const facesToKeep = heldIndices.map(i => currentFaces[i]);
 
@@ -316,7 +323,7 @@ export function GameScreen() {
             console.error("Roll failed:", error);
             alert("ERROR")
         }finally {
-            setIsRolling(false);
+            setIsFetching(false);
         }
     }
 
@@ -439,9 +446,9 @@ export function GameScreen() {
                             className="primary"
                             style={{ padding: "1rem 4rem", fontSize: "1.2rem" }}
                             onClick={handleRoll}
-                            disabled={isRolling}
+                            disabled={isFetching}
                         >
-                            {isRolling ? "Rolling..." : "ROLL DICE"}
+                            {isFetching ? "Rolling..." : "ROLL DICE"}
                         </button>
                     </div>
                 </div>
@@ -453,11 +460,27 @@ export function GameScreen() {
                 </div>
             )}
             {((state.round?.roundPlayers.length ?? 1) === 0 && (
-                <div className="round-waiting-winners">
-                    <h2 className="waiting-winners-title">Waiting for owner to start round</h2>
-                    <p className="waiting-winners-text">Waiting for the match owner to start the next round.</p>
-                </div>
-            ))}
+                    isOwner ? (
+                        <div className="round-waiting">
+                            <h2 className="waiting-winners-title">Start the first Round</h2>
+                            <p className="waiting-winners-text">Start the round when ready to let players roll the dice.</p>
+                            <div style={{ marginTop: '1rem' }}>
+                                <button
+                                    className="btn btn-start-round"
+                                    onClick={startNextRound}
+                                    disabled={isFetching}
+                                >
+                                    {isFetching ? "Starting Round..." : "START ROUND"}
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="round-waiting-winners">
+                            <h2 className="waiting-winners-title">Waiting for owner to start round</h2>
+                            <p className="waiting-winners-text">Waiting for the match owner to start the next round.</p>
+                        </div>
+                    )
+                ))}
              {((state.round?.winner?.length ?? 0) > 0) && (
                 <>
                     <div className="winner-banner">
@@ -502,11 +525,11 @@ export function GameScreen() {
                                             <p className="final-round-text">Final round completed!</p>
                                             <button
                                                 className="btn btn-end-match"
-                                                onClick={() => {
-                                                    endMatch();
-                                                }}
+                                                onClick={endMatch}
+                                                disabled={isFetching}
                                             >
-                                                END MATCH & SEE RESULTS
+                                                {isFetching ? "Ending Match..." : "END MATCH & SEE RESULTS"}
+
                                             </button>
                                         </div>
                                     );
@@ -516,11 +539,10 @@ export function GameScreen() {
                                         <p className="next-round-text">Ready for next round?</p>
                                         <button
                                             className="btn btn-next-round"
-                                            onClick={() => {
-                                                startNextRound();
-                                            }}
+                                            onClick={startNextRound}
+                                            disabled={isFetching}
                                         >
-                                            START NEXT ROUND ({currentRoundNumber + 1}/{totalRounds})
+                                            {isFetching ? "Starting Round..." : `START NEXT ROUND (${currentRoundNumber + 1}/${totalRounds})`}
                                         </button>
                                     </div>
                                 );
