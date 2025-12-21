@@ -32,9 +32,16 @@ services:
     depends_on:
       - chepd-jvm
       - chepd-postgres-tests
-
   # Just a machine running ubuntu, with 'dig' installed so that we can observe the docker compose environment.
   ubuntu:
     container_name: ubuntu
     image: chepd-ubuntu
     tty: true
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: http chepd-nginx:4000
+    ports:
+      - "4040:4040"
